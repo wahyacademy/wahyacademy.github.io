@@ -672,7 +672,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="fd92aa50bbe7"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="b874d2097bfb"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -2334,13 +2334,14 @@ function picData(){ const D=S.stu; if(D._pic) return D._pic; const ix=stuIdx(), 
   const late=tfOk ? P.tf.filter(x=>picTfLate(x) && stuTfqMine({due:x[3], slot:x[4]})) : [];
   const ret=rows.filter(r=>stuRet(r) && stuDays(r.last)!==null && stuDays(r.last)<=7);
   // الأسابيع: «أسبوع ناقص» = محاضراته أقل من 60% من وسيط الأسابيع الستة
-  const wk=(P&&P.wk)||[], ns=wk.map(w=>w.n).slice().sort((a,b)=>a-b), med=ns.length?ns[Math.floor(ns.length/2)]:0;
-  wk.forEach(w=>{ w.pct=picPct(w.h,w.e); w.part=w.n<0.6*med; });
-  const cur=wk[wk.length-1]||null, prev=wk[wk.length-2]||null;
+  // الرقم الرئيسي لآخر أسبوع مكتمل (cur)، والأسبوع الجاري (now) يُعرض بجانبه «حتى الآن»
+  const wk=(P&&P.wk)||[], ns=wk.slice(0,-1).map(w=>w.n).sort((a,b)=>a-b), med=ns.length?ns[Math.floor(ns.length/2)]:0;
+  wk.forEach((w,i)=>{ w.pct=picPct(w.h,w.e); w.now=i===wk.length-1; w.part=w.now||w.n<0.6*med; });
+  const now=wk[wk.length-1]||null, cur=wk[wk.length-2]||null, prev=wk[wk.length-3]||null;
   let drop=null; if(cur&&prev) Object.keys(cur.k).forEach(k=>{ const a=cur.k[k], b=prev.k[k]; if(!b || a[1]<5 || b[1]<5) return; const d=picPct(a[0],a[1])-picPct(b[0],b[1]); if(d<0 && (!drop || d<drop.d)) drop={k, d, n:(D.courses[k]||{}).n||k}; });
   const first={}; D.regs.forEach(r=>{ if(r.d && (!first[r.c] || r.d<first[r.c])) first[r.c]=r.d; });
-  const nw=Object.keys(by).filter(c=>(first[c]||"").slice(0,7)===t.slice(0,7));
-  return D._pic={rows, by, stOf, cnt, tot, tq, tfOk, tfOf, out, late, ret, wk, cur, prev, drop, nw, first}; }
+  const nw=Object.keys(by).filter(c=>(first[c]||"")>=addDays(t,-30));
+  return D._pic={rows, by, stOf, cnt, tot, tq, tfOk, tfOf, out, late, ret, wk, now, cur, prev, drop, nw, first}; }
 function picTfTxt(r){ const X=picData(); if(!X.tfOk) return ""; const x=X.tfOf(r); if(!x) return "لا تفقد له في الجدول";
   const du=picTfDue(x), when=du?fmtDay(du.d):(x[2]?"صدر "+fmtDay(x[2]):"");
   return x[5]==="d" ? "آخر تفقد: "+when+" — اكتمل" : x[5]==="r" ? "تفقد "+when+" — بانتظار قرار المسئولة" : picTfLate(x) ? "تفقد فات موعده: "+when : picTfWait(x) ? "تفقد "+when+" — يُراجَع في مراجعة الصباح" : "تفقد في الجدول: "+when+" — في موعده"; }
@@ -2355,26 +2356,26 @@ function picPanel(k){ const D=S.stu, X=picData(), nm=(a,b)=>a.name.localeCompare
     return ex("إجمالي الطلاب = الطلاب الحاليون المسجّلون في دورة أو مجلس قائم. من خرج من الدورة لا يُحسب، ولا تُحسب الدورات المتوقفة (لم تُسجَّل فيها محاضرة منذ أكثر من 30 يومًا). من هو في أكثر من دورة يُحسب مرة واحدة.")+`<h3>التوزيع على الدورات (${L.length})</h3>`+L.map(o=>`<div class="item"><div class="what"><b>${esc(o.n)}</b></div><span class="pill gray">${o.c} طالب</span></div>`).join(""); }
   if(k==="wk"){ if(!X.cur) return ex("لا تتوفر أرقام الأسابيع الآن.");
     const cs=Object.keys(X.cur.k).map(c=>{ const a=X.cur.k[c], b=(X.prev&&X.prev.k[c])||null; return {n:cn(c), a, p:picPct(a[0],a[1]), q:b?picPct(b[0],b[1]):null}; }).sort((x,y)=>y.p-x.p);
-    return ex("متوسط الحضور = مرات الحضور الفعلي مقسومة على الحضور المتوقع (حضور + غياب + اعتذار) في محاضرات الأسبوع، من السبت إلى الجمعة. من يتابع بالتسجيلات خارج الحساب. «أسبوع ناقص» = محاضراته المسجّلة أقل من 60% من المعتاد (إجازة، أو أسبوع لم يكتمل بعد).")
-      +`<div class="tsw-scroll"><table class="dt"><thead><tr><th>الأسبوع</th><th>المحاضرات</th><th>الحضور / المتوقع</th><th>المتوسط</th></tr></thead><tbody>${X.wk.slice().reverse().map(w=>`<tr><td>${wkL(w)}${w.part?` <span class="pill gray">أسبوع ناقص</span>`:""}</td><td>${w.n}</td><td>${w.h} / ${w.e}</td><td><b>${w.pct===null?"—":w.pct+"%"}</b></td></tr>`).join("")}</tbody></table></div>`
-      +`<h3>دورات هذا الأسبوع (${cs.length})</h3>`+(cs.map(o=>`<div class="item"><div class="what"><b>${esc(o.n)}</b><small>حضر ${o.a[0]} من ${o.a[1]}${o.q===null?"":" · الأسبوع الماضي "+o.q+"%"}</small></div><span class="pill calm">${o.p}%</span></div>`).join("")||`<p class="sub">لم تُسجَّل محاضرات هذا الأسبوع بعد.</p>`); }
+    return ex("متوسط الحضور = مرات الحضور الفعلي مقسومة على الحضور المتوقع (حضور + غياب + اعتذار) في محاضرات الأسبوع، من السبت إلى الجمعة. من يتابع بالتسجيلات خارج الحساب، ومحاضرات اليوم نفسه لا تُحسب إلا من الغد. الرقم الرئيسي لآخر أسبوع مكتمل. «أسبوع ناقص» = محاضراته المسجّلة أقل من 60% من المعتاد (إجازة مثلًا).")
+      +`<div class="tsw-scroll"><table class="dt"><thead><tr><th>الأسبوع</th><th>المحاضرات</th><th>الحضور / المتوقع</th><th>المتوسط</th></tr></thead><tbody>${X.wk.slice().reverse().map(w=>`<tr><td>${wkL(w)}${w.now?` <span class="pill gray">الجاري — حتى أمس</span>`:w.part?` <span class="pill gray">أسبوع ناقص</span>`:""}</td><td>${w.n}</td><td>${w.h} / ${w.e}</td><td><b>${w.pct===null?"—":w.pct+"%"}</b></td></tr>`).join("")}</tbody></table></div>`
+      +`<h3>دورات الأسبوع الماضي (${cs.length})</h3>`+(cs.map(o=>`<div class="item"><div class="what"><b>${esc(o.n)}</b><small>حضر ${o.a[0]} من ${o.a[1]}${o.q===null?"":" · الأسبوع الذي قبله "+o.q+"%"}</small></div><span class="pill calm">${o.p}%</span></div>`).join("")||`<p class="sub">لا محاضرات مسجّلة في الأسبوع الماضي.</p>`); }
   if(k==="ret") return ex("عاد هذا الأسبوع = حضر آخر محاضرة له في آخر 7 أيام بعد غيابين متتاليين أو أكثر. «بعد تفقد» = صدر له تفقد في آخر 30 يومًا، وهي للعلم فقط.")+picList(X.ret.slice().sort(nm), r=>picRow(r, X.tq.has(r.c)?` <span class="pill gray">بعد تفقد</span>`:""));
   if(k==="cov"){ if(!X.tfOk) return ex("تعذّر قراءة سجل التفقدات الآن، فلم تُحسب التغطية.");
     const base=ex("يُقارَن كل طالب «ضعيف الالتزام» أو «منقطع» بسجل التفقدات. من له تفقد صادر في دورته فهو داخل الجدول. «خارج الجدول» = لا تفقد له إطلاقًا. «فات موعده» = تفقد حكمت المراجعة اليومية بأنه لم يُرسل في خانته وما زال مفتوحًا، مما صدر من 28 نوفمبر 2026 (بداية الحساب)."+(stuIsSup()?" يظهر لك ما فات موعده في خاناتك فقط.":""));
     const lt=X.late.map(x=>({x, s:stuIdx().byC[x[0]], du:picTfDue(x)})).filter(o=>o.s).sort((a,b)=>String(a.x[2]).localeCompare(String(b.x[2])));
     return base+(X.out.length?`<h3>خارج الجدول (${X.out.length})</h3>`+picList(X.out.slice().sort(nm), r=>picRow(r)):"")
       +(lt.length?`<h3>تفقدات فات موعدها (${lt.length})</h3>`+lt.map(o=>`<div class="item"><div class="what"><button class="lnk" data-a="stuOpen" data-id="${esc(o.s.c)}"><b>${esc(o.s.n)}</b></button><small style="display:block">${esc(cn(o.x[1])||"")}${o.x[1]?" · ":""}${o.du?"موعده "+esc(fmtDay(o.du.d)):"صدر "+esc(fmtDay(o.x[2]))} · خانة ${esc(nameOf(o.x[3]))}</small></div><span class="pill bad">عاجل</span></div>`).join(""):""); }
-  if(k==="drop"){ if(!X.drop) return ex("لا توجد دورة انخفض متوسطها عن الأسبوع الماضي.");
-    const L=((D.pic||{}).lec||[]).filter(l=>l[0]===X.drop.k).sort((a,b)=>String(b[1]).localeCompare(String(a[1])));
-    return ex("أكبر نزول = الدورة التي انخفض متوسط حضورها هذا الأسبوع عن الأسبوع الماضي أكثر من غيرها (من الدورات التي لها محاضرات في الأسبوعين).")+`<h3>${esc(X.drop.n)} — محاضرات الأسبوعين</h3>`+L.map(l=>`<div class="item"><div class="what"><b>${esc(fmtDay(l[1]))}</b><small>${l[1]>=X.cur.f?"هذا الأسبوع":"الأسبوع الماضي"} · حضر ${l[2]} من ${l[3]}</small></div><span class="pill calm">${picPct(l[2],l[3])}%</span></div>`).join(""); }
+  if(k==="drop"){ if(!X.drop) return ex("لا توجد دورة انخفض متوسطها في الأسبوع الماضي عن الذي قبله.");
+    const L=((D.pic||{}).lec||[]).filter(l=>l[0]===X.drop.k && l[1]>=X.prev.f && l[1]<addDays(X.cur.f,7)).sort((a,b)=>String(b[1]).localeCompare(String(a[1])));
+    return ex("أكبر نزول = الدورة التي انخفض متوسط حضورها في الأسبوع الماضي عن الذي قبله أكثر من غيرها (من الدورات التي لها محاضرات في الأسبوعين).")+`<h3>${esc(X.drop.n)} — محاضرات الأسبوعين</h3>`+L.map(l=>`<div class="item"><div class="what"><b>${esc(fmtDay(l[1]))}</b><small>${l[1]>=X.cur.f?"الأسبوع الماضي":"الأسبوع الذي قبله"} · حضر ${l[2]} من ${l[3]}</small></div><span class="pill calm">${picPct(l[2],l[3])}%</span></div>`).join(""); }
   if(k==="new"){ const L=X.nw.map(c=>({c, s:stuIdx().byC[c], rs:X.by[c]})).filter(o=>o.s).sort((a,b)=>a.s.n.localeCompare(b.s.n,"ar"));
-    return ex("طلاب جدد هذا الشهر = أول تسجيل لهم في الأكاديمية خلال هذا الشهر. يُذكرون حتى لا يُحسب الطالب الجديد ضعيف الالتزام.")+picList(L, o=>`<div class="item"><div class="what"><button class="lnk" data-a="stuOpen" data-id="${esc(o.c)}"><b>${esc(o.s.n)}</b></button><small style="display:block">${o.rs.map(r=>esc(r.kn)).join(" · ")} · سُجّل ${esc(fmtDay(X.first[o.c]))}</small></div><span class="pill ${X.stOf[o.c]==="ok"?"ok":X.stOf[o.c]==="none"?"gray":"calm"}">${PIC_K[X.stOf[o.c]][0]}</span></div>`); }
+    return ex("طلاب جدد = أول تسجيل لهم في الأكاديمية خلال آخر 30 يومًا. يُذكرون حتى لا يُحسب الطالب الجديد ضعيف الالتزام.")+picList(L, o=>`<div class="item"><div class="what"><button class="lnk" data-a="stuOpen" data-id="${esc(o.c)}"><b>${esc(o.s.n)}</b></button><small style="display:block">${o.rs.map(r=>esc(r.kn)).join(" · ")} · سُجّل ${esc(fmtDay(X.first[o.c]))}</small></div><span class="pill ${X.stOf[o.c]==="ok"?"ok":X.stOf[o.c]==="none"?"gray":"calm"}">${PIC_K[X.stOf[o.c]][0]}</span></div>`); }
   return ""; }
 function picHtml(){ const D=S.stu, X=picData(), on=S.stuPic||"", W=D.wins||null;
   const b=(k,html,cls)=>`<button class="picb${cls||""}${on===k?" on":""}" data-a="stuPic" data-id="${k}" aria-expanded="${on===k}">${html}</button>`;
-  const cur=X.cur, prev=X.prev, ar=cur&&prev&&cur.pct!==null&&prev.pct!==null ? (cur.pct>prev.pct?" ↑":cur.pct<prev.pct?" ↓":" =") : "";
-  const mx=Math.max(1,...X.wk.map(w=>w.pct||0)), sp=X.wk.length?`<span class="picsp" role="img" aria-label="${esc("متوسط الحضور في آخر 6 أسابيع: "+X.wk.map(w=>(w.pct===null?"—":w.pct+"%")).join("، "))}">${X.wk.map(w=>`<i class="${w.part?"part":""}" style="height:${Math.max(3,Math.round(26*(w.pct||0)/mx))}px" title="${esc(fmtDay(w.f))}: ${w.pct===null?"—":w.pct+"%"}${w.part?" (أسبوع ناقص)":""}"></i>`).join("")}</span> <small class="sub">آخر 6 أسابيع</small>`:"";
-  const wkLine=cur ? `<div class="picl">${b("wk",`متوسط الحضور هذا الأسبوع <b>${cur.pct===null?"—":cur.pct+"%"}</b>`)}${cur.part?`<span class="pill gray">أسبوع ناقص</span>`:""}${prev&&prev.pct!==null?`<small class="sub">(الأسبوع الماضي ${prev.pct}%${ar})</small>`:""}${sp}</div>` : "";
+  const cur=X.cur, prev=X.prev, now=X.now, ar=cur&&prev&&cur.pct!==null&&prev.pct!==null ? (cur.pct>prev.pct?" ↑":cur.pct<prev.pct?" ↓":" =") : "";
+  const mx=Math.max(1,...X.wk.map(w=>w.pct||0)), sp=X.wk.length?`<span class="picsp" role="img" aria-label="${esc("متوسط الحضور في آخر 6 أسابيع: "+X.wk.map(w=>(w.pct===null?"—":w.pct+"%")).join("، "))}">${X.wk.map(w=>`<i class="${w.part?"part":""}" style="height:${Math.max(3,Math.round(26*(w.pct||0)/mx))}px" title="${esc(fmtDay(w.f))}: ${w.pct===null?"—":w.pct+"%"}${w.now?" (الجاري)":w.part?" (أسبوع ناقص)":""}"></i>`).join("")}</span> <small class="sub">آخر 6 أسابيع</small>`:"";
+  const wkLine=cur ? `<div class="picl">${b("wk",`متوسط الحضور الأسبوع الماضي <b>${cur.pct===null?"—":cur.pct+"%"}</b>`)}${cur.part?`<span class="pill gray">أسبوع ناقص</span>`:""}${prev&&prev.pct!==null?`<small class="sub">(الذي قبله ${prev.pct}%${ar})</small>`:""}${sp}${now&&now.e?`<small class="sub">· هذا الأسبوع حتى الآن ${now.pct}%</small>`:""}</div>` : "";
   const chips=["ok","gold","weak","bad","none"].filter(k=>k!=="none"||X.cnt.none).map(k=>`<button class="picc${on===k?" on":""}" data-a="stuPic" data-id="${k}" aria-expanded="${on===k}"><i style="background:${PIC_K[k][1]}"></i>${PIC_K[k][0]}<b>${X.cnt[k]}</b></button>`).join("");
   const bad=X.out.length+X.late.length, covT=!X.tfOk ? "تعذّر حساب جدول التفقد الآن" : !bad ? "✓ كلهم داخل جدول التفقد — لا يوجد متأخر" : [X.out.length?X.out.length+" طالب خارج الجدول":"", X.late.length?X.late.length+" تفقد فات موعده":""].filter(Boolean).join(" · ");
   const retT=[...new Set(X.ret.map(r=>r.c))], retA=retT.filter(c=>X.tq.has(c)).length;
@@ -2384,7 +2385,7 @@ function picHtml(){ const D=S.stu, X=picData(), on=S.stuPic||"", W=D.wins||null;
     <div class="picl">${chips}</div>
     <div class="picl">${b("ret",`عاد هذا الأسبوع <b>${retT.length}</b>${retT.length?" ↑":""}`)}</div>
     <div class="picl">${b("cov",`<span class="piccov${X.tfOk&&!bad?"":" warn"}">${covT}</span>`)}${X.tfOk&&X.late.length?`<span class="pill bad">عاجل</span>`:""}<a href="${canTFQ()?"#tfq":"#today"}" class="lnk" style="margin-inline-start:auto">تفقدات اليوم ←</a></div>
-    <div class="picl">${X.drop?b("drop",`أكبر نزول: ${esc(X.drop.n)} <b dir="ltr">${X.drop.d}%</b>`):`<small class="sub">لا نزول في متوسط أي دورة هذا الأسبوع</small>`}${b("new",`طلاب جدد هذا الشهر: <b>${X.nw.length}</b>`)}</div>
+    <div class="picl">${X.drop?b("drop",`أكبر نزول: ${esc(X.drop.n)} <b dir="ltr">${X.drop.d}%</b>`):`<small class="sub">لا نزول في متوسط أي دورة في الأسبوع الماضي</small>`}${b("new",`طلاب جدد في آخر 30 يومًا: <b>${X.nw.length}</b>`)}</div>
     ${W?`<div class="stuteam"><b>إنجاز الفريق</b> <small class="sub">(للعلم، ولا يدخل في درجة الشهر)</small><br>${retA} عادوا إلى الحضور بعد تفقد · ${Number(W.closed)||0} تفقد أُغلق في آخر 7 أيام</div>`:""}
     ${on?`<div class="picpan" id="picpan_">${picPanel(on)}<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="stuPic" data-id="${on}">▴ طيّ</button></div></div>`:`<small class="sub">اضغط على أي رقم لعرض تفاصيله وطريقة حسابه.</small>`}</div>`; }
 function viewStudents(){
