@@ -672,7 +672,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="d353fe28534d"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="fd92aa50bbe7"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -2316,7 +2316,8 @@ function picTfDue(x){ const sl=S.slots.find(q=>q.id===x[4]); if(!sl || !/^\d{4}-
   if(sl.date) return {d:sl.date, end:cairoEpoch(sl.date, sl.end||sl.start||"23:59")};
   if(sl.day==null || sl.day==="") return null; let dd=x[2]; for(let i=0;i<7 && dayIdx(parse(dd))!==Number(sl.day);i++) dd=addDays(dd,1);
   return {d:dd, end:cairoEpoch(dd, sl.end||sl.start||"23:59")}; }
-const picTfLate = x => x[5]==="l"; // المتأخر = ما حكمت المراجعة اليومية بأنه لم يُرسل وما زال مفتوحًا. الإرسال يُسجَّل في مراجعة الصباح، فلا يُحكم بالتأخير قبلها
+const PIC_FROM = "2026-11-28"; // بداية الحساب (قرار المستخدم 29 نوفمبر): ما صدر قبلها لا يُعرض تأخيرًا
+const picTfLate = x => x[5]==="l" && String(x[2])>=PIC_FROM; // المتأخر = ما حكمت المراجعة اليومية بأنه لم يُرسل وما زال مفتوحًا. الإرسال يُسجَّل في مراجعة الصباح، فلا يُحكم بالتأخير قبلها
 const picTfWait = x => { if(x[5]!=="o") return false; const du=picTfDue(x); return !!du && NOW()>du.end; };
 function picData(){ const D=S.stu; if(D._pic) return D._pic; const ix=stuIdx(), P=D.pic||null, t=today();
   const rows=ix.rows.filter(r=>!(r.lk && stuDays(r.lk)>30)); // الدورة المتوقفة (لا محاضرة مسجّلة منذ أكثر من 30 يومًا) خارج الصورة
@@ -2359,7 +2360,7 @@ function picPanel(k){ const D=S.stu, X=picData(), nm=(a,b)=>a.name.localeCompare
       +`<h3>دورات هذا الأسبوع (${cs.length})</h3>`+(cs.map(o=>`<div class="item"><div class="what"><b>${esc(o.n)}</b><small>حضر ${o.a[0]} من ${o.a[1]}${o.q===null?"":" · الأسبوع الماضي "+o.q+"%"}</small></div><span class="pill calm">${o.p}%</span></div>`).join("")||`<p class="sub">لم تُسجَّل محاضرات هذا الأسبوع بعد.</p>`); }
   if(k==="ret") return ex("عاد هذا الأسبوع = حضر آخر محاضرة له في آخر 7 أيام بعد غيابين متتاليين أو أكثر. «بعد تفقد» = صدر له تفقد في آخر 30 يومًا، وهي للعلم فقط.")+picList(X.ret.slice().sort(nm), r=>picRow(r, X.tq.has(r.c)?` <span class="pill gray">بعد تفقد</span>`:""));
   if(k==="cov"){ if(!X.tfOk) return ex("تعذّر قراءة سجل التفقدات الآن، فلم تُحسب التغطية.");
-    const base=ex("يُقارَن كل طالب «ضعيف الالتزام» أو «منقطع» بسجل التفقدات. من له تفقد صادر في دورته فهو داخل الجدول. «خارج الجدول» = لا تفقد له إطلاقًا. «فات موعده» = تفقد حكمت المراجعة اليومية بأنه لم يُرسل في خانته وما زال مفتوحًا."+(stuIsSup()?" يظهر لك ما فات موعده في خاناتك فقط.":""));
+    const base=ex("يُقارَن كل طالب «ضعيف الالتزام» أو «منقطع» بسجل التفقدات. من له تفقد صادر في دورته فهو داخل الجدول. «خارج الجدول» = لا تفقد له إطلاقًا. «فات موعده» = تفقد حكمت المراجعة اليومية بأنه لم يُرسل في خانته وما زال مفتوحًا، مما صدر من 28 نوفمبر 2026 (بداية الحساب)."+(stuIsSup()?" يظهر لك ما فات موعده في خاناتك فقط.":""));
     const lt=X.late.map(x=>({x, s:stuIdx().byC[x[0]], du:picTfDue(x)})).filter(o=>o.s).sort((a,b)=>String(a.x[2]).localeCompare(String(b.x[2])));
     return base+(X.out.length?`<h3>خارج الجدول (${X.out.length})</h3>`+picList(X.out.slice().sort(nm), r=>picRow(r)):"")
       +(lt.length?`<h3>تفقدات فات موعدها (${lt.length})</h3>`+lt.map(o=>`<div class="item"><div class="what"><button class="lnk" data-a="stuOpen" data-id="${esc(o.s.c)}"><b>${esc(o.s.n)}</b></button><small style="display:block">${esc(cn(o.x[1])||"")}${o.x[1]?" · ":""}${o.du?"موعده "+esc(fmtDay(o.du.d)):"صدر "+esc(fmtDay(o.x[2]))} · خانة ${esc(nameOf(o.x[3]))}</small></div><span class="pill bad">عاجل</span></div>`).join(""):""); }
