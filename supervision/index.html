@@ -672,7 +672,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="5a9e103a7e37"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="3ce4bde63be1"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -822,7 +822,7 @@ function viewMine(){
   const me=meId(), d=today(), sl=slotsOf(me,d), tk=openTasks(me), pr=problemsOf(me,d);
   const exp=sl.filter(s=>!slotOff(me,d,s.id)), done=exp.filter(s=>isSlotDone(d,s.id)).length;
   return `<p class="sub">${exp.length ? `أنجزت ${done} من ${exp.length} من شغل اليوم` : sl.length ? "شغل اليوم معتذر عنه بموافقة المسئول" : "لا يوجد شغل مجدول لك اليوم"}</p>
-  ${tdNudgeMine()}${newTasksCard(me)}
+  ${nsCards()}${tdNudgeMine()}${newTasksCard(me)}
   ${seMine(me)}
   ${followCards(me)}
   ${reservedCard(me)}
@@ -1086,7 +1086,7 @@ function taskRow(t,mine){
   const late = t.due && t.due<today();
   return `<div class="item">
     ${mine?`<button class="chk" data-a="task" data-id="${esc(t.id)}" aria-label="تم">✓</button>`:""}
-    <div class="what"><b>${esc(t.title)}</b><small class="${late?"late":""}">${late?"متأخرة — ":""}التسليم: ${esc(taskWhen(t))}${mine?"":" · "+esc(nameOf(t.assignee))}</small>${mine?"":t.type==="assigned"?(t.seenAt?`<small style="display:block;color:var(--ok)">✓ اطّلع ${esc(seenWhen(t.seenAt))}</small>`:`<small style="display:block" class="late">لم يطّلع بعد</small>`):""}${/^sa_/.test(t.id||"")&&String(t.output||"").indexOf(SA_SEP)>=0?(sp=>`<small style="display:block">${esc(sp[0])}</small><div class="stutpl"><pre>${esc(sp[1])}</pre><div class="row" style="gap:6px"><button class="btn sm ghost" data-a="stuCopy" data-t="${esc(sp[1])}">📋 نسخ الرسالة</button>${mine?`<button class="btn sm" data-a="task" data-id="${esc(t.id)}">${/^اعتذار/.test(t.title||"")?"✓ أُرسلت وأُخرج من الجروب":"✓ أُرسلت"}</button>`:""}</div></div>`)(String(t.output).split(SA_SEP)):t.output?`<small style="display:block">${esc(t.output)}</small>`:""}${t.type==="assigned"?taskThread(t,mine):""}</div>
+    <div class="what"><b>${esc(t.title)}</b><small class="${late?"late":""}">${late?"متأخرة — ":""}التسليم: ${esc(taskWhen(t))}${mine?"":" · "+esc(nameOf(t.assignee))}</small>${mine?"":t.type==="assigned"?(t.seenAt?`<small style="display:block;color:var(--ok)">✓ اطّلع ${esc(seenWhen(t.seenAt))}</small>`:`<small style="display:block" class="late">لم يطّلع بعد</small>`):""}${/^sa_/.test(t.id||"")&&String(t.output||"").indexOf(SA_SEP)>=0?(sp=>`<small style="display:block">${esc(sp[0])}</small><div class="stutpl"><pre>${esc(sp[1])}</pre><div class="row" style="gap:6px"><button class="btn sm ghost" data-a="stuCopy" data-t="${esc(sp[1])}">📋 نسخ الرسالة</button>${mine?`<button class="btn sm" data-a="task" data-id="${esc(t.id)}">${/^اعتذار/.test(t.title||"")?"✓ أُرسلت وأُخرج من الجروب":"✓ أُرسلت"}</button>`:""}</div></div>`)(String(t.output).split(SA_SEP)):t.output?`<small style="display:block">${esc(t.output)}</small>`:""}${mine&&/^lv_/.test(t.id||"")?`<div class="row" style="margin-top:6px"><button class="btn sm" data-a="task" data-id="${esc(t.id)}">${/_f$/.test(t.id)?"✓ أُبلغت لجنة الماليات":"✓ أُخرج من الجروب"}</button></div>`:""}${t.type==="assigned"?taskThread(t,mine):""}</div>
     ${mine?"":`<div class="row" style="gap:6px;flex-wrap:nowrap">${t.type==="assigned"?`<button class="btn sm ghost" data-a="taskClose" data-id="${esc(t.id)}">✓ قفّلها</button>`:""}<button class="btn sm ghost" data-a="editTask" data-id="${esc(t.id)}">تعديل</button></div>`}
   </div>`;
 }
@@ -2421,7 +2421,7 @@ function viewStudents(){
   const coursesB=`${sup&&Object.keys(mine).length?`<button class="lnk" data-a="stuAll">${F.all?"دوراتي اليوم فقط":"كل الدورات"}</button>`:""}
     <div class="stuccs">${cs.map(o=>`<button class="stucc${o.k===F.k?" sel":""}" data-a="stuPickK" data-id="${esc(o.k)}"><b>${esc(o.n)}</b>${o.at?`<small class="goldtx">محاضرة اليوم ${esc(t12(o.at))}</small>`:""}<small class="sub">${o.cnt} طالب</small><span class="stuccp">${o.avg===null?"—":o.avg+"%"} ${stuTr(o.tr)}</span>${bar([[o.ok,"var(--ok)","ملتزم"],[o.gold,"var(--gold)","متوسط"],[o.bad,"var(--bad)","ضعيف"]]," sm")}<small class="sub">ملتزم ${o.ok} · متوسط ${o.gold} · ضعيف ${o.bad}</small>${o.gr?`<span class="pill gold">${o.gr} منحة</span>`:""}</button>`).join("")||`<p class="sub">لا توجد دورات.</p>`}</div>${roster}`;
   return `<div class="stuhero noprint"><h1>الطلاب</h1><label class="stubig"><span aria-hidden="true">🔍</span><input id="stuq_" type="search" value="${esc(F.q)}" placeholder="اكتب اسم الطالب${D.pii?" أو بريده":""}…" autocomplete="off" aria-label="ابحث عن طالب"></label><div id="stures_">${stuResHtml(F.q)}</div></div>
-    <div class="stustack">${pic}${fd("courses",(showAll?"الدورات":"دوراتك اليوم")+" ("+cs.length+")","نسبة الالتزام وطلاب كل دورة",coursesB)}
+    <div class="stustack">${nsCards()}${pic}${fd("courses",(showAll?"الدورات":"دوراتك اليوم")+" ("+cs.length+")","نسبة الالتزام وطلاب كل دورة",coursesB)}
     <small class="sub">آخر تحديث للبيانات ${esc(D.at||"")} <button class="lnk" data-a="stuReload">⟳ تحديث</button> · رقم الهاتف لا يُعرض في المنظومة.${D.full?"":" الدرجات لمسئولي الأقسام فقط."}</small></div>`;
 }
 // ===== صفحة الطالب (قرار المستخدم 27 نوفمبر): صفحة كاملة بدل النافذة — البريد فوق، وخمسة إجراءات مباشرة، والسجل مطوي. رقم الهاتف لا يُعرض لأحد =====
@@ -2446,7 +2446,7 @@ function stuFormHtml(code, mine, emails){ const F=S.stuForm; if(!F) return ""; c
     exc1:`<h3>اعتذار عن محاضرة أو أكثر</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>تاريخ المحاضرة<span id="sf_dates" class="sfdates"><input type="date" class="sfd" value="${esc(today())}"></span></label><button class="lnk" data-a="stuAddDate">+ إضافة تاريخ آخر</button>${why}${auto}${foot("تسجيل الاعتذار")}`,
     exc2:`<h3>اعتذار عن مدة</h3><div class="row" style="gap:10px"><label class="grow">من يوم<input type="date" id="sf_from" value="${esc(today())}"></label><label class="grow">إلى يوم<input type="date" id="sf_to" value="${esc(today())}"></label></div><p class="sub">ينطبق على كل دوراته الحالية (${mine.length}) في هذه المدة، وبحد أقصى 45 يومًا.</p>${why}${auto}${foot("تسجيل الاعتذار")}`,
     left:`<h3>خرج من جروب تيليجرام الدورة</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label class="sfchk"><input type="checkbox" id="sf_sent"> أُرسل له تفقد</label><p class="sub">لا يُكتب شيء في شيت الحضور. يبقى ظاهرًا لمسئولة شئون الطلاب حتى يُكتب السبب بعد ردّ الطالب.</p>${foot("تسجيل")}`,
-    wd:`<h3>أبلغ بانسحابه من الدورة أو المجلس</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>كيف أبلغ؟<select id="sf_how"><option value="private">على الخاص</option><option value="group">في الجروب</option></select></label><label>ملاحظة (اختيارية)<input id="sf_note" maxlength="150"></label><div class="banner">${act?"يُنفَّذ فورًا دون انتظار موافقة: تُسجَّل حالته «خرج من الدورة»، ويُنقل صفّه تحت «ملاحظات» في شيت الحضور، ويصل مسئولة لجنة التنظيم إشعار به. يمكن التراجع في اليوم نفسه من «السجل».":"يُرفع إلى المسئولة للموافقة، وبعد الموافقة يُنفَّذ تلقائيًا."}</div>${foot(act?"تسجيل الانسحاب":"رفع إلى المسئولة")}`,
+    wd:`<h3>خروج الطالب من الدورة</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>السبب<select id="sf_lvwhy">${(((S.stu||{}).ns||{}).why||["طلب التوقف","ظرف خاص","الموعد لا يناسبه"]).map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label>ملاحظة (اختيارية)<input id="sf_note" maxlength="150"></label><div class="banner">يُنفَّذ فورًا دون انتظار موافقة: يُنقل صفّه تحت «ملاحظات» في شيت الحضور، وتتغيّر حالته إلى «خرج من الدورة» في قاعدة بيانات الطلاب، وتصلك مهمتان: إخراجه من جروب الدورة على تيليجرام، وإبلاغ لجنة الماليات. لا يُخرج من الجروب تلقائيًا. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot("تأكيد الخروج")}`,
     upd:`<h3>تحديث بيانات</h3><label>ما المطلوب تحديثه؟<select id="sf_f"><option value="email">البريد الإلكتروني</option><option value="phone">رقم الهاتف</option><option value="tg">حساب تيليجرام (المعرّف الرقمي أو اسم المستخدم)</option></select></label><label>القيمة الجديدة<input id="sf_val" dir="ltr" maxlength="120" autocomplete="off"></label><p class="sub">${act?"يُطبَّق فورًا في قاعدة بيانات الطلاب دون انتظار موافقة.":"يُرفع إلى المسئولة للموافقة ثم يُطبَّق تلقائيًا."} البريد الجديد يُضاف إلى بريده الحالي ولا يحذفه. رقم الهاتف لا يظهر بعد حفظه. يمكن التراجع في اليوم نفسه من «السجل».</p>${foot(act?"حفظ التحديث":"رفع إلى المسئولة")}`,
     ren:`<h3>تعديل الاسم</h3><p class="sub">الاسم الحالي: <b>${esc(((stuIdx().byC[code])||{}).n||"")}</b></p><label>الاسم الجديد كاملًا<input id="sf_rn" maxlength="80" autocomplete="off" value="${esc(((stuIdx().byC[code])||{}).n||"")}"></label><label>السبب<input id="sf_rnwhy" maxlength="150" placeholder="مثل: خطأ في الاستمارة، أو طلب إكمال الاسم"></label><div class="banner">${actRn?"يُنفَّذ فورًا دون انتظار موافقة":"يُرفع إلى المسئولة للموافقة ثم يُنفَّذ تلقائيًا"}: يُكتب الاسم الجديد في قاعدة بيانات الطلاب، وفي خانة الاسم في شيتات حضور دوراته، وفي شيتي ربط زووم وتيليجرام، وفي سجل التفقدات. وإن تعذّر ذلك في شيت حضور أُحيل الأمر إلى مسئولة لجنة التنظيم. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot(actRn?"حفظ الاسم":"رفع إلى المسئولة")}`,
     note:`<h3>ملاحظة متابعة</h3><label>نوع الملاحظة<select id="sf_nk"><option value="tfq">رد على تفقد</option><option value="zoom">حضر باسم آخر على زووم</option><option value="gen">ملاحظة عامة</option></select></label>
@@ -2466,7 +2466,7 @@ function stuPageHtml(code){ const D=S.stu, ix=stuIdx(), s=ix.byC[code];
   const mine=ix.rows.filter(r=>r.c===code), p=(D.pii||{})[code]||{}, cd=(S.stuCards||{})[code], fus=ix.fuBy[code]||[], k=stuGen(s).k, F=S.stuForm;
   const tfq=(cd&&cd.tfq)||[], openT=stuOpenT(cd), ready=cd&&!cd.err, emails=stuEmails(p.e);
   const gone=(D.left||[]).filter(x=>x.c===code).map(x=>(D.courses[x.k]||{}).n||x.k);
-  const acts=[["exc1","📝","اعتذار عن محاضرة أو أكثر"],["exc2","🗓","اعتذار عن مدة"],["left","🚪","خرج من جروب تيليجرام الدورة"],["wd","⛔","أبلغ بانسحابه من الدورة"],["upd","✏️","تحديث بيانات"],["ren","✏️","تعديل الاسم"],["note","🗒","ملاحظة متابعة"],["rec","🎧","اقتراح متابعة بالتسجيلات"],["warn","⚠️","إنذار أخير"],["dis","🚫","اعتذار الإدارة للطالب"]];
+  const acts=[["exc1","📝","اعتذار عن محاضرة أو أكثر"],["exc2","🗓","اعتذار عن مدة"],["left","🚪","خرج من جروب تيليجرام الدورة"],["wd","🚪","خروج الطالب من الدورة"],["upd","✏️","تحديث بيانات"],["ren","✏️","تعديل الاسم"],["note","🗒","ملاحظة متابعة"],["rec","🎧","اقتراح متابعة بالتسجيلات"],["warn","⚠️","إنذار أخير"],["dis","🚫","اعتذار الإدارة للطالب"]];
   const dsc=(a,b)=>String(b||"").localeCompare(String(a||""));
   const notes=((cd&&cd.notes)||[]).slice().sort((a,b)=>dsc(a.at,b.at)), mylog=((cd&&cd.log)||[]).slice().sort((a,b)=>dsc(a.at,b.at)), excs=((cd&&cd.exc)||[]).slice().sort((a,b)=>dsc(a.from,b.from)), grades=(cd&&cd.grades)||[], sqs=sqRows().filter(q=>q.code===code);
   const canU=x=>x.can && String(x.at).slice(0,10)===today() && !/^اتلغى/.test(x.status||"") && (x.by===S.me.id || isMgr());
@@ -2504,11 +2504,51 @@ function stuPageHtml(code){ const D=S.stu, ix=stuIdx(), s=ix.byC[code];
     <div class="stucks">${cards||`<p class="sub">لا توجد دورات حالية.</p>`}</div>
     ${mine.length?`<small class="sub" style="display:block;margin:-6px 0 14px">النقاط: آخر المحاضرات، والأحدث يمينًا — <i class="studot" style="background:var(--ok)"></i> حضر <i class="studot" style="background:var(--bad)"></i> غاب <i class="studot" style="background:var(--gold)"></i> اعتذر <i class="studot" style="background:#7C9CC0"></i> تسجيل. السهم: آخر 3 أسابيع مقارنةً بما قبلها.</small>`:""}
     ${logCard}`; }
-const STU_ERR = {forbidden:"ليست لديك صلاحية لهذا.", quota:"لم يُرسل البريد: انتهت حصة الإرسال اليوم. حاول غدًا.", noemail:"لا يوجد بريد مسجَّل لهذا الطالب.", bad_dates:"التواريخ غير صحيحة، أو المدة أطول من المسموح.", bad_value:"القيمة غير صحيحة. راجع الصيغة.", exists:"يوجد طلب مماثل بانتظار القرار.", late:"التراجع متاح في اليوم نفسه فقط.", done:"أُلغي من قبل.", no_course:"لا توجد دورات حالية له.", bad_name:"الاسم غير صحيح: يُكتب بالحروف العربية، ومن كلمتين على الأقل.", no_reason:"اكتب السبب.", same_state:"حالته في هذه الدورة «متابعة بالتسجيلات» بالفعل.", same_name:"الاسم الجديد هو الاسم الحالي نفسه.", name_taken:"هذا الاسم مسجّل لطالب آخر. أضف ما يميّزه، مثل اسم العائلة."};
+const STU_ERR = {forbidden:"ليست لديك صلاحية لهذا.", quota:"لم يُرسل البريد: انتهت حصة الإرسال اليوم. حاول غدًا.", noemail:"لا يوجد بريد مسجَّل لهذا الطالب.", bad_dates:"التواريخ غير صحيحة، أو المدة أطول من المسموح.", bad_value:"القيمة غير صحيحة. راجع الصيغة.", exists:"يوجد طلب مماثل بانتظار القرار.", late:"التراجع متاح في اليوم نفسه فقط.", done:"أُلغي من قبل.", no_course:"لا توجد دورات حالية له.", bad_name:"الاسم غير صحيح: يُكتب بالحروف العربية، ومن كلمتين على الأقل.", no_reason:"اكتب السبب.", same_state:"حالته في هذه الدورة «متابعة بالتسجيلات» بالفعل.", same_name:"الاسم الجديد هو الاسم الحالي نفسه.", name_taken:"هذا الاسم مسجّل لطالب آخر. أضف ما يميّزه، مثل اسم العائلة.", ns_form:"تعذّر العثور على صف الطالب في الاستمارة.", ns_unpaid:"حالته في الاستمارة لم تعد «تم الاشتراك».", ns_nobook:"الدورة ليس لها شيت حضور يصلح للإضافة. يُضاف الطالب يدويًا.", ns_nomail:"لا يوجد بريد صحيح للطالب في الاستمارة، فلم يُسجَّل. يُضاف يدويًا.", ns_filled:"لم يتم التراجع: خانات الطالب في شيت الحضور مُلئت."};
 function stuAfter(code, reloadBase){ S.stuForm=null; if(S.stuCards) delete S.stuCards[code]; if(reloadBase){ S.stu=null; S.stuErr=""; } render(); stuCardLoad(code); }
 // بعد قرار وُوفق عليه: مهمة التنفيذ لصاحبة الاقتراح (كما في «قرارات وتصحيحات على طلاب»)
 async function stuSqTask(q, note){ const by=memberOf(q.by); if(q.kind!=="قرار" || SA_SRV[q.type] || !by.id || by.role==="committee") return false;
   await save("tasks","sq_"+q.id,{title:q.type+" — "+q.name+(q.cname?" ("+q.cname+")":""), type:"assigned", status:"todo", assignee:q.by, assigner:meId(), due:today(), output:(SQ_TASK[q.type]||"")+(note?" — ملاحظة: "+note:""), createdAt:Date.now()}, false); return true; }
+// ===== مشتركون جدد، وتنبيه الجروب، ورد «إنذار أخير» (الإصدار 78 — 2 ديسمبر 2026). لا هاتف ولا بريد في هذه الكروت =====
+const NS_REPLY = {back:["رد الطالب: العودة","أهلًا بعودة حضرتك، وننتظرك في المحاضرة القادمة بإذن الله.","أُغلق الإنذار وسُجّل الرد في سجل الطالب. لا يتغيّر اشتراكه.",""],
+  cond:["رد الطالب: ظرف يمنعه","","اكتب الظرف كما قاله في «ملاحظة متابعة» من صفحة الطالب. وإن احتاج قرارًا يُرفع إلى مسئول شئون الطلاب.","ظرف خاص"],
+  quit:["رد الطالب: اعتذر عن الإكمال","","افتح صفحة الطالب واختر «خروج الطالب من الدورة».","هتوقف"]};
+function nsCards(){ if(!canSTU()) return ""; if(!S.stu){ if(!S.stuLoading && !S.stuErr) loadStu(); return ""; } const N=S.stu.ns; if(!N) return ""; const X=S.nsX=S.nsX||{}, done=S.nsDone||[], rb=S.nsRepBox;
+  const one=r=>{ const x=X[r.id]||{}, wel=String(N.wel||"").split("[اسم الدورة]").join(r.cname||"");
+    return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(r.name)}</b><span class="pill gold">مشترك جديد</span></div><small class="sub" style="display:block">الدورة: «${esc(r.cname)}»${r.sub?" · تاريخ الاشتراك: "+esc(fmtDay(r.sub)):""}</small>
+      ${x.near?`<div class="banner">في شيت الحضور اسم قريب: «${esc(x.near)}». لم يُكتب شيء حتى لا يتكرر الطالب في الشيت.</div><div class="row" style="gap:6px"><button class="btn sm ghost" data-a="nsAdd" data-id="${esc(r.id)}" data-f="same">هو الطالب نفسه</button><button class="btn sm ghost" data-a="nsAdd" data-id="${esc(r.id)}" data-f="new">طالب آخر</button></div>`:""}
+      ${x.tabs?`<div class="banner">لهذه الدورة أكثر من ورقة حضور. اختر الورقة قبل التسجيل.</div><label>ورقة الحضور<select id="nst_${esc(r.id)}"><option value="">— اختر —</option>${x.tabs.map(t=>`<option${x.tab===t?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:""}
+      <details><summary>رسالة الترحيب</summary><div class="stutpl"><pre>${esc(wel)}</pre></div></details>
+      <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm ghost" data-a="stuCopy" data-t="${esc(wel)}">📋 نسخ رسالة الترحيب</button>${x.near?"":`<button class="btn sm" data-a="nsAdd" data-id="${esc(r.id)}">✓ أُضيف إلى الجروب</button>`}</div></div>`; };
+  const g=r=>`<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(r.name)}</b><span class="pill bad">ليس في الجروب</span></div><small class="sub" style="display:block">«${esc(r.cname)}» · عُلّم «أُضيف إلى الجروب» يوم ${esc(fmtDay(r.at))}${r.chk?" · آخر تحقق: "+esc(r.chk):""}</small>
+      <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="nsGrp" data-id="${esc(r.id)}" data-v="now">✓ أُضيف الآن</button><button class="btn sm ghost" data-a="nsGrp" data-id="${esc(r.id)}" data-v="left">غادر الجروب بنفسه</button></div></div>`;
+  const w=r=>`<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><button class="lnk" data-a="stuOpen" data-id="${esc(r.code)}"><b>${esc(r.name)}</b></button><span class="pill ${r.over?"bad":"gold"}">${r.over?"انتهت مهلة الأسبوع":"بانتظار الرد"}</span></div><small class="sub" style="display:block">«${esc(r.cname)}» · أُرسل «إنذار أخير» يوم ${esc(fmtDay(r.sent))} · المهلة تنتهي ${esc(fmtDay(r.end))}</small>
+      <div class="row" style="gap:6px;margin-top:8px"><small class="sub" style="margin:0">تسجيل رد الطالب:</small><button class="btn sm ghost" data-a="nsRep" data-id="${esc(r.id)}" data-c="${esc(r.code)}" data-r="back">١ العودة</button><button class="btn sm ghost" data-a="nsRep" data-id="${esc(r.id)}" data-c="${esc(r.code)}" data-r="cond">٢ ظرف يمنعه</button><button class="btn sm ghost" data-a="nsRep" data-id="${esc(r.id)}" data-c="${esc(r.code)}" data-r="quit">٣ اعتذر عن الإكمال</button></div>
+      ${r.over?`<small class="sub" style="display:block">لم يُسجَّل رد خلال المهلة. القرار لك، ولا يُنفَّذ شيء تلقائيًا: إن لزم، افتح صفحة الطالب واختر «اعتذار الإدارة للطالب».</small>`:""}</div>`;
+  const rows=N.rows||[], grp=N.grp||[], warns=N.warns||[];
+  return `${done.length?`<div class="card"><h2>تم التسجيل</h2>${done.map(d=>`<div class="item" style="display:block"><b>${esc(d.name)}</b><small class="sub" style="display:block">${esc(d.msg)}</small><button class="lnk" data-a="stuOpen" data-id="${esc(d.code)}">فتح صفحة الطالب (والتراجع من «السجل» في اليوم نفسه)</button></div>`).join("")}</div>`:""}
+    ${rows.length?`<div class="card"><h2>🆕 مشتركون جدد (${rows.length})</h2><small class="sub" style="display:block">من «ردود استمارات 2026»: حالتهم «تم الاشتراك» وليسوا في شيت حضور الدورة. الإضافة إلى الجروب تتم يدويًا من حساب «وحي»، ثم يُضغط «✓ أُضيف إلى الجروب» فيُسجَّل الطالب في شيت الحضور وقاعدة البيانات.</small>${rows.map(one).join("")}</div>`:""}
+    ${warns.length||rb?`<div class="card"><h2>ردود «إنذار أخير»</h2>${rb?`<div class="stutpl"><small class="sub">${esc(rb.t)}</small>${rb.x?`<pre>${esc(rb.x)}</pre><button class="btn sm ghost" data-a="stuCopy" data-t="${esc(rb.x)}">📋 نسخ الرد</button>`:""}<small class="sub" style="display:block">${esc(rb.d)}</small>${rb.code?`<button class="lnk" data-a="stuOpen" data-id="${esc(rb.code)}">فتح صفحة الطالب</button>`:""}</div>`:""}${warns.map(w).join("")}</div>`:""}
+    ${grp.length?`<div class="card"><h2>تنبيه الجروب (${grp.length})</h2><small class="sub" style="display:block">مرّ يومان على «أُضيف إلى الجروب» ولم يظهر الطالب بين أعضاء الجروب في مراجعة الصباح (المقارنة بمعرّف تيليجرام لا بالاسم).</small>${grp.map(g).join("")}</div>`:""}`; }
+async function nsAct(a, el, id){
+  if(a==="nsAdd"){ const X=S.nsX=S.nsX||{}, x=X[id]=X[id]||{}, r=((S.stu&&S.stu.ns&&S.stu.ns.rows)||[]).find(q=>q.id===id); if(!r) return true;
+    const ts=document.getElementById("nst_"+id); if(ts) x.tab=ts.value; if(x.tabs && !x.tab){ toast("اختر ورقة الحضور أولًا."); return true; }
+    if(!el.dataset.f && !el.dataset.sure){ el.dataset.sure="1"; el.textContent="تأكيد: أُضيف إلى الجروب"; return true; } el.disabled=true;
+    try { const d=await api("nsDo",{op:"add", id, tab:x.tab||"", force:el.dataset.f||""},120000);
+      if(!d.ok){ if(d.reason==="ns_pick"){ x.tabs=d.tabs||[]; if(!x.tabs.length) throw {reason:"ns_nobook"}; render(); toast("اختر ورقة الحضور ثم اضغط مرة أخرى."); return true; }
+        if(d.reason==="ns_near"){ x.near=d.near; render(); toast("يوجد اسم قريب في شيت الحضور. اختر: هو الطالب نفسه، أو طالب آخر."); return true; } throw d; }
+      (S.nsDone=S.nsDone||[]).unshift({name:r.name, code:d.code, msg:(d.wrote?"كُتب الاسم في شيت الحضور «"+r.cname+"»"+(d.phone?"، وكُتب رقم الهاتف في عموده من الخادم مباشرة":"")+(d.pre?"، وسُوِّدت "+d.pre+" خانة سابقة لتاريخ الاشتراك":""):"موجود في شيت الحضور من قبل، فلم يُضف صف")+". "+(d.isNew?"أُضيف إلى قاعدة بيانات الطلاب بكود جديد.":"رُبط بكوده في قاعدة بيانات الطلاب.")+" يُربط حسابه على تيليجرام في مراجعة الصباح القادمة."});
+      delete X[id]; S.stu.ns.rows=S.stu.ns.rows.filter(q=>q.id!==id); toast("سُجّل الطالب في شيت الحضور وقاعدة البيانات."); render(); S.stu=null; loadStu(); }
+    catch(e){ el.disabled=false; toast(STU_ERR[e.reason]||"تعذّر التسجيل. حاول مرة أخرى."); } return true; }
+  if(a==="nsGrp"){ el.disabled=true; const v=el.dataset.v;
+    try { const d=await api("nsDo",{op:"grp", id, v}); if(!d.ok) throw d; S.stu.ns.grp=(S.stu.ns.grp||[]).filter(q=>q.id!==id);
+      toast(v==="now"?"سُجّل «أُضيف الآن». يُعاد التحقق في مراجعة الصباح القادمة، وإن لم يظهر يعود التنبيه.":"أُغلق التنبيه. إن كان الطالب قد ترك الدورة، يُسجَّل ذلك من «خروج الطالب من الدورة» في صفحته."); render(); }
+    catch(e){ el.disabled=false; toast(STU_ERR[e.reason]||"تعذّر الحفظ. حاول مرة أخرى."); } return true; }
+  if(a==="nsRep"){ el.disabled=true; const rep=el.dataset.r, c=el.dataset.c, R=NS_REPLY[rep];
+    try { const d=await api("nsDo",{op:"warnRep", id, code:c, rep}); if(!d.ok) throw d; const t=R[3]?stuTpl(R[3]):null;
+      S.nsRepBox={t:R[0], x:R[1]||(t&&t.x)||"", d:R[2], code:rep==="back"?"":c}; S.stu.ns.warns=(S.stu.ns.warns||[]).filter(q=>q.id!==id); if(S.stuCards) delete S.stuCards[c]; toast("سُجّل رد الطالب."); render(); }
+    catch(e){ el.disabled=false; toast(STU_ERR[e.reason]||"تعذّر الحفظ. حاول مرة أخرى."); } return true; }
+  return false; }
 async function stuPageAct(a, el, id){
   if(a==="stuBack"){ S.stuPage=null; S.stuForm=null; const b=S.stuBack||"stu"; S.stuBack=null; if(b!==S.view){ S.view=b; try { history.replaceState(null,"","#"+b); } catch(e){} } render(); return true; }
   if(a==="stuForm"){ S.stuForm=el.dataset.k?{k:el.dataset.k}:null; render(); const f=document.getElementById("stuform_"); if(f) f.scrollIntoView({block:"center",behavior:"smooth"}); return true; }
@@ -2524,7 +2564,7 @@ async function stuPageAct(a, el, id){
     if(F.k==="exc1"){ const ds=[...document.querySelectorAll("#sf_dates input")].map(x=>x.value).filter(Boolean); if(!ds.length){ toast("اختر تاريخ المحاضرة."); return true; } p={op:"excuse", course:sel("sf_k"), dates:ds, reason:v("sf_why")}; }
     else if(F.k==="exc2"){ const f=sel("sf_from"), t=sel("sf_to"); if(!f || !t || t<f){ toast("اختر بداية المدة ونهايتها."); return true; } p={op:"excuse", mode:"range", from:f, to:t, reason:v("sf_why")}; }
     else if(F.k==="left") p={op:"left", course:sel("sf_k"), sent:!!(document.getElementById("sf_sent")||{}).checked};
-    else if(F.k==="wd") p={op:"withdraw", course:sel("sf_k"), how:sel("sf_how"), note:v("sf_note")};
+    else if(F.k==="wd") p={ns:1, op:"leave", course:sel("sf_k"), why:sel("sf_lvwhy"), note:v("sf_note")};
     else if(F.k==="upd"){ if(!v("sf_val")){ toast("اكتب القيمة الجديدة."); return true; } p={op:"update", field:sel("sf_f"), value:v("sf_val")}; }
     else if(F.k==="ren"){ if(!v("sf_rn")){ toast("اكتب الاسم الجديد."); return true; } if(!v("sf_rnwhy")){ toast("اكتب السبب."); return true; } p={op:"rename", name:v("sf_rn"), reason:v("sf_rnwhy")}; }
     else if(F.k==="note"){ const kind=sel("sf_nk"), tf=[...document.querySelectorAll(".sftf:checked")].map(x=>x.value), tx=((document.getElementById("sf_ntext")||{}).value||"").trim();
@@ -2535,9 +2575,10 @@ async function stuPageAct(a, el, id){
       p={op:F.k==="dis"?"dismiss":F.k, course:k, note:v("sf_sawhy")}; }
     else if(F.k==="mail"){ if(!v("sf_sub") || v("sf_body").length<5){ toast("اكتب الموضوع ونص الرسالة."); return true; } p={op:"mail", to:sel("sf_to"), subject:v("sf_sub"), body:(document.getElementById("sf_body")||{}).value||""}; }
     if(!p) return true; p.code=c; el.disabled=true;
-    try { const d=await api("stuDo",p,90000); if(!d.ok) throw d; let msg="تم التسجيل.", base=false;
+    try { const ns=p.ns; delete p.ns; const d=await api(ns?"nsDo":"stuDo",p,90000); if(!d.ok) throw d; let msg="تم التسجيل.", base=false;
       if(p.op==="excuse"){ const r=d.res||{}; msg="سُجّل الاعتذار."+(r.written?" كُتب في شيت الحضور: "+r.written+".":"")+(r.pending?" بانتظار ظهور عمود التاريخ: "+r.pending+".":"")+(r.review?" أُحيل إلى مسئولة لجنة التنظيم للمراجعة: "+r.review+".":""); }
       else if(p.op==="mail") msg="أُرسل البريد.";
+      else if(p.op==="leave"){ base=true; msg="سُجّل خروج الطالب من الدورة."+(d.moved?" نُقل صفّه في شيت الحضور.":"")+(d.why?" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم.":"")+" وصلتك مهمتان: إخراجه من الجروب، وإبلاغ لجنة الماليات."; }
       else if(p.op==="left"){ if(S.sq) loadSQ(); }
       else if(p.op==="note"){ const ap=d.applied; msg="حُفظت الملاحظة."+(d.q?(d.q.status==="اتوافق"?(ap&&ap.why?" لم يُضف اسم زووم: "+ap.why+".":" أُضيف اسم زووم إلى شيت الربط."):" رُفع ربط اسم زووم إلى المسئولة."):"")+(d.why?" "+d.why+".":""); if(S.sq) loadSQ(); }
       else if(d.q){ if(S.sq) S.sq.rows=sqRows().concat([d.q]); const ap=d.applied, done=d.q.status==="اتوافق";
@@ -2548,7 +2589,7 @@ async function stuPageAct(a, el, id){
           else if(p.op==="dismiss") msg="سُجّل اعتذار الإدارة و«خرج من الدورة»."+(ap&&ap.moved?" نُقل صفّه في شيت الحضور.":"")+(ap&&ap.why?" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم.":"")+(ap&&ap.task?" وصلتك مهمة بإبلاغه وإخراجه من الجروب.":" تعذّر إنشاء مهمة الإبلاغ.");
           else if(p.op==="rename") msg=ap&&ap.why?"تعدّل الاسم، ولم يكتمل في: "+ap.why+". أُحيل الباقي إلى مسئولة لجنة التنظيم.":"تعدّل الاسم في كل الأماكن.";
           else msg=ap&&ap.why?"لم يُطبَّق التحديث: "+ap.why:"طُبِّق التحديث."; } }
-      toast(msg); stuAfter(c, base); if(p.op==="warn"||p.op==="dismiss") refresh(true); }
+      toast(msg); stuAfter(c, base); if(p.op==="warn"||p.op==="dismiss"||p.op==="leave") refresh(true); }
     catch(e){ el.disabled=false; toast(STU_ERR[e.reason]||"تعذّر التنفيذ. حاول مرة أخرى."); } return true; }
   return false; }
 // ===== ملف الطالب في كل مكان (26 نوفمبر 11 م): بحث ثابت فوق، ورد الطالب والصيغ الجاهزة، واقتراح قرار وتصحيح، وطابور القرارات في «يحتاج تدخّلك» =====
@@ -2559,7 +2600,7 @@ const sqRows = () => (S.sq&&S.sq.rows)||[];
 const sqPend = () => canTFQ() ? sqRows().filter(q=>q.status==="مستني") : [];
 function stuCodeByName(name){ const D=S.stu; if(!D) return ""; const n=stuN(name); const s=D.students.find(x=>stuN(x.n)===n); return s?s.c:""; }
 function stuTpl(key){ const T=(S.sq&&S.sq.tpl)||{}; return T[key]||null; }
-function stuTplKey(t, type){ const k=/اعتذار/.test(t.kind||"")?"اعتذارات":"غياب";
+function stuTplKey(t, type){ if(!type && /ترحيب/.test(t.kind||"")) return "ترحيب ومتابعة"; const k=/اعتذار/.test(t.kind||"")?"اعتذارات":"غياب";
   if(!type) return k==="اعتذارات" ? "اعتذارات: رسالة" : "غياب: رسالة "+Math.min(3,Math.max(1,Number(t.n)||1));
   if(type==="هتوقف"||type==="ظرف خاص") return type; if(type==="كان معتذر") return ""; return k+": "+type; }
 function stuTplBox(key, s, cname){ if(!key) return `<p class="sub">لا يلزم ردّ — يكفي التسجيل.</p>`; const t=stuTpl(key);
@@ -2609,6 +2650,7 @@ async function sqAct(a, el, id){
   return false; }
 async function stuAct(a, el, id){
   if(await stuPageAct(a, el, id)) return true;
+  if(await nsAct(a, el, id)) return true;
   if(await sqAct(a, el, id)) return true;
   if((a==="stuOpen"||a==="stuOpenC"||a==="stuOpenN") && !S.stu){ S.pendOpen={a, id, n:el.dataset.n||""}; loadStu(); open(`<h2>ملف الطالب</h2><p class="sub">جارٍ تحميل بيانات الطلاب…</p>`); return true; }
   if(a==="stuOpenN"){ const c=stuCodeByName(el.dataset.n||""); if(!c){ open(`<h2>ملف الطالب</h2><p class="sub">لم يُعثر على «${esc(el.dataset.n||"")}» في قاعدة بيانات الطلاب. جرّب البحث في تبويب «الطلاب».</p><div class="row"><button class="btn ghost" data-a="close">إغلاق</button></div>`); return true; } id=c; a="stuOpen"; }
