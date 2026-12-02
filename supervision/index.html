@@ -415,7 +415,16 @@ const fmtDay = s => { const d = parse(s); return DAYS[dayIdx(d)]+" "+d.getDate()
 const t12 = t => { const [h,m] = String(t||"").split(":").map(Number); if(isNaN(h)) return ""; const p = h<12?"ص":"م"; const hh = h%12||12; return hh+(m?":"+pad(m):"")+" "+p; };
 const rid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-function toast(m){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3200); }
+// رسالة الفشل تبقى 9 ثوانٍ ولا تمسحها رسالة أخرى. وإن فشل حفظ أو حذف ثم جاءت رسالة نجاح في الإجراء نفسه (قبل أي ضغطة جديدة) فهي تتحوّل إلى «لم يكتمل» (الفحص الجذري ح2 — 2 ديسمبر)
+let FAIL_N=0, FAIL_SEQ=-1, ACT_SEQ=0;
+document.addEventListener("click", ()=>{ ACT_SEQ++; }, true);
+const failed = () => { FAIL_N++; FAIL_SEQ=ACT_SEQ; };
+function toast(m, err){
+  if(!err && FAIL_N>0){ const n=FAIL_N, same=FAIL_SEQ===ACT_SEQ; FAIL_N=0; if(same){ m="لم يكتمل الإجراء: تعذّر حفظ "+(n===1?"خطوة منه":n+" من خطواته")+". راجع ما سُجّل ثم حاول مرة أخرى."; err=true; } }
+  document.querySelectorAll(err?".toast":".toast:not(.err)").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"+(err?" err":""); t.textContent=m;
+  if(err){ t.style.background="#8C1D18"; t.style.cursor="pointer"; t.title="اضغط للإغلاق"; t.onclick=()=>t.remove(); } else if(document.querySelector(".toast.err")) t.style.bottom="74px";
+  document.body.appendChild(t); setTimeout(()=>t.remove(), err?9000:3200); }
+const SAVE_WHY = {forbidden:"ليست لديك صلاحية لهذا.", locked:"هذا السجل مقفول ولا يمكن تعديله الآن.", bad_request:"البيانات غير مكتملة، فلم يُحفظ."};
 const nameOf = id => (S.members.find(m=>m.id===id)||{}).name || "—";
 const isMgr = () => S.me && (S.me.role==="committee" || S.me.role==="head");
 const isOrgHead = () => !!(S.me && S.me.role==="head" && S.me.dept==="org"); // مسئول التنظيم: يعتمد مراجعات حضور المنظّمين (17 نوفمبر)
@@ -480,7 +489,7 @@ const markCount = (date, sid) => { const m=marksOf(date,sid); return stepsFor(da
 const LATE = {};
 function lateMark(d, s, msg){ const id=s.id, marks=Object.assign({}, marksOf(d,id), {late:true}); const all=stepsFor(d,s).every(([x])=>marks[x]);
   saveFast("tasks", slotDoneId(d,id), {title:s.label, type:"scheduled", assignee:meId(), due:d, slot:id, marks, status:all?"done":"todo", doneAt:all?d:null}, all?"اكتملت خطوات تنظيم المحاضرة، أحسنت.":msg, id+":late"); }
-const LATE_ERR = {early:"لم تمضِ 10 دقائق بعد على «الشيخ انضم».", no_start:"علّم خطوة «الشيخ انضم لنا…» أولًا.", na:"هذه الخطوة غير متاحة لهذه المحاضرة.", no_sheet:"لا يوجد شيت حضور مضاف لهذه المحاضرة.", sheet_open:"تعذّر فتح شيت الحضور من حساب الأكاديمية.", no_col:"لا يوجد في شيت الحضور عمود بتاريخ اليوم. أضف عمود اليوم واكتب فيه الاعتذارات، ثم افتح الخطوة مرة أخرى.", not_live:"لا يجد زووم المحاضرة قائمة الآن على هذا الحساب.", plan:"حساب زووم هذا لا يدعم قائمة الحضور اللحظية.", no_zoom:"لا يوجد رقم اجتماع زووم لهذه المحاضرة.", setup:"الربط مع زووم لم يكتمل بعد.", zoom:"تعذّر جلب القائمة من زووم.", forbidden:"هذه المحاضرة ليست في جدولك."};
+const LATE_ERR = {early:"لم تمضِ 10 دقائق بعد على «الشيخ انضم».", no_start:"علّم خطوة «الشيخ انضم لنا…» أولًا.", na:"هذه الخطوة غير متاحة لهذه المحاضرة.", no_sheet:"لا يوجد شيت حضور مضاف لهذه المحاضرة.", sheet_open:"تعذّر فتح شيت الحضور من حساب الأكاديمية.", two_tabs:"تاريخ اليوم موجود في أكثر من ورقة في شيت الحضور، فلم تُحدَّد ورقة هذه المحاضرة. اكتب المتأخرين يدويًا اليوم، وأبلغ مسئول التنظيم ليُحدَّد رابط الورقة.", no_col:"لا يوجد في شيت الحضور عمود بتاريخ اليوم. أضف عمود اليوم واكتب فيه الاعتذارات، ثم افتح الخطوة مرة أخرى.", not_live:"لا يجد زووم المحاضرة قائمة الآن على هذا الحساب.", plan:"حساب زووم هذا لا يدعم قائمة الحضور اللحظية.", no_zoom:"لا يوجد رقم اجتماع زووم لهذه المحاضرة.", setup:"الربط مع زووم لم يكتمل بعد.", zoom:"تعذّر جلب القائمة من زووم.", forbidden:"هذه المحاضرة ليست في جدولك."};
 async function lateOpen(d, s){ const key=d+"|"+s.id;
   if(!LATE[key] || Date.now()-(LATE[key]._t||0)>60000){ open(`<h2>📣 المتأخرين</h2><p class="sub">جارٍ جلب القائمة من زووم وشيت الحضور…</p>`);
     try { const r=await api("lateList",{slot:s.id, date:d}, 90000); if(!r.ok){ return open(`<h2>📣 المتأخرين</h2><p>${esc(LATE_ERR[r.reason]||"تعذّر حساب القائمة.")}</p>
@@ -659,20 +668,20 @@ async function save(col, id, data, merge=true){
   const theId = id || rid();
   try {
     const d = await api("save", {col, id:theId, data, merge});
-    if(!d.ok){ toast(d.reason==="forbidden" ? "ليست لديك صلاحية لهذا." : "لم يُحفظ، حاول مرة أخرى."); return null; }
+    if(!d.ok){ failed(); toast(SAVE_WHY[d.reason] || "لم يُحفظ، حاول مرة أخرى.", true); return null; }
     const arr = S[col]; const i = arr.findIndex(x=>x.id===theId); if(i>=0) arr[i]=d.doc; else arr.push(d.doc);
     render(); return d.doc;
-  } catch(e){ if(e.reason==="network") toast("لا يوجد اتصال؛ لم يُحفظ."); return null; }
+  } catch(e){ failed(); toast(e&&e.reason==="network" ? "لا يوجد اتصال؛ لم يُحفظ." : "تعذّر الحفظ، حاول مرة أخرى.", true); return null; }
 }
 async function remove(col, id){
-  try { const d = await api("delete", {col, id}); if(d.ok){ S[col]=S[col].filter(x=>x.id!==id); render(); } else toast("لم يُحذف."); }
-  catch(e){ toast("لا يوجد اتصال؛ لم يُحذف."); }
+  try { const d = await api("delete", {col, id}); if(d.ok){ S[col]=S[col].filter(x=>x.id!==id); render(); return true; } failed(); toast(d.reason==="forbidden" ? "ليست لديك صلاحية لحذف هذا." : "لم يُحذف، حاول مرة أخرى.", true); return false; }
+  catch(e){ failed(); toast("لا يوجد اتصال؛ لم يُحذف.", true); return false; }
 }
 function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=null; S.as=null; S.asBack=null; S.dayAt=null; NEWSEEN=null; S.phase="login"; S.msg=msg||""; render(); checkUpdate(true); }
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="5b46b4327902"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="097fad9d155d"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -964,7 +973,7 @@ function repLine0(rp, s){ if(rp.v!==2) return repLineV1(rp);
   const tm=timing(s||{}, rp), pc=attPct(rp), c=(l,b,sub,bad)=>`<div class="rc${bad?" bad":""}"><small>${l}</small><b>${esc(String(b))}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
   const flags=YN_Q.filter(([k])=>rp[k]==="y").map(([k])=>`<div class="rflag"><b>${YN_FLAG[k]}:</b> ${rp[k+"C"]?esc(rp[k+"C"].split(",").map(x=>TECH_C[x]||x).join("، "))+(rp[k+"D"]?" — ":""):""}${esc(rp[k+"D"]||"")}</div>`).join("");
   const no=YN_Q.filter(([k])=>rp[k]==="n").map(([k])=>"لا "+YN_FLAG[k].replace(/^حدث /,"شيء ").replace("طلب من الشيخ","طلبات من الشيخ")).join(" · ");
-  return `<div class="rep"><h4>📝 تقرير المحاضرة</h4><div class="rg">${c("دخول الشيخ",t12(rp.sheikhIn),tm.inTxt,tm.inBad)}${c("الإنهاء",t12(rp.sheikhOut),tm.outTxt,tm.outBad)}${c("الحضور على زووم",rp.base?rp.zoomN+" / "+rp.base:rp.zoomN,pc!=null?pc+"%":"")}${rp.sheetN!=null?c("«حضور» في الشيت",rp.sheetN,mismatch(rp)?"فرق كبير عن زووم":"",mismatch(rp)):""}</div>
+  return `<div class="rep"><h4>📝 تقرير المحاضرة</h4><div class="rg">${c("دخول الشيخ",t12(rp.sheikhIn),tm.inTxt,tm.inBad)}${c("الإنهاء",t12(rp.sheikhOut),tm.outTxt,tm.outBad)}${c("الحضور على زووم",rp.base?rp.zoomN+" / "+rp.base:rp.zoomN,pc!=null?pc+"%":"")}${rp.sheetN!=null?c("«حضور» في الشيت",rp.sheetN,mismatch(rp)?"فرق كبير عن زووم":"",mismatch(rp)):rp.sheetWhy?c("«حضور» في الشيت","—","تعذّرت قراءة الشيت: "+rp.sheetWhy,true):""}</div>
   ${flags}${no?`<div class="rok">✓ ${esc(no)}</div>`:""}${rp.progress?`<div class="rn"><b>وصلنا إلى:</b> ${esc(rp.progress)}</div>`:""}
   <div class="rn"><b>الشير:</b> ${rp.share==="y"?"يوجد — يقوم به "+(rp.shareBy==="org"?"المنظّم":"الشيخ")+(rp.shareBook?" — "+esc(rp.shareBook):""):rp.share==="n"?"لا يوجد":"—"}</div>${rp.notes?`<div class="rn"><b>ملاحظات:</b> ${esc(rp.notes)}</div>`:""}</div>`; }
 // طلبات المشايخ من التقارير: تُحوَّل لمهمة أو يُرد عليها (للمسئول ورئيس القسم)
@@ -1797,7 +1806,8 @@ function arLine(it, x){ const m=Number(it.min)||0;
   if(it.k==="متسجّل معتذر من غير اعتذار") return `مكتوب اعتذار — لا يوجد اعتذار منه في الجروب ← يُكتب غياب. إن اعتذر بطريقة أخرى فاكتب ذلك في الرد`;
   if(it.k==="معتذر ولم يُسجَّل") return `غير مسجَّل — اعتذر في جروب الدورة ← يُضاف ويُكتب اعتذار`;
   if(it.k==="حاضر ولم يُسجَّل") return `غير مسجَّل — دخل ${m} دقيقة${it.zn&&it.zn!=="—"?` باسم ${it.zn}`:""} ← يُكتب حضور`;
-  return `غير مسجَّل — غير موجود في زووم ← يُكتب غياب`; }
+  if(it.k==="غائب ولم يُسجَّل") return `غير مسجَّل — غير موجود في زووم ← يُكتب غياب`;
+  return `ملاحظة من نوع غير معروف («${it.k||""}») — لا تغيّر شيئًا في الشيت، وراجع مسئول التنظيم`; }
 // بطاقة المنظّم في «يومي»
 function arFollow(me){ return S.evals.filter(e=>e.member===me && /^ar_/.test(e.id) && !arHidden(e) && !e.ack && !arSelfOrg(e)).map(e=>{ const x=e.metrics||{}, its=(x.items||[]).filter(i=>i.st==="y"), self=arSelf(e), dn=its.filter(i=>self.d.includes(arKey(i))).length;
   return `<div class="card follow arf"><h2>📋 ملاحظات على حضور «${esc(x.title||"")}»</h2><p class="sub" style="margin:-4px 0 6px;font-size:13.5px">${esc(fmtDay(x.date||e.month))} · من ${e.evaluator?esc(nameOf(e.evaluator)):"المسئول"} · صحّح شيت الحضور وعلّم على كل اسم</p>${arDueLine(e)}
@@ -2496,7 +2506,7 @@ function stuFormHtml(code, mine, emails){ const F=S.stuForm; if(!F) return ""; c
     exc1:`<h3>اعتذار عن محاضرة أو أكثر</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>تاريخ المحاضرة<span id="sf_dates" class="sfdates"><input type="date" class="sfd" value="${esc(today())}"></span></label><button class="lnk" data-a="stuAddDate">+ إضافة تاريخ آخر</button>${why}${auto}${foot("تسجيل الاعتذار")}`,
     exc2:`<h3>اعتذار عن مدة</h3><div class="row" style="gap:10px"><label class="grow">من يوم<input type="date" id="sf_from" value="${esc(today())}"></label><label class="grow">إلى يوم<input type="date" id="sf_to" value="${esc(today())}"></label></div><p class="sub">ينطبق على كل دوراته الحالية (${mine.length}) في هذه المدة، وبحد أقصى 45 يومًا.</p>${why}${auto}${foot("تسجيل الاعتذار")}`,
     left:`<h3>خرج من جروب تيليجرام الدورة</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label class="sfchk"><input type="checkbox" id="sf_sent"> أُرسل له تفقد</label><div class="banner">هذا يسجّل خروجه من جروب تيليجرام فقط: يبقى مشتركًا في الدورة وتستمر تفقداته، ولا يُكتب شيء في شيت الحضور. إن ترك الدورة نفسها فاختر «🚪 خروج الطالب من الدورة». يبقى ظاهرًا لمسئول شئون الطلاب حتى يُكتب السبب بعد ردّ الطالب.</div>${foot("تسجيل خروجه من الجروب فقط")}`,
-    wd:`<h3>خروج الطالب من الدورة</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>السبب<select id="sf_lvwhy">${(((S.stu||{}).ns||{}).why||["طلب التوقف","ظرف خاص","الموعد لا يناسبه"]).map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label>ملاحظة (اختيارية)<input id="sf_note" maxlength="150"></label><div class="banner">يُنفَّذ فورًا دون انتظار موافقة: يُنقل صفّه تحت «ملاحظات» في شيت الحضور، وتتغيّر حالته إلى «خرج من الدورة» في قاعدة بيانات الطلاب، وتُغلق تفقداته المفتوحة في هذه الدورة، وتصلك مهمتان: إخراجه من جروب الدورة على تيليجرام، وإبلاغ لجنة الماليات. لا يُخرج من الجروب تلقائيًا. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot("تأكيد الخروج")}`,
+    wd:`<h3>خروج الطالب من الدورة</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>السبب<select id="sf_lvwhy">${(((S.stu||{}).ns||{}).why||["طلب التوقف","ظرف خاص","الموعد لا يناسبه"]).map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label>ملاحظة (اختيارية)<input id="sf_note" maxlength="150"></label><div class="banner">يُنفَّذ فورًا دون انتظار موافقة: يُنقل صفّه إلى آخر شيت الحضور (تحت صفوف «ملاحظات»)، وتتغيّر حالته إلى «خرج من الدورة» في قاعدة بيانات الطلاب، وتُغلق تفقداته المفتوحة في هذه الدورة، وتصلك مهمتان: إخراجه من جروب الدورة على تيليجرام، وإبلاغ لجنة الماليات. لا يُخرج من الجروب تلقائيًا. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot("تأكيد الخروج")}`,
     upd:`<h3>تحديث بيانات</h3><label>ما المطلوب تحديثه؟<select id="sf_f"><option value="email">البريد الإلكتروني</option><option value="phone">رقم الهاتف</option><option value="tg">حساب تيليجرام (المعرّف الرقمي أو اسم المستخدم)</option></select></label><label>القيمة الجديدة<input id="sf_val" dir="ltr" maxlength="120" autocomplete="off"></label><p class="sub">${act?"يُطبَّق فورًا في قاعدة بيانات الطلاب دون انتظار موافقة.":"يُرفع إلى المسئولة للموافقة ثم يُطبَّق تلقائيًا."} البريد الجديد يُضاف إلى بريده الحالي ولا يحذفه. رقم الهاتف لا يظهر بعد حفظه. يمكن التراجع في اليوم نفسه من «السجل».</p>${foot(act?"حفظ التحديث":"رفع إلى المسئولة")}`,
     ren:`<h3>تعديل الاسم</h3><p class="sub">الاسم الحالي: <b>${esc(((stuIdx().byC[code])||{}).n||"")}</b></p><label>الاسم الجديد كاملًا<input id="sf_rn" maxlength="80" autocomplete="off" value="${esc(((stuIdx().byC[code])||{}).n||"")}"></label><label>السبب<input id="sf_rnwhy" maxlength="150" placeholder="مثل: خطأ في الاستمارة، أو طلب إكمال الاسم"></label><div class="banner">${actRn?"يُنفَّذ فورًا دون انتظار موافقة":"يُرفع إلى المسئولة للموافقة ثم يُنفَّذ تلقائيًا"}: يُكتب الاسم الجديد في قاعدة بيانات الطلاب، وفي خانة الاسم في شيتات حضور دوراته، وفي شيتي ربط زووم وتيليجرام، وفي سجل التفقدات. وإن تعذّر ذلك في شيت حضور أُحيل الأمر إلى مسئولة لجنة التنظيم. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot(actRn?"حفظ الاسم":"رفع إلى المسئولة")}`,
     note:`<h3>ملاحظة متابعة</h3><label>نوع الملاحظة<select id="sf_nk"><option value="tfq">رد على تفقد</option><option value="zoom">حضر باسم آخر على زووم</option><option value="gen">ملاحظة عامة</option></select></label>
@@ -2506,7 +2516,7 @@ function stuFormHtml(code, mine, emails){ const F=S.stuForm; if(!F) return ""; c
       <p class="sub">يراها المشرفون والمسئولون فقط، ولا تُرسل في أي بريد. يمكن التراجع في اليوم نفسه من «السجل».</p>${foot("حفظ الملاحظة")}`,
     rec:`<h3>متابعة بالتسجيلات</h3><label>الدورة أو المجلس<select id="sf_k">${mine.filter(r=>!r.rec).map(r=>`<option value="${esc(r.k)}">${esc(r.kn)}</option>`).join("")}</select></label><label>السبب<input id="sf_sawhy" maxlength="150" placeholder="مثل: الموعد لا يناسبه ويتابع التسجيلات"></label><div class="banner">${act?"يُنفَّذ فورًا دون انتظار موافقة":"يُرفع إلى المسئولة للموافقة ثم يُنفَّذ تلقائيًا"}: تتغيّر حالته في هذه الدورة إلى «متابعة بالتسجيلات» في قاعدة بيانات الطلاب، وتُكتب «تسجيل» في خانته في شيت الحضور تلقائيًا من اليوم وفي كل محاضرة قادمة ما دامت حالته كذلك (وتُستبدل بها «غياب» إن كُتبت). يمكن التراجع في اليوم نفسه من «السجل».</div>${foot(act?"تسجيل":"رفع إلى المسئولة")}`,
     warn:`<h3>إنذار أخير</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><label>السبب<input id="sf_sawhy" maxlength="150" placeholder="مثل: غاب عن آخر 4 محاضرات ولم يردّ على التفقد"></label><div class="banner">${act?"يُسجَّل فورًا":"يُرفع إلى المسئولة للموافقة، وبعدها يُسجَّل"} في سجل الطالب، وتصل ${act?"إليك":"صاحبة الطلب"} مهمة فيها نص رسالة «إنذار أخير» لنسخها وإرسالها من حساب «وحي». لا يتغيّر اشتراكه.</div>${foot(act?"تسجيل الإنذار":"رفع إلى المسئولة")}`,
-    dis:`<h3>اعتذار الإدارة للطالب</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><p class="sub">السبب المسجَّل: «اعتذار من الإدارة — عدم التزام».</p><label>ملاحظة (اختيارية)<input id="sf_sawhy" maxlength="150"></label><div class="banner">${act?"يُنفَّذ فورًا دون انتظار موافقة":"يُرفع إلى المسئولة للموافقة ثم يُنفَّذ تلقائيًا"}: تُسجَّل حالته «خرج من الدورة»، ويُنقل صفّه تحت «ملاحظات» في شيت الحضور. وتصل ${act?"إليك":"صاحبة الطلب"} مهمة لازمة: إرسال رسالة «اعتذار الإدارة» إليه على الخاص من حساب «وحي»، ثم إخراجه من جروب الدورة على تيليجرام. لا يُرسل شيء ولا يُخرج من الجروب تلقائيًا. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot(act?"تنفيذ اعتذار الإدارة":"رفع إلى المسئولة")}`,
+    dis:`<h3>اعتذار الإدارة للطالب</h3><label>الدورة أو المجلس<select id="sf_k">${opts}</select></label><p class="sub">السبب المسجَّل: «اعتذار من الإدارة — عدم التزام».</p><label>ملاحظة (اختيارية)<input id="sf_sawhy" maxlength="150"></label><div class="banner">${act?"يُنفَّذ فورًا دون انتظار موافقة":"يُرفع إلى المسئولة للموافقة ثم يُنفَّذ تلقائيًا"}: تُسجَّل حالته «خرج من الدورة»، ويُنقل صفّه إلى آخر شيت الحضور (تحت صفوف «ملاحظات»). وتصل ${act?"إليك":"صاحبة الطلب"} مهمة لازمة: إرسال رسالة «اعتذار الإدارة» إليه على الخاص من حساب «وحي»، ثم إخراجه من جروب الدورة على تيليجرام. لا يُرسل شيء ولا يُخرج من الجروب تلقائيًا. يمكن التراجع في اليوم نفسه من «السجل».</div>${foot(act?"تنفيذ اعتذار الإدارة":"رفع إلى المسئولة")}`,
     mail:`<h3>بريد إلى الطالب</h3>${emails.length>1?`<label>إلى<select id="sf_to" dir="ltr">${emails.map((e,i)=>`<option${i===emails.length-1?" selected":""}>${esc(e)}</option>`).join("")}</select></label>`:`<p class="sub">إلى: <b dir="ltr">${esc(emails[0]||"")}</b></p>`}<label>الموضوع<input id="sf_sub" maxlength="150"></label><label>نص الرسالة<textarea id="sf_body" rows="6" maxlength="3000"></textarea></label><p class="sub">يُرسل من حساب شئون الطلاب. يُسجَّل في سجل الطالب الوقت والمرسل والموضوع فقط، دون نص الرسالة.</p>${foot("إرسال")}`};
   return T[F.k] ? `<div class="card stuform" id="stuform_">${T[F.k]}</div>` : ""; }
 function stuPageHtml(code){ const D=S.stu, ix=stuIdx(), s=ix.byC[code];
@@ -2865,8 +2875,8 @@ document.addEventListener("click", async e=>{
     if(!c){ await save("requests", doc.id, {status:"cancelled", reply:"لم يُسجَّل البديل، فأُلغي الطلب تلقائيًا.", decidedBy:me, decidedAt:Date.now()}); toast("لم يُسجَّل البديل، والمحاضرة باقية لصاحبها."); return; }
     toast("تم: "+c+" "+(c===1?"محاضرة":"محاضرات")+" لـ "+(sub===S.me.id?"حضرتك":nameOf(sub))+"."); return; }
   if(a==="emgUndo"){ const r=S.requests.find(x=>x.id===id); if(!r || !canEmg(r.member)) return; el.disabled=true;
-    for(const ds of reqDates(r)){ const cid="cov_"+ds+"_"+r.slot; if(S.slots.some(x=>x.id===cid)) await remove("slots", cid); }
-    await save("requests", id, {status:"cancelled", reply:"أُلغي البديل الطارئ ورجعت المحاضرة لصاحبها.", decidedBy:me, decidedAt:Date.now()}); toast("رجعت المحاضرة لصاحبها."); return; }
+    for(const ds of reqDates(r)){ const cid="cov_"+ds+"_"+r.slot; if(S.slots.some(x=>x.id===cid) && !(await remove("slots", cid))){ el.disabled=false; return; } }
+    if(await save("requests", id, {status:"cancelled", reply:"أُلغي البديل الطارئ ورجعت المحاضرة لصاحبها.", decidedBy:me, decidedAt:Date.now()})) toast("رجعت المحاضرة لصاحبها."); return; }
   if(a==="decide"){ const r=S.requests.find(x=>x.id===id); if(!r) return; const st=el.dataset.v, reply=v("q_"+id);
     el.disabled=true;
     const fks=st==="accepted" && r.kind==="fix" ? Object.keys((S.fx||{})[id]||{}) : [];
