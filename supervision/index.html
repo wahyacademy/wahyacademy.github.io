@@ -692,7 +692,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="c85596cb2d5a"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="901617aacbae"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -2330,7 +2330,7 @@ function close(){ $("#modal").innerHTML=""; }
 const v = id => { const e=document.getElementById(id); return e?e.value.trim():""; };
 
 // ===== تبويب «الطلاب» (22 نوفمبر): للمشرفين ورؤساء الأقسام ومسئول اللجنة — المنظّم مالوش التبويب. البيانات من قاعدة بيانات الطلاب (قراية بس) =====
-const canSTU = () => !!S.me && (S.me.role==="sa" || S.me.role==="head" || S.me.role==="committee");
+const canSTU = () => { const m = VIEWER() ? S.members.find(x=>x.id===VIEWER()) : S.me; return !!m && (m.role==="sa" || m.role==="head" || m.role==="committee"); }; // في «👁 شاشته» بيبص على دور العضو المعروض (🐞 4 ديسمبر)
 const STU_RES_LBL = {"رد":"ردّ","ما ردّش":"لم يردّ","اعتذر":"اعتذر"};
 const tfqRep = v => String(v||"").replace(/^ما ردّ?ش/, "لم يردّ"); // «ما ردّش» المخزّنة تُعرض «لم يردّ»
 function loadStu(){ if(!canSTU() || S.stuLoading) return; S.stuLoading=true;
