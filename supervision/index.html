@@ -236,7 +236,7 @@ details.dr summary{flex-wrap:wrap;gap:6px}
 .duty .btn{padding:11px 20px;border-radius:12px}
 /* الطباعة و PDF */
 .ponly{display:none}
-@media print{header,nav,.noprint,.toast,.ov,button,.btn,select,input{display:none!important}
+@media print{header,nav,.noprint,.toast,.ov,.busyx,button,.btn,select,input{display:none!important}
  body{background:#fff;font-size:12.5px}main{padding:0}.card{box-shadow:none;border:1px solid #D5DEEA;border-top:3px solid var(--gold);break-inside:avoid;page-break-inside:avoid}
  .ponly{display:block}.ptitle{border-bottom:2px solid var(--brand);padding-bottom:8px;margin-bottom:10px}.ptitle b{display:block;font-family:Amiri,serif;font-size:20px;color:var(--brand-deep)}.ptitle span{font-size:14px;color:var(--muted)}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
@@ -613,14 +613,14 @@ const problemsOf = (mid, date) => S.checkins.filter(c => c.member===mid && c.dat
 
 // ---------- الخادم ----------
 async function api(action, payload={}, ms=30000){
-  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), ms);
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), ms), bw = API_W.has(action); if(bw) busyOn();
   try {
     const r = await fetch(CONFIG.apiUrl, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, session:S.session, ...(ACT() && AS_ACT.has(action) ? {as:ACT()} : {}), ...payload}), signal:ctl.signal});
     const d = await r.json();
     if(d && d.mailSkipped) toast("تنبيه: لم يُرسل البريد المرتبط بهذا الإجراء، لأن حصة الإرسال اليوم انتهت. ما حُفظ في المنظومة سليم.", true); // م15
     if(!d.ok && d.reason==="auth"){ logout("انتهت جلستك، ادخل مرة أخرى."); throw d; }
     return d;
-  } catch(e){ if(e && e.reason) throw e; throw {reason:"network", timeout:ctl.signal.aborted}; } finally { clearTimeout(tm); }
+  } catch(e){ if(e && e.reason) throw e; throw {reason:"network", timeout:ctl.signal.aborted}; } finally { clearTimeout(tm); if(bw) busyOff(); }
 }
 function apply(d){ if(d.now){ const k=d.now-Date.now(); S.skew = Math.abs(k)>60000 ? k : 0; } if(!S.dayAt) S.dayAt=today(); S.me=d.me; ["members","tasks","slots","checkins","shifts","requests","lectures","evals","fwds","lecreqs"].forEach(k => S[k]=d[k]||[]); S.errs=d.errs||[]; S.nudges=d.nudges||[]; S.nb=d.nb||[]; S.mailLeft=d.mailLeft; S.nsUnmap=d.nsUnmap||[]; S.phase="app"; if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="org")) && !S.ar) setTimeout(()=>loadAR(false),0); if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="sa")) && !S.tfq) setTimeout(()=>loadTFQ(false),0); if(canSE() && !S.se) setTimeout(()=>loadSE(false),0); if(canTFQ() && !S.tg) setTimeout(()=>loadTG(),0); if(canSTU() && !S.sq) setTimeout(()=>loadSQ(),0); }
 async function refresh(quiet){
@@ -634,8 +634,14 @@ const SAVEQ = {}, SAVING = {}; let PENDING = 0;
 const isSaving = tag => !!SAVING[tag];
 const svTag = tag => isSaving(tag) ? `<span class="svx">جارٍ الحفظ…</span>` : "";
 function savingUi(){}
+// «جارٍ الحفظ…» لأي طلب بيكتب في الخادم وطوّل أكتر من ثلث ثانية (طلب المستخدم 4 ديسمبر)
+const API_W = new Set(["save","delete","clock","nsDo","nudge","seAck","seDecide","seFlag","shiftEval","stuDecide","stuDo","tfqOpinion","tfqOpinionMany","tfqSupReply","tgLinkSet"]); let BUSY_N=0, BUSY_T=null;
+function busyOn(){ BUSY_N++; if(BUSY_N>1) return; clearTimeout(BUSY_T); BUSY_T=setTimeout(()=>{ if(!BUSY_N) return; let b=document.getElementById("busyx");
+  if(!b){ b=document.createElement("div"); b.id="busyx"; b.className="busyx"; b.setAttribute("role","status"); b.setAttribute("aria-live","polite"); b.textContent="⏳ جارٍ الحفظ… لا تغلق الصفحة"; b.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#0B3A6B;color:#fff;padding:9px 18px;border-radius:22px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none"; document.body.appendChild(b); }
+  b.style.display="block"; }, 350); }
+function busyOff(){ BUSY_N=Math.max(0,BUSY_N-1); if(BUSY_N) return; clearTimeout(BUSY_T); const b=document.getElementById("busyx"); if(b) b.style.display="none"; }
 window.addEventListener("beforeprint", ()=>document.querySelectorAll("details.dr").forEach(d=>d.open=true));
-window.addEventListener("beforeunload", e=>{ if(PENDING){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("beforeunload", e=>{ if(PENDING||BUSY_N){ e.preventDefault(); e.returnValue=""; } });
 function saveFast(col, id, data, okMsg, tag){ tag=tag||id; SAVING[tag]=(SAVING[tag]||0)+1;
   const arr=S[col], i=arr.findIndex(x=>x.id===id), prev=i>=0?arr[i]:null;
   const local=Object.assign({}, prev||{id}, data); if(i>=0) arr[i]=local; else arr.push(local); render();
@@ -682,7 +688,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="55ba118cee45"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="5aac87a6ab09"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -2765,6 +2771,7 @@ document.addEventListener("click", async e=>{
   if(a==="sqDec"){ e.preventDefault(); if(await sqAct(a,el,id)) return; }
   if(/^td[A-Z]/.test(a)){ e.preventDefault(); if(await tdAct(a,el,id)) return; }
   if(/^stu[A-Z]/.test(a)){ if(a!=="stuSum") e.preventDefault(); if(await stuAct(a,el,id)) return; }
+  if(/^ns[A-Z]/.test(a)){ e.preventDefault(); if(await nsAct(a,el,id)) return; } // أزرار «مشتركون جدد» (🐞 4 ديسمبر: ما كانتش بتوصل)
   if(a==="slot"){ const s=S.slots.find(x=>x.id===id); const tid=slotDoneId(d,id);
     if(isSlotDone(d,id)){ saveFast("tasks", tid, {status:"todo", doneAt:null}); return; }
     saveFast("tasks", tid, {title:s.label, type:"scheduled", assignee:me, due:d, status:"done", doneAt:d, slot:id}); return; }
