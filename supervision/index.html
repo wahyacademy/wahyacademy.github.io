@@ -617,11 +617,12 @@ async function api(action, payload={}, ms=30000){
   try {
     const r = await fetch(CONFIG.apiUrl, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, session:S.session, ...(ACT() && AS_ACT.has(action) ? {as:ACT()} : {}), ...payload}), signal:ctl.signal});
     const d = await r.json();
+    if(d && d.mailSkipped) toast("تنبيه: لم يُرسل البريد المرتبط بهذا الإجراء، لأن حصة الإرسال اليوم انتهت. ما حُفظ في المنظومة سليم.", true); // م15
     if(!d.ok && d.reason==="auth"){ logout("انتهت جلستك، ادخل مرة أخرى."); throw d; }
     return d;
   } catch(e){ if(e && e.reason) throw e; throw {reason:"network", timeout:ctl.signal.aborted}; } finally { clearTimeout(tm); }
 }
-function apply(d){ if(d.now){ const k=d.now-Date.now(); S.skew = Math.abs(k)>60000 ? k : 0; } if(!S.dayAt) S.dayAt=today(); S.me=d.me; ["members","tasks","slots","checkins","shifts","requests","lectures","evals","fwds","lecreqs"].forEach(k => S[k]=d[k]||[]); S.errs=d.errs||[]; S.nudges=d.nudges||[]; S.nb=d.nb||[]; S.mailLeft=d.mailLeft; S.phase="app"; if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="org")) && !S.ar) setTimeout(()=>loadAR(false),0); if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="sa")) && !S.tfq) setTimeout(()=>loadTFQ(false),0); if(canSE() && !S.se) setTimeout(()=>loadSE(false),0); if(canTFQ() && !S.tg) setTimeout(()=>loadTG(),0); if(canSTU() && !S.sq) setTimeout(()=>loadSQ(),0); }
+function apply(d){ if(d.now){ const k=d.now-Date.now(); S.skew = Math.abs(k)>60000 ? k : 0; } if(!S.dayAt) S.dayAt=today(); S.me=d.me; ["members","tasks","slots","checkins","shifts","requests","lectures","evals","fwds","lecreqs"].forEach(k => S[k]=d[k]||[]); S.errs=d.errs||[]; S.nudges=d.nudges||[]; S.nb=d.nb||[]; S.mailLeft=d.mailLeft; S.nsUnmap=d.nsUnmap||[]; S.phase="app"; if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="org")) && !S.ar) setTimeout(()=>loadAR(false),0); if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="sa")) && !S.tfq) setTimeout(()=>loadTFQ(false),0); if(canSE() && !S.se) setTimeout(()=>loadSE(false),0); if(canTFQ() && !S.tg) setTimeout(()=>loadTG(),0); if(canSTU() && !S.sq) setTimeout(()=>loadSQ(),0); }
 async function refresh(quiet){
   const f=document.activeElement; if(quiet && f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) && f.value) return; // لا نمسح ما يكتبه
   if(quiet && PENDING) return; // حفظ جارٍ: لا نكتب فوقه ببيانات أقدم
@@ -681,7 +682,7 @@ function logout(msg){ store.set("wahy_sup_session", null); S.session=null; S.me=
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="25b0c9f1f1d0"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="55ba118cee45"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -1087,8 +1088,9 @@ function reqForm(kind){
 }
 function seenWhen(ms){ const t=new Date(Number(ms)), dk=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(t), hm=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(t); return (dk===today()?"":fmtDay(dk)+" ")+t12(hm); }
 // ردود المهمة (🐞 19 نوفمبر): صاحب المهمة واللي بعتها ومسئولة القسم يكتبوا تحت المهمة، وكل رد بيتحفظ بوقته
+const tdOwnBtn = t => /^lv_/.test(t.id||"") || (/^sa_/.test(t.id||"") && String(t.output||"").indexOf(SA_SEP)>=0); // مهام لها زرار إنجاز خاص
 function taskThread(t,mine){ const th=Array.isArray(t.thread)?t.thread:[], all=S.thAll&&S.thAll.has(t.id), sh=all?th:th.slice(-3);
-  return `${th.length?`<div class="tthread" style="margin-top:6px;border-inline-start:3px solid var(--line);padding-inline-start:8px">${th.length>sh.length?`<button class="btn sm ghost" data-a="thAll" data-id="${esc(t.id)}" style="font-size:12px;margin-bottom:2px">عرض كل الردود (${th.length})</button>`:""}${sh.map(m=>`<small style="display:block;margin:3px 0"><b>${esc(m.by===S.me.id?"أنت":nameOf(m.by))}</b> <span class="sub">${esc(seenWhen(m.at))}</span>: ${esc(m.t)}</small>`).join("")}</div>`:""}<div style="margin-top:6px"><textarea id="tr_${esc(t.id)}" class="${mine?"":"trmini"}" maxlength="1000" data-cnt="trc_${esc(t.id)}" placeholder="${mine?"💬 اكتب ردك أو ملاحظتك على المهمة…":"💬 اكتب لـ"+esc(nameOf(t.assignee))+"…"}"></textarea><div class="row" style="margin-top:4px"><small class="sub grow" id="trc_${esc(t.id)}">0 / 1000</small><button class="btn sm" data-a="taskSay" data-id="${esc(t.id)}">ابعت</button></div></div>`; }
+  return `${th.length?`<div class="tthread" style="margin-top:6px;border-inline-start:3px solid var(--line);padding-inline-start:8px">${th.length>sh.length?`<button class="btn sm ghost" data-a="thAll" data-id="${esc(t.id)}" style="font-size:12px;margin-bottom:2px">عرض كل الردود (${th.length})</button>`:""}${sh.map(m=>`<small style="display:block;margin:3px 0"><b>${esc(m.by===S.me.id?"أنت":nameOf(m.by))}</b> <span class="sub">${esc(seenWhen(m.at))}</span>: ${esc(m.t)}</small>`).join("")}</div>`:""}<div style="margin-top:6px"><textarea id="tr_${esc(t.id)}" class="${mine?"":"trmini"}" maxlength="1000" data-cnt="trc_${esc(t.id)}" placeholder="${mine?"💬 اكتب ردك أو ملاحظتك على المهمة…":"💬 اكتب لـ"+esc(nameOf(t.assignee))+"…"}"></textarea><div class="row" style="margin-top:4px"><small class="sub grow" id="trc_${esc(t.id)}">0 / 1000</small><button class="btn sm" data-a="taskSay" data-id="${esc(t.id)}">ابعت</button>${mine&&t.status!=="done"&&!tdOwnBtn(t)?`<button class="btn sm" data-a="task" data-id="${esc(t.id)}">✓ أُنجزت</button>`:""}</div>${mine&&t.status!=="done"&&!tdOwnBtn(t)?`<small class="sub" style="display:block">الرد وحده لا يُغلق المهمة. للإغلاق اضغط «✓ أُنجزت».</small>`:""}</div>`; } // م3
 // اللي خلص النهارده يقدر يرجّعه بنفسه لحد 12 بالليل (🐞 19 نوفمبر)
 function doneTodayRows(mid){ const L=S.tasks.filter(t=>t.type==="assigned" && t.assignee===mid && t.status==="done" && t.doneAt===today()); return L.map(t=>`<div class="item done"><div class="what"><b>${esc(t.title)}</b><small>✓ أُنجزت اليوم</small></div><button class="btn sm ghost" data-a="taskUndo" data-id="${esc(t.id)}">↩ رجّعها</button></div>`).join(""); }
 function taskRow(t,mine){
@@ -1290,6 +1292,8 @@ function dutyPillSlots(mid, d){ const ex=dutyExp(mid,d); if(!ex.length){ const o
 // أعطال النظام (لمسئول اللجنة): ما فشل في الخادم خلال 48 ساعة + رصيد البريد اليومي
 function nbCard(){ if(!isSuper() || !(S.nb||[]).length) return ""; const L=S.nb.slice(0,30);
   return `<details class="card noprint"><summary><b>✋ سجل النيابة</b> <small class="sub">— آخر ${L.length} ما أنجزه مسئول اللجنة نيابةً عن أحد (يظهر لك فقط)</small></summary>${L.map(x=>`<div class="item"><div class="what"><b>${esc(nameOf(x.who))} · ${esc(x.what)}</b><small>${esc(ckWhen(x.at))} · ${esc(nameOf(x.by))}${x.ref?" · "+esc(x.ref):""}</small></div></div>`).join("")}</details>`; }
+function nsUnmapCard(){ if(!isAdmin()) return ""; const L=S.nsUnmap||[]; if(!L.length) return ""; // الفحص الجذري م7
+  return `<div class="card" style="border-color:#B45309"><h2 style="margin:0 0 4px">⚠ استمارات غير مربوطة بدورة (${L.length})</h2><small class="sub">مشتركو هذه الاستمارات لا يظهرون في «مشتركون جدد».</small>${L.map(x=>`<p style="margin:6px 0">• «${esc(x.tab)}» — فيها ${Number(x.n)||0} ردًّا في آخر 30 يومًا</p>`).join("")}<small class="sub">المطلوب: ربطها بدورتها.</small></div>`; }
 function sysCard(){ if(!isAdmin()) return ""; const since=NOW()-48*36e5, es=(S.errs||[]).filter(e=>Number(e.at)>=since), low=S.mailLeft!=null && S.mailLeft<20;
   if(!es.length && !low) return "";
   return `<div class="card"><h2>🛠 تنبيهات النظام</h2>${low?`<div class="banner">رصيد إرسال البريد اليوم منخفض: ${esc(String(S.mailLeft))} رسالة. الإيميلات وأكواد الدخول قد لا تصل حتى الغد.</div>`:""}
@@ -1477,7 +1481,7 @@ async function tdAct(a, el, id){
     catch(e){ el.disabled=false; toast(e.reason==="today"?"أُرسل تذكير بهذه البنود اليوم من قبل.":e.reason==="forbidden"?"ليست لديك صلاحية لهذا.":"تعذّر إرسال التذكير. حاول مرة أخرى."); } return true; }
   return false; }
 function inboxCard(d, reqs, needReply){
-  const parts = [d===today()?lrCard()+fwdCard()+sysCard()+nbCard()+riskCard()+arInbox()+arFyiCard()+stepMissCard()+tfqInbox()+tgCard()+sqCard():"", tdReqCard(reqs),
+  const parts = [d===today()?lrCard()+fwdCard()+sysCard()+nsUnmapCard()+nbCard()+riskCard()+arInbox()+arFyiCard()+stepMissCard()+tfqInbox()+tgCard()+sqCard():"", tdReqCard(reqs),
   tdReplyCard(needReply),
   tdCloseCard(d),
   d===today()?sheikhReqCard():"", d===today()?reqDecCard():""].join("").trim();
@@ -2486,6 +2490,7 @@ function viewStudents(){
   const coursesB=`${sup&&Object.keys(mine).length?`<button class="lnk" data-a="stuAll">${F.all?"دوراتي اليوم فقط":"كل الدورات"}</button>`:""}
     <div class="stuccs">${cs.map(o=>`<button class="stucc${o.k===F.k?" sel":""}" data-a="stuPickK" data-id="${esc(o.k)}"><b>${esc(o.n)}</b>${o.at?`<small class="goldtx">محاضرة اليوم ${esc(t12(o.at))}</small>`:""}<small class="sub">${o.cnt} طالب</small><span class="stuccp">${o.avg===null?"—":o.avg+"%"} ${stuTr(o.tr)}</span>${bar([[o.ok,"var(--ok)","ملتزم"],[o.gold,"var(--gold)","متوسط"],[o.bad,"var(--bad)","ضعيف"]]," sm")}<small class="sub">ملتزم ${o.ok} · متوسط ${o.gold} · ضعيف ${o.bad}</small>${o.gr?`<span class="pill gold">${o.gr} منحة</span>`:""}</button>`).join("")||`<p class="sub">لا توجد دورات.</p>`}</div>${roster}`;
   return `<div class="stuhero noprint"><h1>الطلاب</h1><label class="stubig"><span aria-hidden="true">🔍</span><input id="stuq_" type="search" value="${esc(F.q)}" placeholder="اكتب اسم الطالب${D.pii?" أو بريده":""}…" autocomplete="off" aria-label="ابحث عن طالب"></label><div id="stures_">${stuResHtml(F.q)}</div></div>
+    ${(D.fail||[]).length?`<div class="banner">تعذّر تحميل جزء من الصفحة: ${esc(D.fail.join("، "))}. <button class="lnk" data-a="stuReload">⟳ إعادة المحاولة</button></div>`:""}
     <div class="stustack">${nsCards()}${pic}${fd("courses",(showAll?"الدورات":"دوراتك اليوم")+" ("+cs.length+")","نسبة الالتزام وطلاب كل دورة",coursesB)}
     <small class="sub">آخر تحديث للبيانات ${esc(D.at||"")} <button class="lnk" data-a="stuReload">⟳ تحديث</button> · رقم الهاتف لا يُعرض في المنظومة.${D.full?"":" الدرجات لمسئولي الأقسام فقط."}</small></div>`;
 }
@@ -2570,7 +2575,7 @@ function stuPageHtml(code){ const D=S.stu, ix=stuIdx(), s=ix.byC[code];
     ${mine.length?`<small class="sub" style="display:block;margin:-6px 0 14px">النقاط: آخر المحاضرات، والأحدث يمينًا — <i class="studot" style="background:var(--ok)"></i> حضر <i class="studot" style="background:var(--bad)"></i> غاب <i class="studot" style="background:var(--gold)"></i> اعتذر <i class="studot" style="background:#7C9CC0"></i> تسجيل. السهم: آخر 3 أسابيع مقارنةً بما قبلها.</small>`:""}
     ${logCard}`; }
 const leaveAfterTxt = a => { if(!a) return ""; const L=[a.exc?`اعتذارات تنتظر عمود التاريخ (${a.exc})`:"", a.sl?`خروج من الجروب ينتظر السبب (${a.sl})`:"", a.sq?`قرارات تنتظر المسئولة (${a.sq})`:""].filter(Boolean); return L.length?" وأُوقف ما كان معلّقًا له في الدورة: "+L.join("، ")+".":""; }; // الفحص الجذري ع1
-const STU_ERR = {forbidden:"ليست لديك صلاحية لهذا.", quota:"لم يُرسل البريد: انتهت حصة الإرسال اليوم. حاول غدًا.", noemail:"لا يوجد بريد مسجَّل لهذا الطالب.", bad_dates:"التواريخ غير صحيحة، أو المدة أطول من المسموح.", bad_value:"القيمة غير صحيحة. راجع الصيغة.", exists:"يوجد طلب مماثل بانتظار القرار.", late:"التراجع متاح في اليوم نفسه فقط.", done:"أُلغي من قبل.", no_course:"لا توجد دورات حالية له.", bad_name:"الاسم غير صحيح: يُكتب بالحروف العربية، ومن كلمتين على الأقل.", no_reason:"اكتب السبب.", same_state:"حالته في هذه الدورة «متابعة بالتسجيلات» بالفعل.", same_name:"الاسم الجديد هو الاسم الحالي نفسه.", name_taken:"هذا الاسم مسجّل لطالب آخر. أضف ما يميّزه، مثل اسم العائلة.", ns_form:"تعذّر العثور على صف الطالب في الاستمارة.", ns_unpaid:"حالته في الاستمارة لم تعد «تم الاشتراك».", ns_nobook:"الدورة ليس لها شيت حضور يصلح للإضافة. يُضاف الطالب يدويًا.", ns_nomail:"لا يوجد بريد صحيح للطالب في الاستمارة، فلم يُسجَّل. يُضاف يدويًا.", ns_filled:"لم يتم التراجع: خانات الطالب في شيت الحضور مُلئت.", ns_attfail:"تعذّرت إضافة الطالب إلى شيت الحضور، فأُلغي ما أُضيف في قاعدة البيانات، وأُحيل الأمر إلى مسئولة لجنة التنظيم. أعد المحاولة بعد مراجعتها.", need_course:"لم تُعرف الدورة، فلم يُرفع الخروج."};
+const STU_ERR = {forbidden:"ليست لديك صلاحية لهذا.", quota:"لم يُرسل البريد: انتهت حصة الإرسال اليوم. حاول غدًا.", noemail:"لا يوجد بريد مسجَّل لهذا الطالب.", bad_dates:"التواريخ غير صحيحة، أو المدة أطول من المسموح.", bad_value:"القيمة غير صحيحة. راجع الصيغة.", exists:"يوجد طلب مماثل بانتظار القرار.", late:"التراجع متاح في اليوم نفسه فقط.", done:"أُلغي من قبل.", no_course:"لا توجد دورات حالية له.", bad_name:"الاسم غير صحيح: يُكتب بالحروف العربية، ومن كلمتين على الأقل.", no_reason:"اكتب السبب.", same_state:"حالته في هذه الدورة «متابعة بالتسجيلات» بالفعل.", same_name:"الاسم الجديد هو الاسم الحالي نفسه.", name_taken:"هذا الاسم مسجّل لطالب آخر. أضف ما يميّزه، مثل اسم العائلة.", ns_form:"تعذّر العثور على صف الطالب في الاستمارة.", ns_unpaid:"حالته في الاستمارة لم تعد «تم الاشتراك».", ns_nobook:"الدورة ليس لها شيت حضور يصلح للإضافة. يُضاف الطالب يدويًا.", ns_nomail:"لا يوجد بريد صحيح للطالب في الاستمارة، فلم يُسجَّل. يُضاف يدويًا.", ns_filled:"لم يتم التراجع: خانات الطالب في شيت الحضور مُلئت.", ns_attfail:"تعذّرت إضافة الطالب إلى شيت الحضور، فأُلغي ما أُضيف في قاعدة البيانات، وأُحيل الأمر إلى مسئولة لجنة التنظيم. أعد المحاولة بعد مراجعتها.", need_course:"لم تُعرف الدورة، فلم يُرفع الخروج.", ns_cols:"ترتيب أعمدة قاعدة بيانات الطلاب تغيّر، فلم يُسجَّل الطالب. أُبلغ مسئول اللجنة.", server:"تعذّر التنفيذ. حاول مرة أخرى، وإن تكرر فأبلغ مسئول اللجنة."};
 function stuAfter(code, reloadBase){ S.stuForm=null; if(S.stuCards) delete S.stuCards[code]; if(reloadBase){ S.stu=null; S.stuErr=""; } render(); stuCardLoad(code); }
 // بعد قرار وُوفق عليه: مهمة التنفيذ لصاحبة الاقتراح (كما في «قرارات وتصحيحات على طلاب»)
 async function stuSqTask(q, note){ const by=memberOf(q.by); if(q.kind!=="قرار" || SA_SRV[q.type] || !by.id || by.role==="committee") return false;
@@ -2642,12 +2647,12 @@ async function stuPageAct(a, el, id){
       p={op:F.k==="dis"?"dismiss":F.k, course:k, note:v("sf_sawhy")}; }
     else if(F.k==="mail"){ if(!v("sf_sub") || v("sf_body").length<5){ toast("اكتب الموضوع ونص الرسالة."); return true; } p={op:"mail", to:sel("sf_to"), subject:v("sf_sub"), body:(document.getElementById("sf_body")||{}).value||""}; }
     if(!p) return true; p.code=c; el.disabled=true;
-    try { const ns=p.ns; delete p.ns; const d=await api(ns?"nsDo":"stuDo",p,90000); if(!d.ok) throw d; let msg="تم التسجيل.", base=false, err=false;
+    try { const ns=p.ns; delete p.ns; const d=await api(ns?"nsDo":"stuDo",p,90000); if(!d.ok) throw d; let msg="تم التسجيل.", base=false, err=false, askSR=null;
       if(p.op==="excuse"){ const r=d.res||{}; msg="سُجّل الاعتذار."+(r.written?" كُتب في شيت الحضور: "+r.written+".":"")+(r.pending?" بانتظار ظهور عمود التاريخ: "+r.pending+".":"")+(r.review?" أُحيل إلى مسئولة لجنة التنظيم للمراجعة: "+r.review+".":""); }
       else if(p.op==="mail") msg="أُرسل البريد.";
       else if(p.op==="leave"){ base=true; msg="سُجّل خروج الطالب من الدورة."+(d.moved?" نُقل صفّه في شيت الحضور.":"")+(d.why?(d.org===false?" لم يكتمل التنفيذ التلقائي، وتعذّر إنشاء مهمة المراجعة؛ أبلغ مسئولة لجنة التنظيم.":" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم."):"")+(d.tasks==null||d.tasks===2?" وصلتك مهمتان: إخراجه من الجروب، وإبلاغ لجنة الماليات.":" تعذّر إنشاء مهمة أو أكثر من مهمتي إخراجه من الجروب وإبلاغ لجنة الماليات؛ نفّذهما يدويًا.")+leaveAfterTxt(d.after); if(d.org===false || (d.tasks!=null && d.tasks<2)) err=true; }
       else if(p.op==="left"){ if(S.sq) loadSQ(); }
-      else if(p.op==="note"){ const ap=d.applied; msg="حُفظت الملاحظة."+(d.q?(d.q.status==="اتوافق"?(ap&&ap.why?" لم يُضف اسم زووم: "+ap.why+".":" أُضيف اسم زووم إلى شيت الربط."):" رُفع ربط اسم زووم إلى المسئولة."):"")+(d.why?" "+d.why+".":""); if(S.sq) loadSQ(); }
+      else if(p.op==="note"){ const ap=d.applied, cd0=(S.stuCards||{})[c], op0=(p.tfq||[]).filter(x=>{ const t=cd0&&cd0.tfq&&cd0.tfq.find(y=>y.id===x); return t && t.open && !t.sr; }); if(p.kind!=="zoom" && op0.length) askSR={ids:op0, c}; msg="حُفظت الملاحظة."+(d.q?(d.q.status==="اتوافق"?(ap&&ap.why?" لم يُضف اسم زووم: "+ap.why+".":" أُضيف اسم زووم إلى شيت الربط."):" رُفع ربط اسم زووم إلى المسئولة."):"")+(d.why?" "+d.why+".":""); if(S.sq) loadSQ(); }
       else if(d.q){ if(S.sq) S.sq.rows=sqRows().concat([d.q]); const ap=d.applied, done=d.q.status==="اتوافق";
         if(!done) msg="رُفع إلى المسئولة ("+d.q.id+").";
         else { base=true; if(p.op==="withdraw"){ await stuSqTask(d.q,""); msg="سُجّل «خرج من الدورة»."+(ap&&ap.moved?" نُقل صفّه في شيت الحضور.":"")+(ap&&ap.why?" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم.":""); }
@@ -2656,7 +2661,7 @@ async function stuPageAct(a, el, id){
           else if(p.op==="dismiss") msg="سُجّل اعتذار الإدارة و«خرج من الدورة»."+(ap&&ap.moved?" نُقل صفّه في شيت الحضور.":"")+(ap&&ap.why?" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم.":"")+(ap&&ap.task?" وصلتك مهمة بإبلاغه وإخراجه من الجروب.":" تعذّر إنشاء مهمة الإبلاغ.");
           else if(p.op==="rename") msg=ap&&ap.why?"تعدّل الاسم، ولم يكتمل في: "+ap.why+". أُحيل الباقي إلى مسئولة لجنة التنظيم.":"تعدّل الاسم في كل الأماكن.";
           else msg=ap&&ap.why?"لم يُطبَّق التحديث: "+ap.why:"طُبِّق التحديث."; } }
-      toast(msg, err); stuAfter(c, base); if(p.op==="warn"||p.op==="dismiss"||p.op==="leave") refresh(true); }
+      toast(msg, err); stuAfter(c, base); if(askSR) stuSRAskOpen(askSR); if(p.op==="warn"||p.op==="dismiss"||p.op==="leave") refresh(true); }
     catch(e){ el.disabled=false; toast(STU_ERR[e.reason]||"تعذّر التنفيذ. حاول مرة أخرى."); } return true; }
   return false; }
 // ===== ملف الطالب في كل مكان (26 نوفمبر 11 م): بحث ثابت فوق، ورد الطالب والصيغ الجاهزة، واقتراح قرار وتصحيح، وطابور القرارات في «يحتاج تدخّلك» =====
@@ -2715,7 +2720,14 @@ async function sqAct(a, el, id){
       close(); toast(vv==="اتوافق"?"تمت الموافقة"+(q.kind==="قرار"&&memberOf(q.by).role!=="committee"?"، وأُنشئت مهمة لـ"+nameOf(q.by)+".":".")+(d.applied&&d.applied.why?" لم يكتمل التنفيذ التلقائي، وأُحيل إلى مسئولة لجنة التنظيم.":""):"رُفض."); if(d.applied){ S.stu=null; S.stuCards={}; } render(); }
     catch(e){ el.disabled=false; toast(e.reason==="decided"?"صدر القرار من قبل.":e.reason==="forbidden"?"ليست لديك صلاحية لهذا.":"لم يُسجَّل، حاول مرة أخرى."); if(e.q){ Object.assign(q,e.q); render(); } } return true; }
   return false; }
+function stuSRAskOpen(o){ S.srAsk=o; // م4: بعد ملاحظة على تفقد مفتوح
+  open(`<h2>✓ حُفظت الملاحظة.</h2><p>هل ردّ الطالب على التفقد؟ سجّل ردّه ليُغلق التفقد${o.ids.length>1?" ("+o.ids.length+")":""}:</p><div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${SR_TYPES.map(x=>`<button class="btn sm ghost" data-a="stuSRAsk" data-v="${esc(x)}">${esc(srL(x))}</button>`).join("")}</div>${SR_TYPES.some(x=>SR_DEC[x])?`<small class="sub">«${esc(srL("هتوقف"))}» يرفع إلى المسئولة اقتراح «خرج من الدورة».</small>`:""}<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">ليس الآن</button></div>`); }
 async function stuAct(a, el, id){
+  if(a==="stuSRAsk"){ const o=S.srAsk; if(!o) return true; el.disabled=true; let q=null, warn="", n=0;
+    for(const x of o.ids){ try { const d=await api("tfqSupReply",{id:x, v:el.dataset.v}); if(d.ok){ n++; if(d.q) q=d.q; if(d.warn) warn=d.warn; } } catch(e){} }
+    S.srAsk=null; close(); if(q && S.sq) S.sq.rows=sqRows().concat([q]); S.tfq=null;
+    toast(n?"سُجّل ردّه"+(n<o.ids.length?" في "+n+" من "+o.ids.length:"")+"."+(q?(q.status==="اتوافق"?" ونُفِّذ قرار «"+q.type+"».":" ورُفع اقتراح «"+q.type+"» إلى المسئولة."):"")+(warn?" "+warn:""):"لم يُسجَّل الرد. سجّله من بطاقة التفقد في صفحة الطالب.", !n || !!warn || n<o.ids.length);
+    if(q && q.status==="اتوافق") await stuSqTask(q,""); stuAfter(o.c, !!q); return true; }
   if(await stuPageAct(a, el, id)) return true;
   if(await nsAct(a, el, id)) return true;
   if(await sqAct(a, el, id)) return true;
