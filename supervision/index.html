@@ -642,7 +642,7 @@ async function api(action, payload={}, ms=30000){
     return d;
   } catch(e){ if(e && e.reason) throw e; throw {reason:"network", timeout:ctl.signal.aborted}; } finally { clearTimeout(tm); if(bw) busyOff(); }
 }
-function apply(d){ if(d.now){ const k=d.now-Date.now(); S.skew = Math.abs(k)>60000 ? k : 0; } if(!S.dayAt) S.dayAt=today(); S.me=d.me; ["members","tasks","slots","checkins","shifts","requests","lectures","evals","fwds","lecreqs"].forEach(k => S[k]=d[k]||[]); S.errs=d.errs||[]; S.nudges=d.nudges||[]; S.nb=d.nb||[]; S.mailLeft=d.mailLeft; S.nsUnmap=d.nsUnmap||[]; S.phase="app"; if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="org")) && !S.ar) setTimeout(()=>loadAR(false),0); if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="sa")) && !S.tfq) setTimeout(()=>loadTFQ(false),0); if(canSE() && !S.se) setTimeout(()=>loadSE(false),0); if(canTFQ() && !S.tg) setTimeout(()=>loadTG(),0); if(canTFQ() && !S.eve) setTimeout(()=>loadEVE(),0); if(canSTU() && !S.sq) setTimeout(()=>loadSQ(),0); }
+function apply(d){ if(d.now){ const k=d.now-Date.now(); S.skew = Math.abs(k)>60000 ? k : 0; } if(!S.dayAt) S.dayAt=today(); S.me=d.me; ["members","tasks","slots","checkins","shifts","requests","lectures","evals","fwds","lecreqs"].forEach(k => S[k]=d[k]||[]); S.errs=d.errs||[]; S.nudges=d.nudges||[]; S.fixh=d.fixh||{}; S.nb=d.nb||[]; S.mailLeft=d.mailLeft; S.nsUnmap=d.nsUnmap||[]; S.phase="app"; if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="org")) && !S.ar) setTimeout(()=>loadAR(false),0); if(d.me && (d.me.role==="committee" || (d.me.role==="head" && d.me.dept==="sa")) && !S.tfq) setTimeout(()=>loadTFQ(false),0); if(canSE() && !S.se) setTimeout(()=>loadSE(false),0); if(canTFQ() && !S.tg) setTimeout(()=>loadTG(),0); if(canTFQ() && !S.eve) setTimeout(()=>loadEVE(),0); if(canSTU() && !S.sq) setTimeout(()=>loadSQ(),0); }
 async function refresh(quiet){
   const f=document.activeElement; if(quiet && f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) && f.value) return; // لا نمسح ما يكتبه
   if(quiet && PENDING) return; // حفظ جارٍ: لا نكتب فوقه ببيانات أقدم
@@ -714,7 +714,7 @@ function logout(msg){ if(S.eye){ EYE_GEN++; S.eye=null; eyeReset(); } store.set(
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="3351de47fb74"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="1d7464606114"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -868,6 +868,7 @@ function viewMine(){
   return `<p class="sub">${exp.length ? `أنجزت ${done} من ${exp.length} من شغل اليوم` : sl.length ? "شغل اليوم معتذر عنه بموافقة المسئول" : "لا يوجد شغل مجدول لك اليوم"}</p>
   ${nsCards()}${tdNudgeMine()}${newTasksCard(me)}
   ${seMine(me)}
+  ${fixHourCard(me)}
   ${followCards(me)}
   ${reservedCard(me)}
   ${offersCard(me)}
@@ -2178,15 +2179,29 @@ const myDeptId = mid => { const m=S.members.find(x=>x.id===mid); return !!(m && 
 function viewTeamHead(){
   const list=S.members.filter(m=>m.active!==false && m.role!=="committee" && m.dept===S.me.dept).sort((a,b)=>(a.role==="head")-(b.role==="head")||(a.name||"").localeCompare(b.name||""));
   return `<div class="row"><div class="grow"><h1>الفريق والجداول</h1><p class="sub">${esc(DEPTS[S.me.dept]||"")} · ${list.length} عضو · يمكن تعديل الجدول الأسبوعي لكل عضو</p></div></div>
-  <div class="card" style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الدور</th><th class="c">جدوله</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(ROLES[m.role]||"")}</td><td class="c">${S.slots.filter(s=>s.owner===m.id&&s.kind!=="flex"&&!s.date).length}</td><td><div class="row" style="flex-wrap:nowrap">${m.id===S.me.id?"":`<button class="btn sm ghost" data-a="sched" data-id="${esc(m.id)}">جدوله</button>`}${asBtn(m.id)}</div></td></tr>`).join("")}</tbody></table></div>`; }
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الدور</th><th class="c">جدوله</th>${S.me.dept==="org"?`<th>بداية التصحيح</th>`:""}<th></th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(ROLES[m.role]||"")}</td><td class="c">${S.slots.filter(s=>s.owner===m.id&&s.kind!=="flex"&&!s.date).length}</td>${S.me.dept==="org"?`<td>${m.role==="head"?"":fixHourCell(m.id)}</td>`:""}<td><div class="row" style="flex-wrap:nowrap">${m.id===S.me.id?"":`<button class="btn sm ghost" data-a="sched" data-id="${esc(m.id)}">جدوله</button>`}${asBtn(m.id)}</div></td></tr>`).join("")}</tbody></table></div>`; }
+const fixHourCell = mid => `<span style="font-size:13px">${fixHourLine(mid)}</span> <button class="btn sm ghost" data-a="fixHour" data-id="${esc(mid)}">تعديل</button>`;
 // مهلة تصحيح المنظّم: 4 ساعات من إرسال المراجعة؛ بعدها «تصحيح متأخر» (للعلم أسبوعين ثم يُحسب)
 const AR_FIX_H = 4, AR_LATE_COUNTS = "2026-11-28";
-const arFixDue = e => { const at=Number(((e||{}).metrics||{}).sentAt||0); return at ? at + AR_FIX_H*3600000 : 0; };
+// بداية مهلة التصحيح لكل منظّم (الإصدار 88): المهلة 4 ساعات من الأبعد — وقت الإرسال أو ساعة المنظّم السارية يوم الإرسال
+const FIXH_MAX = "18:00", FIXH_END = "22:00", cairoDs = ms => new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date(ms));
+const fixHourOf = (mid, ds) => { let h="", f=""; (((S.fixh||{})[mid])||[]).forEach(x=>{ if(x[0]<=ds && x[0]>=f){ f=x[0]; h=x[1]||""; } }); return h; };
+const fixHourNext = mid => { const L=((S.fixh||{})[mid])||[], t=today(), n=L.filter(x=>x[0]>t).pop(); return n ? n : null; };
+const arFixDue = e => { const at=Number(((e||{}).metrics||{}).sentAt||0); if(!at) return 0; const ds=cairoDs(at), h=fixHourOf(e.member, ds); const due=Math.max(at, h?cairoEpoch(ds,h):0) + AR_FIX_H*3600000, cap=cairoEpoch(ds,FIXH_END); return at<cap && due>cap ? cap : due; };
 const hmCairo = ms => new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms));
 function arDueLine(e){ const due=arFixDue(e); if(!due) return ""; const left=due-NOW();
   if(left<=0) return `<div class="banner" style="border-color:var(--bad)">⚠️ <b>تصحيح متأخر</b> — كان المطلوب قبل ${esc(t12(hmCairo(due)))}${today()<AR_LATE_COUNTS?` <small class="sub">(للعلم حاليًا، ويُحسب من ${esc(fmtDay(AR_LATE_COUNTS))})</small>`:""}</div>`;
   const tm=Math.ceil(left/60000), h=Math.floor(tm/60), m=tm%60;
   return `<p style="margin:0 0 6px"><span class="pill gold">⏳ صحّح قبل ${esc(t12(hmCairo(due)))} — باقي ${h?h+" س ":""}${m} د</span></p>`; }
+function fixHourLine(mid){ const h=fixHourOf(mid,today()), n=fixHourNext(mid);
+  return (h?`من ${esc(t12(h))}`:`من وقت إرسال المراجعة`)+(n?` <small class="sub">· ${n[1]?`من ${esc(t12(n[1]))}`:`من وقت الإرسال`} بدءًا من ${esc(fmtDay(n[0]))}</small>`:""); }
+function fixHourCard(me){ const m=memberOf(me)||{}; if(m.dept!=="org" || m.role==="head") return "";
+  return `<div class="card"><h2>⏰ بداية تصحيح ملاحظات الحضور</h2><p class="sub" style="margin:0 0 6px">مهلة التصحيح 4 ساعات تبدأ من الأبعد: وقت وصول المراجعة، أو الساعة التي تحددها هنا. أقصى ساعة 6 م، وآخر موعد للتصحيح 10 م، والتغيير يسري من اليوم التالي.</p>
+  <div class="row" style="gap:8px;align-items:center"><span>الحالي: <b>${fixHourLine(me)}</b></span><span class="grow"></span>${VIEWER()?"":`<button class="btn sm ghost" data-a="fixHour" data-id="${esc(me)}">تغيير</button>`}</div></div>`; }
+function fixHourForm(mid){ const h=(fixHourNext(mid)||[])[1]??fixHourOf(mid,today());
+  return `<h2>بداية تصحيح ملاحظات الحضور${mid===meId()?"":" — "+esc(nameOf(mid))}</h2><p class="sub">أبدأ التصحيح من الساعة… (أقصى ساعة 6 م). يسري من ${esc(fmtDay(addDays(today(),1)))}، ولا يغيّر مهلة مراجعة وصلت بالفعل.</p>
+  <div class="form"><label>الساعة<input type="time" id="fx_h" max="${FIXH_MAX}" value="${esc(h||"")}"></label></div>
+  <div class="row"><button class="btn" data-a="fixHourSave" data-id="${esc(mid)}">حفظ</button>${h?`<button class="btn ghost" data-a="fixHourClear" data-id="${esc(mid)}">من وقت الإرسال (بلا ساعة)</button>`:""}<button class="btn ghost" data-a="close">إلغاء</button></div>`; }
 // تصحيحات المنظّمين المفتوحة (لمسئول التنظيم): مُرسلة ولم يُعلَّم «صحّحت الكل»
 function arOpenFix(){ const ids=new Set(team().map(m=>m.id)), from=NOW()-14*864e5; return S.evals.filter(e=>/^ar_/.test(e.id||"") && ids.has(e.member) && !arHidden(e) && !e.ack && Number((e.metrics||{}).sentAt||0)>=from); }
 const arIsLate = e => { const d=arFixDue(e); return !!d && NOW()>d && !e.ack; };
@@ -2328,7 +2343,7 @@ function viewTeam(){
   const act=S.members.filter(m=>m.active!==false && m.role!=="committee"), inN=act.filter(m=>m.lastSeen).length;
   return `<div class="row"><div class="grow"><h1>الفريق والجداول</h1><p class="sub">كل عضو يدخل بإيميل جوجل المكتوب هنا · دخل ${inN} من ${act.length}${act.length-inN?` · <span class="late">لم يدخل: ${act.length-inN}</span>`:""}</p></div><button class="btn" data-a="newMember">+ عضو</button></div>
   ${off?`<div class="row"><button class="flag" data-a="toggleInactive">${S.showInactive?"إخفاء الموقوفين":`إظهار الموقوفين (${off})`}</button></div>`:""}
-  <div class="card" style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإيميل</th><th>آخر دخول</th><th class="c">جدوله</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.active===false?` <span class="pill bad">موقوف</span>`:""}</td><td>${esc(ROLES[m.role]||"")}</td><td dir="ltr" style="font-size:13px">${m.email?esc(m.email):`<span class="pill gold">بلا إيميل</span>`}</td><td>${seenCell(m)}</td><td class="c">${S.slots.filter(s=>s.owner===m.id&&s.kind!=="flex"&&!s.date).length}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-a="editMember" data-id="${esc(m.id)}">بياناته</button><button class="btn sm ghost" data-a="sched" data-id="${esc(m.id)}">جدوله</button>${asBtn(m.id)}</div></td></tr>`).join("")}</tbody></table></div>`;
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإيميل</th><th>آخر دخول</th><th class="c">جدوله</th><th>بداية التصحيح</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.active===false?` <span class="pill bad">موقوف</span>`:""}</td><td>${esc(ROLES[m.role]||"")}</td><td dir="ltr" style="font-size:13px">${m.email?esc(m.email):`<span class="pill gold">بلا إيميل</span>`}</td><td>${seenCell(m)}</td><td class="c">${S.slots.filter(s=>s.owner===m.id&&s.kind!=="flex"&&!s.date).length}</td><td>${m.dept==="org"&&m.role!=="head"&&m.active!==false?fixHourCell(m.id):""}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-a="editMember" data-id="${esc(m.id)}">بياناته</button><button class="btn sm ghost" data-a="sched" data-id="${esc(m.id)}">جدوله</button>${asBtn(m.id)}</div></td></tr>`).join("")}</tbody></table></div>`;
 }
 function memberForm(m){
   const isNew=!m; m=m||{role:"sa",dept:"sa",active:true};
@@ -2563,8 +2578,12 @@ function stuShow(code){ S.stuCards=S.stuCards||{};
   if(S.view!=="stu"){ S.stuBack=S.view; S.view="stu"; try { history.replaceState(null,"","#stu"); } catch(e){} } else if(!S.stuPage) S.stuBack="stu";
   if(S.stuPage!==code){ S.stuForm=null; S.stuLg=null; } S.stuPage=code; S.stuOpenC=code; close(); render(); scrollTo(0,0);
   if(!S.stuCards[code]) stuCardLoad(code); }
-function stuCardLoad(code){ api("stuCard",{code},45000).then(d=>{ S.stuCards[code]=d.ok?d:{err:1}; if(S.stuPage===code && S.view==="stu") render(); })
+function stuCardLoad(code){ api("stuCard",{code},45000).then(d=>{ S.stuCards[code]=d.ok?d:{err:1}; if(S.stuPage===code && S.view==="stu") render(); if(d.ok) lxChk(code, d); })
   .catch(()=>{ S.stuCards[code]={err:1}; if(S.stuPage===code && S.view==="stu") render(); delete S.stuCards[code]; }); }
+// الاتجاه العكسي (الإصدار 88): تفقد غياب من النهارده والمنظّم صحّح خانته في الشيت ⇒ يتقفل «المنظّم صحّحه»
+function lxChk(code, d){ if(VIEWER() || S.eye) return; S.lxSeen=S.lxSeen||{}; const ids=((d.tfq)||[]).filter(t=>t.open && !/اعتذار/.test(t.kind||"") && t.appr===today() && !S.lxSeen[t.id]).map(t=>t.id).slice(0,6); if(!ids.length) return;
+  ids.forEach(x=>S.lxSeen[x]=1);
+  api("stuDo",{op:"tfqChk", code, ids},60000).then(r=>{ const c=(r&&r.closed)||[]; if(!c.length) return; toast("اتقفل "+(c.length>1?c.length+" تفقدات":"التفقد")+": المنظّم صحّح الشيت («"+c[0].v+"»)."); S.tfq=null; if(S.stuCards) delete S.stuCards[code]; stuCardLoad(code); }).catch(()=>{}); }
 const SA_SRV={"إنذار أخير":1,"اعتذار الإدارة":1}, SA_SEP="\n———\n"; // مهمة الإرسال يُنشئها الخادم وفيها نص الرسالة
 const saWarned=(code,k)=>((((S.stuCards||{})[code])||{}).log||[]).some(x=>x.kind==="إنذار أخير" && x.course===k && !/^اتلغى/.test(x.status||""));
 function stuFormHtml(code, mine, emails){ const F=S.stuForm; if(!F) return ""; const act=isMgr(), actRn=!!S.me&&(S.me.role==="committee"||(S.me.role==="head"&&S.me.dept==="sa")), tl=((((S.stuCards||{})[code])||{}).tfq||[]).slice(0,6);
@@ -2766,7 +2785,7 @@ function tfGroupHtml(code, g, s, mine){ const L=g.L, gid="g"+L.map(t=>t.id).join
   const grant=(mine||[]).some(r=>stuGrant(r) && L.some(t=>stuN(r.kn)===stuN(t.course)));
   const rec = ty==="الميعاد أو التسجيلات" ? `<details class="sturec"><summary class="sub">صيغ التسجيلات (بعد موافقة المسئولة)</summary>${grant?`<p class="sub">الطالب على منحة جزئية، ونظام التسجيلات غير متاح له.</p>`:stuTplBox("غياب: نظام التسجيلات", s, cn)}${stuTplBox("تسجيلات: متابعة", s, cn)}</details>` : "";
   return `<div class="stunow"><div class="stunowh">📞 المطلوب الآن <small>${esc(mix?"غياب":(L[0].kind||""))} · ${esc(P.t)} · ${L.length} تفقدات</small></div>
-    <ul class="stugl">${L.map(t=>`<li>${esc(t.course)}${mix?` <small class="sub">(${esc(t.kind||"")})</small>`:""}${tfqWhen(t)?` <small class="sub">— ${tfqWhen(t)}</small>`:""}${tfFromSlot(t)}</li>`).join("")}</ul>
+    <ul class="stugl">${L.map(t=>`<li>${esc(t.course)}${mix?` <small class="sub">(${esc(t.kind||"")})</small>`:""}${tfqWhen(t)?` <small class="sub">— ${tfqWhen(t)}</small>`:""}${tfFromSlot(t)}${!isEx(t)&&!VIEWER()?`<button class="btn sm ghost lxb" data-a="stuLxOpen" data-id="${esc(t.id)}" data-c="${esc(code)}">↩ اعتذر بعد المحاضرة</button>`:""}</li>`).join("")}</ul>
     ${oth?`<p class="stuoth">هذه التفقدات من خانة ${esc(nameOf(L[0].due)||"مشرفة أخرى")}. إن كان الطالب هو من تواصل، فيمكنك إكمالها وتسجيل ردّه.</p>`:""}
     <p class="sub" style="margin:2px 0 6px">رسالة واحدة تغطّي هذه التفقدات كلها، والرد يُسجَّل عليها كلها مرة واحدة.</p>
     <ol class="stusteps">
@@ -2774,7 +2793,17 @@ function tfGroupHtml(code, g, s, mine){ const L=g.L, gid="g"+L.map(t=>t.id).join
       <li><b>بماذا ردّ الطالب؟</b><div class="row" style="gap:6px;margin:6px 0">${SR_TYPES.map(x=>`<button class="btn sm ${ty===x?"":"ghost"}" data-a="stuSRPickG" data-id="${esc(gid)}" data-v="${esc(x)}">${esc(srL(x))}</button>`).join("")}</div></li>
       <li class="${ty?"":"wait"}"><b>الرد الجاهز</b>${ty?`${stuTplBox(stuTplKey(t0,ty), s, cn)}${rec}${srNote(ty)}<button class="btn sm" data-a="stuSRSaveG" data-id="${esc(gid)}" data-c="${esc(code)}">✓ تسجيل الرد على ${L.length} تفقدات</button>`:`<p class="sub">الرجاء اختيار ردّ الطالب في الخطوة ٢ أولًا.</p>`}</li>
     </ol></div>`; }
+const LX_W = [["gb","في جروب الدورة، قبل مهلة المنظّم","يُحسب ملاحظة على المنظّم إن لم يصحّحه"],["ga","في الجروب، بعد مهلة المنظّم","لا يُحسب على أحد"],["dm","على الخاص","لا يُحسب على أحد"]];
+function lxForm(code, id){ const cd=(S.stuCards||{})[code]||{}, t=((cd.tfq)||[]).find(x=>x.id===id)||{};
+  return `<h2>اعتذر بعد المحاضرة</h2><p class="sub">${esc(t.course||"")}${t.ld?" · محاضرة "+esc(tfqD(t.ld)):""}<br>يُقفل هذا التفقد وحده ولا يُحسب عليك، ويُكتب «اعتذار» مكان «غياب» في شيت الحضور لو الخانة «غياب»؛ وإلا تُرسل مهمة لمسئولة التنظيم.</p>
+  <div class="form"><div class="full"><b>الطالب اعتذر فين وإمتى؟</b>${LX_W.map(([k,l,h])=>`<label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;margin-top:6px"><input type="radio" name="lx_w" value="${k}" style="width:auto"> ${esc(l)} <small class="sub">(${esc(h)})</small></label>`).join("")}</div></div>
+  <div class="row"><button class="btn" data-a="stuLxSave" data-id="${esc(id)}" data-c="${esc(code)}">تسجيل</button><button class="btn ghost" data-a="close">إلغاء</button></div>`; }
 async function tfGAct(a, el, id){
+  if(a==="stuLxOpen"){ open(lxForm(el.dataset.c, id)); return true; }
+  if(a==="stuLxSave"){ const c=el.dataset.c, w=(document.querySelector('input[name="lx_w"]:checked')||{}).value; if(!w){ toast("اختر أين ومتى اعتذر الطالب."); return true; } el.disabled=true;
+    try { const d=await api("stuDo",{op:"lateExc", code:c, id, where:w},60000); if(!d.ok) throw d; close();
+      toast(d.wrote?"اتقفل التفقد، واتكتب «اعتذار» في شيت الحضور.":"اتقفل التفقد. لم يُكتب في الشيت ("+(d.why||"")+")، ووصلت مهمة لمسئولة التنظيم.", !d.wrote); S.tfq=null; stuAfter(c, true); }
+    catch(e){ el.disabled=false; toast(e.reason==="closed"?"التفقد اتقفل بالفعل.":e.reason==="forbidden"?"ليست لديك صلاحية لهذا.":"لم يُسجَّل، حاول مرة أخرى.", true); } return true; }
   if(a==="stuSRPickG"){ S.stuSR=S.stuSR||{}; S.stuSR[id]=el.dataset.v; render(); return true; }
   if(a==="stuSRSaveG"||a==="stuSRUndoG"){ const c=el.dataset.c, u=a==="stuSRUndoG"?(S.srUndo||{})[c]:null, ids=u?u.ids:String(id||"").slice(1).split("_").filter(Boolean), vv=u?"":(S.stuSR||{})[id]; if(!ids.length||(!u&&!vv)) return true; el.disabled=true;
     try { const d=await api("tfqSupReplyMany",{ids, v:vv}); if(!d.ok) throw d; S.srUndo=S.srUndo||{}; S.srDone=S.srDone||{};
@@ -2794,6 +2823,7 @@ function stuNowHtml0(code, cd, mine){ const s=stuIdx().byC[code], op=stuOpenT(cd
   return G.filter(g=>g.L.length>1).map(g=>tfGroupHtml(code, g, s, mine)).join("") + one.map(t=>{ const ty=sel[t.id], oth=!stuTfqMine(t), row=(mine||[]).find(r=>stuN(r.kn)===stuN(t.course)), grant=!!row&&stuGrant(row);
     const rec = ty==="الميعاد أو التسجيلات" ? `<details class="sturec"><summary class="sub">صيغ التسجيلات (بعد موافقة المسئولة)</summary>${grant?`<p class="sub">الطالب على منحة جزئية، ونظام التسجيلات غير متاح له.</p>`:stuTplBox("غياب: نظام التسجيلات", s, t.course)}${stuTplBox("تسجيلات: متابعة", s, t.course)}</details>` : "";
     return `<div class="stunow"><div class="stunowh">📞 المطلوب الآن <small>${esc(t.kind||"")}${t.course?" · "+esc(t.course):""}</small></div>${tfqWhen(t)?`<p class="sub" style="margin:2px 0 6px">${tfqWhen(t)}</p>`:""}${tfFromSlot(t)}
+    ${!/اعتذار/.test(t.kind||"")&&!VIEWER()?`<p style="margin:0 0 6px"><button class="btn sm ghost lxb" data-a="stuLxOpen" data-id="${esc(t.id)}" data-c="${esc(code)}">↩ اعتذر بعد المحاضرة</button></p>`:""}
     ${oth?`<p class="stuoth">هذا التفقد من خانة ${esc(nameOf(t.due)||"مشرفة أخرى")}. إن كان الطالب هو من تواصل، فيمكنك إكماله وتسجيل ردّه.</p>`:""}
     <ol class="stusteps">
       <li><b>إرسال الرسالة</b>${oth?`<small class="sub" style="display:block">إن كان الطالب هو من بدأ التواصل، فلا حاجة إلى هذه الخطوة.</small><details><summary class="sub">نص الرسالة</summary>${stuTplBox(stuTplKey(t,""), s, t.course)}</details>`:stuTplBox(stuTplKey(t,""), s, t.course)}</li>
@@ -3132,6 +3162,10 @@ document.addEventListener("click", async e=>{
   if(/^ar[A-Z]/.test(a) && await arAct(a, el, id)) return;
   if(a==="ackEval"){ el.disabled=true; const n=document.getElementById("ack_"+id); await save("evals", id, {ack:true, ackAt:today(), ackNote:n?n.value.trim():""}); toast("شكرًا، سُجّل اطّلاعك."); return; }
   if(a==="sched") return open(schedForm(id));
+  if(a==="fixHour") return open(fixHourForm(id));
+  if(a==="fixHourSave"||a==="fixHourClear"){ const h=a==="fixHourClear"?"":v("fx_h"); if(a==="fixHourSave"&&!/^\d{2}:\d{2}$/.test(h)) return toast("اختر الساعة."); if(h>FIXH_MAX) return toast("أقصى ساعة 6 م."); el.disabled=true;
+    try { const d=await api("fixHour",{member:id, hour:h}); if(!d.ok) throw d; S.fixh=d.fixh||S.fixh; close(); toast("اتحفظ — يسري من "+fmtDay(d.from)+"."); render(); }
+    catch(e){ el.disabled=false; toast(e.reason==="bad_hour"?"أقصى ساعة 6 م.":e.reason==="forbidden"?"ليست لديك صلاحية لهذا.":"لم يُحفظ، حاول مرة أخرى.", true); } return; }
   if(a==="addSlot"){ const m=el.dataset.m; const data={owner:m, day:Number(v("s_day")), start:v("s_from"), end:v("s_to"), kind:"fixed", label:v("s_label"), lecture:false};
     if(!data.label) return toast("اكتب الشغل."); if(data.end && !data.start) return toast("اكتب وقت البداية."); if(data.start && data.end && toMin(data.end)<=toMin(data.start) && toMin(data.end)>180) return toast("وقت النهاية بعد البداية.");
     if(await save("slots", id||null, data, !!id)){ open(schedForm(m)); toast(id?"عُدّل.":"أُضيف."); } return; }
