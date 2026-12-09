@@ -342,7 +342,7 @@ span.mk{cursor:default}
 .ltu{border:1px dashed #C9D3DF;border-radius:10px;padding:8px 12px;font-size:13px}
 @media(max-width:700px){.ltl{columns:1}.ltk{grid-template-columns:1fr 1fr}}
 .seh3{font-size:15.5px;margin:16px 0 8px;color:var(--brand-deep)}.seul{margin:6px 0;padding-inline-start:20px;line-height:1.9}.sem{border:1px solid var(--line,#e3e8ef);border-radius:10px;padding:10px 12px;margin-top:10px}.semh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.semh a{text-decoration:none}.item.sewrap{flex-wrap:wrap}.item.sewrap .what{flex-basis:100%}.card.se .kpis{margin-bottom:8px}
-.slottf{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}.slottf summary{cursor:pointer;font-weight:700;color:var(--ink,#003262)}.slottfi{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:5px 0;border-top:1px dashed var(--line)}.slottfi.done{opacity:.55}.slottfk{margin:8px 0 2px;font-weight:700;font-size:13px;color:var(--gold-ink,#7a5b00)}.stugl{margin:4px 0 6px;padding-inline-start:18px}.stugl li{margin:2px 0}
+.slotcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px;background:#fbfcff}.slottfi.on{background:#f3f6fc}.slotprog{height:6px;background:#e8ecf3;border-radius:4px;overflow:hidden;margin:6px 0 2px}.slotprog i{display:block;height:100%;background:#2e7d4f}.slottf{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}.slottf summary{cursor:pointer;font-weight:700;color:var(--ink,#003262)}.slottfi{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:5px 0;border-top:1px dashed var(--line)}.slottfi.done{opacity:.55}.slottfk{margin:8px 0 2px;font-weight:700;font-size:13px;color:var(--gold-ink,#7a5b00)}.stugl{margin:4px 0 6px;padding-inline-start:18px}.stugl li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -716,7 +716,7 @@ function logout(msg){ if(S.eye){ EYE_GEN++; S.eye=null; eyeReset(); } store.set(
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="1041409d3c1d"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="9515247f89c2"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -1095,9 +1095,24 @@ function slotTfHtml(d, s, mid){ if(isLecture(s) || d!==today() || !canSTU()) ret
   const G={}; R.forEach(r=>{ (G[r[1]]=G[r[1]]||[]).push(r); }); // سطر لكل طالب (قرار المستخدم 6 ديسمبر 8:30 م)
   const L=Object.keys(G).map(c=>{ const rs=G[c], P=tfProg(rs[0][2]); return {c, rs, p:P.t, done:rs.every(r=>dn[r[0]])}; }).sort((a,b)=>a.p.localeCompare(b.p,"ar") || nm(a.c).localeCompare(nm(b.c),"ar"));
   const left=L.filter(x=>!x.done).length; let last="";
-  return `<details class="slottf" data-s="${esc(s.id)}"${S.slotTfOpen===s.id?" open":""}><summary>📞 المطلوبون في هذه الخانة (${left}${left<L.length?" من "+L.length:""} ${L.length===1?"طالب":"طلاب"} · ${R.length} ${R.length===1?"تفقد":"تفقدات"})</summary>${L.map(x=>{ const h=x.p!==last?`<div class="slottfk">${esc(x.p)}</div>`:""; last=x.p;
-    const parts=[...new Set(x.rs.map(r=>{ const P=tfProg(r[2]); return P.k[0]==="c" ? r[2] : tfPart(r[2],P); }))], kinds=[...new Set(x.rs.map(r=>kd(r[3])))];
-    return h+`<div class="slottfi ${x.done?"done":""}"><button class="lnk" data-a="stuOpenC" data-id="${esc(x.c)}">${x.done?"✓ ":""}${esc(nm(x.c))}</button><small class="sub">${x.rs.length>1?x.rs.length+" تفقدات · ":""}${esc(kinds.join(" و"))} · ${esc(parts.join("، "))}</small></div>`; }).join("")}</details>`; }
+  return `<details class="slottf" data-s="${esc(s.id)}"${S.slotTfOpen===s.id?" open":""}><summary>📞 المطلوبون في هذه الخانة (${left}${left<L.length?" من "+L.length:""} ${L.length===1?"طالب":"طلاب"} · ${R.length} ${R.length===1?"تفقد":"تفقدات"})</summary><div class="slotprog"><i style="width:${L.length?Math.round((L.length-left)*100/L.length):0}%"></i></div><small class="sub">أُنجز ${L.length-left} من ${L.length}${left?"":" — خلصت الخانة ✓"}</small>${L.map(x=>{ const h=x.p!==last?`<div class="slottfk">${esc(x.p)}</div>`:""; last=x.p;
+    const parts=[...new Set(x.rs.map(r=>{ const P=tfProg(r[2]); return P.k[0]==="c" ? r[2] : tfPart(r[2],P); }))], kinds=[...new Set(x.rs.map(r=>kd(r[3])))], dl=x.rs.map(r=>r[9]).filter(v=>tfDl(v)).sort()[0]||"";
+    const op=S.slotStu===x.c;
+    return h+`<div class="slottfi ${x.done?"done":""}${op?" on":""}"><button class="lnk" data-a="stuSlotOpen" data-id="${esc(x.c)}" aria-expanded="${op}">${x.done?"✓ ":op?"▾ ":"▸ "}${esc(nm(x.c))}</button><small class="sub">${x.rs.length>1?x.rs.length+" تفقدات · ":""}${esc(kinds.join(" و"))} · ${esc(parts.join("، "))}${dl?" · "+esc(tfDlTxt(dl)):""}</small></div>${op?slotStuCard(x.c, x.rs, x.done):""}`; }).join("")}</details>`; }
+// كارت شغل الطالب جوه الخانة (قرار المستخدم 9 ديسمبر 9:32 م): الرسالة والرد والقرار من غير ما المشرفة تفتح صفحة الطالب
+function slotStuCard(c, rs, done){ const s=stuIdx().byC[c]||{n:"—"}; if(!S.sq && !S.sqLoading) loadSQ();
+  const L=rs.map(r=>({id:r[0], course:r[2], kind:r[3], n:r[4], appr:r[5], due:r[6], slot:r[7], ld:r[8]})), gid="g"+L.map(t=>t.id).join("_"), ty=(S.stuSR||{})[gid], P=tfProg(L[0].course);
+  const isEx=t=>/اعتذار/.test(t.kind||""), ab=L.filter(t=>!isEx(t)), mix=ab.length>0 && ab.length<L.length, parts=[...new Set(L.map(t=>tfPart(t.course,P)).filter(Boolean))], cn=P.t+(P.k[0]!=="c" && parts.length ? ": "+arJoin(parts) : "");
+  const t0=Object.assign({}, L[0], {n:Math.max(...(ab.length?ab:L).map(t=>Number(t.n)||1))}, mix?{kind:"غياب"}:{}), mk=stuTplKey(t0,""), mine=stuIdx().rows.filter(r=>r.c===c), grant=mine.some(r=>stuGrant(r) && L.some(t=>stuN(r.kn)===stuN(t.course)));
+  const last=mine.map(r=>r.last).filter(Boolean).sort().pop()||"", why=L.map(t=>`<li>${esc(t.course)} <small class="sub">— ${esc(/منقطع/.test(t.kind||"")?"منقطع: غاب "+(t.n||"")+" مرات ورا بعض":isEx(t)?"اعتذارات متكررة ("+(t.n||"")+")":"غياب")}${t.ld?" · محاضرة "+esc(tfqD(t.ld)):""}</small>${!isEx(t)&&!VIEWER()&&!done?` <button class="btn sm ghost lxb" data-a="stuLxOpen" data-id="${esc(t.id)}" data-c="${esc(c)}">↩ اعتذر بعد المحاضرة</button>`:""}</li>`).join("");
+  const rec = ty==="الميعاد أو التسجيلات" ? `<details class="sturec"><summary class="sub">صيغ التسجيلات (بعد موافقة المسئولة)</summary>${grant?`<p class="sub">الطالب على منحة جزئية، ونظام التسجيلات غير متاح له.</p>`:stuTplBox("غياب: نظام التسجيلات", s, cn)}${stuTplBox("تسجيلات: متابعة", s, cn)}</details>` : "";
+  const head=`<ul class="stugl">${why}</ul><p class="sub" style="margin:2px 0 6px">آخر حضور: ${last?esc(fmtDay(last)):"—"}</p>`;
+  if(done) return `<div class="slotcard">${head}${srUndoBar(c)||`<p class="sub">✓ اتسجّل الرد على التفقد ده.</p>`}</div>`;
+  return `<div class="slotcard">${head}<ol class="stusteps">
+    <li><b>ابعت الرسالة</b>${stuTplBox(mk, s, cn, L.length>1)}</li>
+    <li><b>الطالب ردّ بإيه؟</b><div class="row" style="gap:6px;margin:6px 0">${SR_TYPES.map(x=>`<button class="btn sm ${ty===x?"":"ghost"}" data-a="stuSRPickG" data-id="${esc(gid)}" data-v="${esc(x)}">${esc(srL(x))}</button>`).join("")}</div></li>
+    <li class="${ty?"":"wait"}"><b>الرد الجاهز</b>${ty?`${stuTplBox(stuTplKey(t0,ty), s, cn)}${rec}${srNote(ty)}<button class="btn sm" data-a="stuSRSaveG" data-id="${esc(gid)}" data-c="${esc(c)}">✓ سجّل وخلّص${L.length>1?" ("+L.length+" تفقدات)":""}</button>`:`<p class="sub">اختار ردّ الطالب الأول.</p>`}</li>
+  </ol><p style="margin:6px 0 0"><button class="lnk sub" data-a="stuOpenC" data-id="${esc(c)}">السجل الكامل للطالب</button></p></div>`; }
 document.addEventListener("toggle", e=>{ const t=e.target; if(t && t.classList && t.classList.contains("slottf")) S.slotTfOpen = t.open ? t.dataset.s : (S.slotTfOpen===t.dataset.s ? "" : S.slotTfOpen); }, true);
 // الطلبات
 function reqDesc(r){
@@ -2470,7 +2485,9 @@ function picTfDue(x){ const sl=S.slots.find(q=>q.id===x[4]); if(!sl || !/^\d{4}-
   if(sl.day==null || sl.day==="") return null; let dd=x[2]; for(let i=0;i<7 && dayIdx(parse(dd))!==Number(sl.day);i++) dd=addDays(dd,1);
   return {d:dd, end:cairoEpoch(dd, sl.end||sl.start||"23:59")}; }
 const PIC_FROM = "2026-11-28"; // بداية الحساب (قرار المستخدم 29 نوفمبر): ما صدر قبلها لا يُعرض تأخيرًا
-const picTfLate = x => x[5]==="l" && String(x[2])>=PIC_FROM; // المتأخر = ما حكمت المراجعة اليومية بأنه لم يُرسل وما زال مفتوحًا. الإرسال يُسجَّل في مراجعة الصباح، فلا يُحكم بالتأخير قبلها
+const tfDl = v => { const m=/^(\d{4}-\d\d-\d\d)(?:[ T](\d{1,2}:\d\d))?/.exec(String(v||"").trim()); return m ? {d:m[1], t:m[2]||"23:59", at:cairoEpoch(m[1], m[2]||"23:59")} : null; }; // موعد التفقد (قبل المحاضرة الجاية بـ24 ساعة) من عمود «الموعد» (9 ديسمبر)
+const tfDlTxt = v => { const x=tfDl(v); return x ? "موعده قبل "+fmtDay(x.d)+(x.t!=="23:59"?" "+t12(x.t):"") : ""; };
+const picTfLate = x => { const dl=tfDl(x[6]); if(dl) return x[5]!=="d" && x[5]!=="r" && NOW()>dl.at; return x[5]==="l" && String(x[2])>=PIC_FROM; }; // المتأخر = ما حكمت المراجعة اليومية بأنه لم يُرسل وما زال مفتوحًا. الإرسال يُسجَّل في مراجعة الصباح، فلا يُحكم بالتأخير قبلها
 const picTfWait = x => { if(x[5]!=="o") return false; const du=picTfDue(x); return !!du && NOW()>du.end; };
 function picData(){ const D=S.stu; if(D._pic) return D._pic; const ix=stuIdx(), P=D.pic||null, t=today();
   const rows=ix.rows.filter(r=>!(r.lk && stuDays(r.lk)>30)); // الدورة المتوقفة (لا محاضرة مسجّلة منذ أكثر من 30 يومًا) خارج الصورة
@@ -2497,7 +2514,7 @@ function picData(){ const D=S.stu; if(D._pic) return D._pic; const ix=stuIdx(), 
   return D._pic={rows, by, stOf, cnt, tot, tq, tfOk, tfOf, out, late, ret, wk, now, cur, prev, drop, nw, first}; }
 function picTfTxt(r){ const X=picData(); if(!X.tfOk) return ""; const x=X.tfOf(r); if(!x) return "لا تفقد له في الجدول";
   const du=picTfDue(x), when=du?fmtDay(du.d):(x[2]?"صدر "+fmtDay(x[2]):"");
-  return x[5]==="d" ? "آخر تفقد: "+when+" — اكتمل" : x[5]==="r" ? "تفقد "+when+" — بانتظار قرار المسئولة" : picTfLate(x) ? "تفقد فات موعده: "+when : picTfWait(x) ? "تفقد "+when+" — يُراجَع في مراجعة الصباح" : "تفقد في الجدول: "+when+" — في موعده"; }
+  return x[5]==="d" ? "آخر تفقد: "+when+" — اكتمل" : x[5]==="r" ? "تفقد "+when+" — بانتظار قرار المسئولة" : picTfLate(x) ? "تفقد فات موعده: "+when : tfDl(x[6]) ? "تفقد في الجدول: "+when+" — "+tfDlTxt(x[6]) : picTfWait(x) ? "تفقد "+when+" — يُراجَع في مراجعة الصباح" : "تفقد في الجدول: "+when+" — في موعده"; }
 const picRow = (r, tag) => `<div class="item sturow"><div class="what"><button class="lnk" data-a="stuOpen" data-id="${esc(r.c)}"><b>${esc(r.name)}</b></button>${stuGrant(r)&&r.n&&r.gap>=1?` <span class="pill gold">منحة — غاب</span>`:""}${tag||""}<small style="display:block">${esc(r.kn)} · ${r.pct===null?"لا حضور بعد":"الالتزام "+r.pct+"%"} · آخر حضور: ${r.last?esc(fmtDay(r.last)):"—"}</small>${picTfTxt(r)?`<small style="display:block">${esc(picTfTxt(r))}</small>`:""}</div><span class="pill ${r.st.k==="ok"?"ok":r.st.k==="none"?"gray":"calm"}">${esc(r.st.l)}</span></div>`;
 function picList(L, f){ const lim=S.picAll?L.length:Math.min(60,L.length); return L.length ? L.slice(0,lim).map(f).join("")+(L.length>lim?`<button class="btn sm ghost" data-a="stuPicAll">عرض الكل (${L.length})</button>`:"") : `<p class="sub">لا يوجد.</p>`; }
 function picPanel(k){ const D=S.stu, X=picData(), nm=(a,b)=>a.name.localeCompare(b.name,"ar"), ex=t=>`<p class="sub">${t}</p>`, cn=c=>(D.courses[c]||{}).n||c;
@@ -2858,6 +2875,7 @@ async function sqAct(a, el, id){
 function stuSRAskOpen(o){ S.srAsk=o; // م4: بعد ملاحظة على تفقد مفتوح
   open(`<h2>✓ حُفظت الملاحظة.</h2><p>هل ردّ الطالب على التفقد؟ سجّل ردّه ليُغلق التفقد${o.ids.length>1?" ("+o.ids.length+")":""}:</p><div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${SR_TYPES.map(x=>`<button class="btn sm ghost" data-a="stuSRAsk" data-v="${esc(x)}">${esc(srL(x))}</button>`).join("")}</div>${SR_TYPES.some(x=>SR_DEC[x])?`<small class="sub">«${esc(srL("هتوقف"))}» يرفع إلى المسئولة اقتراح «خرج من الدورة».</small>`:""}<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">ليس الآن</button></div>`); }
 async function stuAct(a, el, id){
+  if(a==="stuSlotOpen"){ S.slotStu = S.slotStu===id ? "" : id; render(); return true; }
   if(a==="stuSRAsk"){ const o=S.srAsk; if(!o) return true; el.disabled=true; let q=null, warn="", n=0;
     for(const x of o.ids){ try { const d=await api("tfqSupReply",{id:x, v:el.dataset.v}); if(d.ok){ n++; if(d.q) q=d.q; if(d.warn) warn=d.warn; } } catch(e){} }
     S.srAsk=null; close(); if(q && S.sq) S.sq.rows=sqRows().concat([q]); S.tfq=null;
