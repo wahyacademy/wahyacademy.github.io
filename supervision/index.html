@@ -683,15 +683,17 @@ function saveFast(col, id, data, okMsg, tag){ if(S.eye){ eyeNo(); return Promise
   return SAVEQ[col+id]; }
 // بدء/إنهاء دوام خانة فورًا على الشاشة؛ الخادم يختم الوقت الرسمي في الخلفية، وعند الرفض يرجع كما كان (قرار المستخدم 9 نوفمبر)
 const CLOCK_MSG={already_started:"الدوام بدأ بالفعل.", already_ended:"الدوام انتهى بالفعل.", not_started:"لم تبدأ الدوام بعد.", not_today:"هذه المهمة ليست اليوم.", forbidden:"هذه المهمة ليست في جدولك.", paused:"هذه المحاضرة موقوفة مؤقتًا.", marks_missing:"أكمل خطوات التنظيم أولًا."};
-function clockFast(op, slot){ if(S.eye) return eyeNo(); const me=meId(), d=today(), id="sh_"+me+"_"+d+"_"+slot, tag="clk:"+slot, now=cairoNow().hm;
+function clockFast(op, slot, force){ if(S.eye) return eyeNo(); const me=meId(), d=today(), id="sh_"+me+"_"+d+"_"+slot, tag="clk:"+slot, now=cairoNow().hm;
   const i=S.shifts.findIndex(x=>x.id===id), prev=i>=0?S.shifts[i]:null;
   const local=op==="start" ? {id, member:me, date:d, slot, start:now, startAt:NOW()} : Object.assign({}, prev||{id, member:me, date:d, slot}, {end:now, endAt:Date.now()});
   if(i>=0) S.shifts[i]=local; else S.shifts.push(local);
   SAVING[tag]=(SAVING[tag]||0)+1; PENDING++; savingUi(); render();
-  const run=async()=>{ try { const r=await api("clock",{op,slot}); if(!r.ok) throw r;
+  const run=async()=>{ try { const r=await api("clock",force?{op,slot,force:1}:{op,slot}); if(!r.ok) throw r;
+      if(r.doc.id!==id){ const k=S.shifts.findIndex(x=>x.id===id); if(prev){ if(k>=0) S.shifts[k]=prev; } else if(k>=0) S.shifts.splice(k,1); }
       const j=S.shifts.findIndex(x=>x.id===r.doc.id); if(j>=0) S.shifts[j]=r.doc; else S.shifts.push(r.doc);
       toast(op==="start"?"بدأ، بالتوفيق.":"تم التسجيل، جزاك الله خيرًا."); }
     catch(e){ const j=S.shifts.findIndex(x=>x.id===id); if(prev){ if(j>=0) S.shifts[j]=prev; } else if(j>=0) S.shifts.splice(j,1);
+      if(op==="end" && e.reason==="marks_missing" && !force){ open(`<h2>إنهاء الدوام والخطوات دي لسه ناقصة؟</h2><p class="sub">الخطوات دي لسه ما اتعلّمتش:</p><div class="mini">${(e.missing||[]).map(x=>`<span class="u">○ ${esc(x)}</span>`).join("")}</div><p class="sub" style="font-size:13px">لو أنهيت دلوقتي، الخطوات الناقصة هتفضل محسوبة ناقصة في التقييم.</p><div class="row"><button class="btn" data-a="clock" data-op="end" data-slot="${esc(slot)}" data-sure="1" data-force="1">موافق وتأكيد الإنهاء</button><button class="btn ghost" data-a="close">رجوع أكمّلها</button></div>`); return; }
       toast(e.reason==="network"?"لا يوجد اتصال؛ لم يُسجَّل.":(CLOCK_MSG[e.reason]||"لم يُسجَّل، حاول مرة أخرى.")); if(e.reason && e.reason!=="network") refresh(true); }
     finally { PENDING--; if(!--SAVING[tag]) delete SAVING[tag]; render(); } };
   SAVEQ["clk"+slot]=(SAVEQ["clk"+slot]||Promise.resolve()).then(run); }
@@ -714,7 +716,7 @@ function logout(msg){ if(S.eye){ EYE_GEN++; S.eye=null; eyeReset(); } store.set(
 // ---------- التحديث التلقائي للصفحة (وافق المستخدم 13 نوفمبر) ----------
 // الصفحة تسأل GitHub كل 10 دقائق (طلب HEAD خفيف) هل نُشرت نسخة أحدث؛ فإن وُجدت أعادت التحميل في لحظة آمنة
 // (لا نافذة مفتوحة، لا حفظ جارٍ، لا كتابة في خانة). لا يُخزَّن شيء على الجهاز؛ الجلسة تبقى كما هي.
-const BUILD="4b0ea054a7c9"; const UPD={lm:null, nb:null, at:0, told:false};
+const BUILD="1041409d3c1d"; const UPD={lm:null, nb:null, at:0, told:false};
 async function checkUpdate(force){ if(location.protocol==="file:" || (!force && Date.now()-UPD.at<120000)) return applyUpdate(); UPD.at=Date.now();
   try { const u=location.pathname, h=await fetch(u+"?_="+Date.now(),{method:"HEAD",cache:"no-store"}), lm=h.headers.get("last-modified")||h.headers.get("etag")||"";
     if(!lm || lm!==UPD.lm){ const tx=await fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():""), m=new RegExp("const BUILD="+'"([0-9a-f]{6,})"').exec(tx);
@@ -1089,7 +1091,7 @@ function slotTfHtml(d, s, mid){ if(isLecture(s) || d!==today() || !canSTU()) ret
   if(S.stu.stf==null) return fu ? `<p class="sub" style="margin:6px 0">تعذّر تحميل تفقدات الخانة.</p>` : "";
   const R=S.stu.stf.filter(r=>r[7]===base && (()=>{ const du=picTfDue([0,0,r[5],r[6],r[7]]); return !du || du.d<=d; })());
   if(!R.length) return fu ? `<p class="sub" style="margin:6px 0">📞 لا توجد تفقدات مطلوبة في هذه الخانة.</p>` : "";
-  const ix=stuIdx(), nm=c=>(ix.byC[c]||{}).n||"—", dn=S.srDone||{}, kd=k=>/اعتذار/.test(k)?"اعتذارات متكررة":/ترحيب/.test(k)?"ترحيب ومتابعة":"غياب";
+  const ix=stuIdx(), nm=c=>(ix.byC[c]||{}).n||"—", dn=S.srDone||{}, kd=k=>/منقطع/.test(k)?"منقطع — تواصل أخير":/اعتذار/.test(k)?"اعتذارات متكررة":/ترحيب/.test(k)?"ترحيب ومتابعة":"غياب";
   const G={}; R.forEach(r=>{ (G[r[1]]=G[r[1]]||[]).push(r); }); // سطر لكل طالب (قرار المستخدم 6 ديسمبر 8:30 م)
   const L=Object.keys(G).map(c=>{ const rs=G[c], P=tfProg(rs[0][2]); return {c, rs, p:P.t, done:rs.every(r=>dn[r[0]])}; }).sort((a,b)=>a.p.localeCompare(b.p,"ar") || nm(a.c).localeCompare(nm(b.c),"ar"));
   const left=L.filter(x=>!x.done).length; let last="";
@@ -2911,9 +2913,9 @@ document.addEventListener("click", async e=>{
     saveFast("tasks", slotDoneId(today(),slot), {title:s.label, type:"scheduled", assignee:me, due:today(), status:"done", doneAt:today(), slot}); return; }
   if(a==="clock"){ const op=el.dataset.op, slot=el.dataset.slot||"";
     if(op==="end"){ const sd=today(), miss=slot?slotsOf(me,sd).filter(x=>x.id===slot && isLecture(x) && !slotOff(me,sd,x.id) && markCount(sd,x.id)<stepsFor(sd,x).length):[];
-      if(miss.length) return open(`<h2>لا يمكن إنهاء الدوام بعد</h2><p class="sub">أكمل خطوات التنظيم لهذه المحاضرة أولًا:</p><div class="mini">${miss.map(x=>`<span class="u">○ ${esc(x.label)} — ناقص: ${stepsFor(sd,x).filter(([k])=>!marksOf(sd,x.id)[k]).map(m=>stepLabel(m,x)).join("، ")}</span>`).join("")}</div><p class="sub" style="font-size:13px">إن تعذّر شيء منها، ارفع «مشكلة» على المحاضرة أو اطلب اعتذارًا عنها.</p><div class="row"><button class="btn" data-a="close">حسنًا</button></div>`); }
+      if(miss.length && !el.dataset.force) return open(`<h2>إنهاء الدوام والخطوات دي لسه ناقصة؟</h2><p class="sub">الخطوات دي لسه ما اتعلّمتش:</p><div class="mini">${miss.map(x=>`<span class="u">○ ${esc(x.label)} — ناقص: ${stepsFor(sd,x).filter(([k])=>!marksOf(sd,x.id)[k]).map(m=>stepLabel(m,x)).join("، ")}</span>`).join("")}</div><p class="sub" style="font-size:13px">لو أنهيت دلوقتي، الخطوات الناقصة هتفضل محسوبة ناقصة في التقييم. وإن تعذّر شيء منها، ارفع «مشكلة» على المحاضرة.</p><div class="row"><button class="btn" data-a="clock" data-op="end" data-slot="${esc(slot)}" data-sure="1" data-force="1">موافق وتأكيد الإنهاء</button><button class="btn ghost" data-a="close">رجوع أكمّلها</button></div>`); }
     if(op==="end" && !el.dataset.sure) return open(`<h2>إنهاء الدوام الآن؟</h2><p class="sub">يُسجَّل وقت الإنهاء الآن، ولا يمكن الرجوع إلا بطلب تصحيح.</p><div class="row"><button class="btn" data-a="clock" data-op="end" data-slot="${esc(slot)}" data-sure="1">نعم، إنهاء الدوام</button><button class="btn ghost" data-a="close">إلغاء</button></div>`);
-    if(slot && (op==="start" || op==="end")){ close(); clockFast(op, slot); return; }
+    if(slot && (op==="start" || op==="end")){ close(); clockFast(op, slot, !!el.dataset.force); return; }
     el.disabled=true;
     try { const r=await api("clock",slot?{op,slot}:{op});
       if(r.ok){ const i=S.shifts.findIndex(x=>x.id===r.doc.id); if(i>=0) S.shifts[i]=r.doc; else S.shifts.push(r.doc); close(); render();
