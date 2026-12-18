@@ -265,7 +265,7 @@ details[open] .chev{transform:rotate(180deg)}
 @media (max-width:640px){
   body{padding-bottom:74px}
   .tabs{display:none}
-  .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(20,38,61,.08);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+  .bnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(20,38,61,.08);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
   .bnav a{display:flex;flex-direction:column;align-items:center;gap:1px;text-decoration:none;color:var(--muted);font-size:10.5px;font-weight:700;padding:6px 0;border-radius:10px}
   .bnav a i{font-style:normal;font-size:18px;line-height:1.2}
   .bnav a.on{color:var(--brand);background:var(--brand-soft)}
@@ -418,6 +418,7 @@ details[open] .chev{transform:rotate(180deg)}
 <nav class="bnav" id="bnav">
   <a href="#lectures" data-v="lectures"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg></i><span>المحاضرات</span></a>
   <a href="#recordings" data-v="recordings"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></i><span>التسجيلات</span></a>
+  <a href="#suggest" data-v="suggest"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i><span>ترشيحات</span></a>
   <a href="#about" data-v="about"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></i><span>الدورة</span></a>
   <a href="#lecturers" data-v="lecturers"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></i><span>المحاضرون</span></a>
   <a href="#faq" data-v="faq"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.01"/></svg></i><span>أسئلة</span></a>
@@ -426,6 +427,7 @@ details[open] .chev{transform:rotate(180deg)}
 <nav class="tabs" id="tabs"><div class="wrap">
   <a href="#lectures" data-v="lectures">المحاضرات</a>
   <a href="#recordings" data-v="recordings">التسجيلات</a>
+  <a href="#suggest" data-v="suggest">ترشيحات مقترحة</a>
   <a href="#about" data-v="about">عن الدورة</a>
   <a href="#lecturers" data-v="lecturers">المحاضرون</a>
   <a href="#faq" data-v="faq">أسئلة شائعة</a>
@@ -496,6 +498,11 @@ details[open] .chev{transform:rotate(180deg)}
     <div class="attend reg-hide" style="margin:0 0 14px">🔒 <span><b>التسجيلات للطلاب المشتركين فقط:</b> اضغط «مسجّل بالفعل؟ ادخل من هنا» أعلى الصفحة وادخل بحساب جوجل الذي سجّلت به. ويُرفع تسجيل كل محاضرة عادةً خلال يوم من انعقادها.</span></div>
     <div class="recs" id="recList"></div>
     <div class="rec-all" id="rec-all"></div>
+  </section>
+  <section id="v-suggest" hidden>
+    <h2>ترشيحات مقترحة</h2>
+    <div class="attend reg-hide" style="margin:0 0 14px">🔒 <span><b>الترشيحات المقترحة للطلاب المشتركين فقط:</b> اضغط «مسجّل بالفعل؟ ادخل من هنا» أعلى الصفحة وادخل بحساب جوجل الذي سجّلت به.</span></div>
+    <div class="recs" id="sgList"></div>
   </section>
   <section id="v-faq" hidden>
     <h2>أسئلة شائعة</h2>
@@ -730,6 +737,10 @@ function faq(){
   document.getElementById("faqList").innerHTML=Q.map(function(q){return '<details><summary>'+q[0]+'</summary><div class="a">'+q[1]+'</div></details>';}).join("");
 }
 
+var KIND={"فيديو":["▶","▶ شاهد الفيديو"],"صوت":["🎧","🎧 استمع"],"كتاب":["📖","📖 اطّلع على الكتاب"],"مقال":["📄","📄 اقرأ المقال"],"منشور":["💬","💬 اقرأ المنشور"],"إعلان":["📣","التفاصيل والتسجيل"]};
+function suggest(){var el=document.getElementById("sgList");if(!el)return;var xs=STU.ok&&Array.isArray(STU.sugg)?STU.sugg:[];
+  el.innerHTML=xs.length?xs.map(function(x){x=x||{};var k=KIND[x.kind]||["⭐","افتح الرابط"];var meta=[x.kind,x.cat,x.dur].filter(Boolean).map(esc).join(" · ");
+    return '<div class="rec on"><div class="rh"><span class="num">'+k[0]+'</span><div class="sp">'+(meta?'<span class="f">'+meta+'</span>':'')+'<div class="ti">'+esc(x.title)+'</div>'+(x.who?'<div class="who">'+esc(x.who)+'</div>':'')+(x.note?'<div class="who" style="margin-top:4px">'+esc(x.note)+'</div>':'')+'</div></div>'+(ok(x.url)?'<div class="acts">'+a(x.url,k[1],"pri")+'</div>':'')+'</div>';}).join(""):(STU.ok?'<div class="attend">تُضاف الترشيحات قريبًا.</div>':'');}
 function recordings(){
   var now=Date.now();
   document.getElementById("recList").innerHTML=L.map(function(l){
@@ -746,11 +757,11 @@ var ME_KEY="wahy_humanities_student", ME_CACHE="wahy_humanities_links", ME_SES="
 function lsGet(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function lsSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 function meGet(){return lsGet(ME_KEY);}
-function meSave(d){lsSet(ME_KEY,d.email||"");lsSet(ME_SES,d.session||"");lsSet(ME_CACHE,JSON.stringify({ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},rated:(STU&&STU.rated)||[],replies:(STU&&STU.replies)||[]}));}
+function meSave(d){lsSet(ME_KEY,d.email||"");lsSet(ME_SES,d.session||"");lsSet(ME_CACHE,JSON.stringify({ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],rated:(STU&&STU.rated)||[],replies:(STU&&STU.replies)||[]}));}
 function meClear(){lsSet(ME_KEY,"");lsSet(ME_SES,"");lsSet(ME_CACHE,"");}
 function meCached(){try{var d=JSON.parse(lsGet(ME_CACHE)||"null");return d&&d.ok?d:null;}catch(e){return null;}}
-function setStu(d){STU=d&&d.ok?{ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},rated:d.rated||(STU&&STU.rated)||[],replies:d.replies||(STU&&STU.replies)||[]}:{ok:false,tg:"",playlist:"",rec:{},books:{},tr:{},rated:[],replies:[]};}
-function renderAll(){safe(quick,"quick");safe(list,"list");safe(next,"next");safe(recordings,"recordings");}
+function setStu(d){STU=d&&d.ok?{ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],rated:d.rated||(STU&&STU.rated)||[],replies:d.replies||(STU&&STU.replies)||[]}:{ok:false,tg:"",playlist:"",rec:{},books:{},tr:{},sugg:[],rated:[],replies:[]};}
+function renderAll(){safe(suggest,"suggest");safe(quick,"quick");safe(list,"list");safe(next,"next");safe(recordings,"recordings");}
 function meApply(){var m=meGet();document.body.classList.toggle("student",!!m&&STU.ok);document.getElementById("me-mail").textContent=m;renderAll();}
 function rateBtn(l){if(!isStu())return lockBtn("التقييم للمشتركين");var dn=(STU.rated||[]).indexOf(l.id)>-1;return '<button type="button" class="btn rate'+(dn?' done':'')+'" data-rate="'+l.id+'">'+(dn?'✓ قيّمتها · تعديل':'★ قيّم المحاضرة واسأل المحاضر')+'</button>';}
 // ردود المحاضر على أسئلة الطالب (خاصة به وحده — تأتي من الخادم بعد التحقق من جلسته)
@@ -878,7 +889,7 @@ function meInit(){
 }
 
 function route(){
-  var h=(location.hash||"").replace("#",""), v=["about","lectures","lecturers","faq","wahy","recordings"].indexOf(h)>-1?h:(/^lecture-/.test(h)?"lectures":(lsGet(ME_SES)?"lectures":"about")); // المشترك يبدأ بالمحاضرات، والزائر بـ«عن الدورة»
+  var h=(location.hash||"").replace("#",""), v=["about","lectures","lecturers","faq","wahy","recordings","suggest"].indexOf(h)>-1?h:(/^lecture-/.test(h)?"lectures":(lsGet(ME_SES)?"lectures":"about")); // المشترك يبدأ بالمحاضرات، والزائر بـ«عن الدورة»
   show(v,false);
   var rr=h.match(/^rate-(L\d)$/); // رابط مباشر للتقييم من تيليجرام: wahyacademy.github.io/#rate-L3
   if(rr){show("lectures",false);if(isStu())setTimeout(function(){openRate(rr[1]);},80);else{try{sessionStorage.setItem("wahy_pending_rate",rr[1]);}catch(_){}openLogin();}return;}
@@ -889,7 +900,7 @@ function route(){
 window.addEventListener("hashchange",route);
 function safe(fn,name){try{fn();}catch(err){window.__errs=(window.__errs||[]).concat(name+": "+(err&&err.message||err));if(window.console)console.error(name,err);}}
 function show(v,push){
-  ["lectures","lecturers","about","faq","wahy","recordings"].forEach(function(k){var el=document.getElementById("v-"+k);if(el){el.hidden=(k!==v);el.style.display=(k===v?"":"none");}});
+  ["lectures","lecturers","about","faq","wahy","recordings","suggest"].forEach(function(k){var el=document.getElementById("v-"+k);if(el){el.hidden=(k!==v);el.style.display=(k===v?"":"none");}});
   Array.prototype.forEach.call(document.querySelectorAll("#tabs a, #bnav a"),function(a){a.classList.toggle("on",a.getAttribute("data-v")===v);});
   document.body.classList.toggle("compact",v!=="about");
   if(push){try{history.replaceState(null,"","#"+v);}catch(e){}}
