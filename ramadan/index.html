@@ -93,7 +93,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="tag">استعد، واغتنم، واستمر</div>
 <p>رمضانُ ضيفٌ كريم، ومن عرف قدرَ ضيفه أحسنَ استقباله. وقد كان السلفُ الصالح يسألون الله أن يبلّغهم رمضان، ثم يسألونه أن يتقبّله منهم.</p>
 <p>وهذا البرنامج صحبةٌ علميةٌ إيمانية من أول شعبان إلى منتصف شوال: نهيّئ فيها القلوب قبل الشهر، ونعمُر أيامه بمجالس العلم والذكر، ونحمل أثره معنا بعده، لعلّ الله أن يجعلنا من المقبولين.</p>
-<div class="cta"><a class="btn gold" href="#register" style="font-size:17px;min-height:54px">ابدأ مجانًا — سجّل بحساب جوجل</a><span class="when">يبدأ يوم السبت 1 شعبان 1448هـ، الموافق 9 يناير 2027م</span></div>
+<div class="cta"><a class="btn gold" id="heroCta" href="#register" style="font-size:17px;min-height:54px">ابدأ مجانًا — سجّل بحساب جوجل</a><span class="when">يبدأ يوم السبت 1 شعبان 1448هـ، الموافق 9 يناير 2027م</span></div>
 </div>
 <div class="art"><img src="logo.png" alt=""></div>
 </div>
@@ -115,67 +115,21 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="band">
 <div class="wrap">
 <h2>مراحل البرنامج</h2>
-<p class="lead">ثلاث مراحل متصلة في شعبان ورمضان وشوال 1448هـ، كلّها على هذا الموقع من التسجيل إلى الشهادة.</p>
-<div class="phases">
-<div class="card phase">
-<div class="hd"><span class="nm">شعبان: استعد</span><span class="pill" style="background:var(--gold);color:var(--ink)">مجانًا</span></div>
-<div class="dt">من 1 شعبان 1448هـ · 9 يناير 2027م</div>
-<div class="small">شهرُ التهيئة: نُعِدّ فيه القلب، ونتعلّم ما يُعين على استقبال الشهر وأداء الصيام على بصيرة.</div>
-<div class="pt"><b>الدروس:</b> دروس مسجّلة مختارة من مجالس الأكاديمية، تُنشر صباحًا أربعة أيام في الأسبوع، تجمع بين القرآن والتزكية والسيرة وأحكام الصيام.</div>
-<div class="pt"><b>الأسئلة:</b> أسئلة يسيرة بعد كل درس، تثبّت الفهم وتُعين على المراجعة، لا امتحانًا ولا عناءً.</div>
-<div class="pt"><b>الورد:</b> عملٌ يسير ينقل العلم إلى العمل، تُنجزه قبل الدرس التالي، فتدخل رمضان وقد أخذتَ أُهبتك.</div>
-</div>
-<div class="card phase">
-<div class="hd"><span class="nm">رمضان: اغتنم</span><span class="pill" style="background:var(--soft);color:var(--blue)">بالاشتراك</span></div>
-<div class="dt">من 1 رمضان 1448هـ · 8 فبراير 2027م تقريبًا</div>
-<div class="small">محاضراتُ بثٍّ مباشر مع مشايخ الأكاديمية في المدرسة الرمضانية ودورات الشهر؛ تجلس فيها إلى أهل العلم، وتسأل وتستفيد، وتعمُر أيام الشهر بالعلم النافع الذي يزيد الإيمان ويُصلح العمل.</div>
-<div class="pt"><b>المدرسة الرمضانية:</b> 25 محاضرة، يوميًا 4–5 م عدا الجمعة.</div><div class="pt"><b>معالم سور القرآن:</b> مع د. أحمد الدمنهوري، 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة.</div><div class="pt"><b>شرح رسالة المعاونة والمظاهرة للإمام الحدّاد:</b> مع الشيخ محمد الأزهري، السبت والأحد والاثنين والأربعاء 9–10 م.</div><div class="pt"><b>المقرأة الرمضانية:</b> مجانية للرجال والنساء، يوميًا بعد الفجر بنصف ساعة.</div>
-<div class="pt"><b>الحضور:</b> عبر زووم، ورابط كل مجلس في مجموعة الدورة على تيليجرام قبل موعده بنصف ساعة.</div>
-<div class="pt"><b>التسجيلات:</b> الحضور المباشر أعظم بركةً وأثرًا، ولمن فاته مجلسٌ لعذر تبقى التسجيلات بين يديه.</div>
-</div>
-<div class="card phase">
-<div class="hd"><span class="nm">شوال: استمر</span><span class="pill" style="background:var(--gold);color:var(--ink)">مجانًا</span></div>
-<div class="dt">حتى منتصف شوال 1448هـ</div>
-<div class="small">مقاطع قصيرة مختارة تُسمع في أي وقت، تُبقي أثر رمضان حيًّا في القلب، وتُعين على الثبات بعده؛ فمن علامات قبول الطاعة أن يُوفَّق العبد إلى طاعةٍ بعدها.</div>
-<div class="pt"><b>الشهادة:</b> في ختام البرنامج شهادةٌ لمن أتمّه.</div>
+<div class="phases"><details class="card ph"><summary><span class="ph-hd"><span class="nm">شعبان: استعد</span><span class="pill p-gold">مجانًا</span></span><span class="dt">من 1 شعبان 1448هـ · 9 يناير 2027م</span><span class="sm">دروس مسجّلة مختارة أربعة أيام في الأسبوع، ومعها أسئلة يسيرة وورد عملي.</span><span class="more">التفاصيل</span></summary><div class="ph-body"><div class="pt"><b>الدروس:</b> من مجالس الأكاديمية، تُنشر صباحًا، تجمع القرآن والتزكية والسيرة وأحكام الصيام.</div><div class="pt"><b>الأسئلة:</b> أسئلة يسيرة بعد كل درس تثبّت الفهم، لا امتحانًا ولا عناءً.</div><div class="pt"><b>الورد:</b> عملٌ يسير ينقل العلم إلى العمل قبل الدرس التالي.</div></div></details><details class="card ph"><summary><span class="ph-hd"><span class="nm">رمضان: اغتنم</span><span class="pill p-soft">بالاشتراك</span></span><span class="dt">من 1 رمضان 1448هـ · 8 فبراير 2027م تقريبًا</span><span class="sm">مجالس مباشرة مع مشايخ الأكاديمية عبر زووم، ومعها التسجيلات.</span><span class="more">التفاصيل</span></summary><div class="ph-body"><div class="pt"><b>المدرسة الرمضانية:</b> 25 محاضرة، يوميًا 4–5 م عدا الجمعة.</div><div class="pt"><b>معالم سور القرآن:</b> مع د. أحمد الدمنهوري، 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة.</div><div class="pt"><b>شرح رسالة المعاونة والمظاهرة للإمام الحدّاد:</b> مع الشيخ محمد الأزهري، السبت والأحد والاثنين والأربعاء 9–10 م.</div><div class="pt"><b>المقرأة الرمضانية:</b> مجانية للرجال والنساء، يوميًا بعد الفجر بنصف ساعة.</div><div class="pt"><b>الحضور:</b> رابط كل مجلس في مجموعة الدورة على تيليجرام قبل موعده بنصف ساعة.</div></div></details><details class="card ph"><summary><span class="ph-hd"><span class="nm">شوال: استمر</span><span class="pill p-gold">مجانًا</span></span><span class="dt">حتى منتصف شوال 1448هـ</span><span class="sm">مقاطع قصيرة تُبقي أثر رمضان حيًّا، وفي ختامه شهادة البرنامج.</span><span class="more">التفاصيل</span></summary><div class="ph-body"><div class="small">مقاطع قصيرة مختارة من مجالس الأكاديمية، منها «مدارج المحبين» ومختارات في فضائل القرآن، تُبقي أثر رمضان حيًّا في القلب وتُعين على الثبات بعده. وفي ختامه شهادة البرنامج لمن أتمّه، ودعوةٌ إلى مواصلة الطريق في الدراسة النظامية ومجالس العلوم الإنسانية بأكاديمية وحي.</div></div></details></div>
 </div>
 </div>
-</div>
-</div>
-
-<style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
-@media(max-width:900px){.two{grid-template-columns:1fr}}
-.offer .row{display:flex;gap:14px;align-items:center;background:var(--teal-soft);border-radius:12px;padding:12px 14px}
-.offer .k{flex:none;width:86px;text-align:center;font-family:Amiri,serif;font-size:19px;color:var(--teal);line-height:1.3}
-.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
-.faq summary{cursor:pointer;min-height:50px;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--blue);font-size:20px}
-.faq details[open] summary::after{content:"−"}
-.faq .a{padding:0 16px 14px;color:var(--muted);font-size:15px}
-</style>
-<div class="band" style="padding-top:0">
-<div class="wrap two">
-<div class="card offer" style="display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;align-items:center;gap:12px">
-<svg width="46" height="46" viewBox="0 0 44 44" aria-hidden="true" style="flex:none"><circle cx="22" cy="22" r="22" fill="#e6f6f4"/><path d="M26 12a10 10 0 1 0 6 18 8 8 0 1 1-6-18z" fill="#00796f"/></svg>
-<div><h2 style="font-size:21px;color:var(--deep)">اشتراك رمضان</h2><div class="xs muted">خصمٌ يصل إلى 70%، ويُطبَّق لك الأوفر تلقائيًا</div></div>
-</div>
-<div class="row"><div class="k">الحجز المبكر</div><div class="small">للبرنامج كاملًا، لمن اشترك حتى 17 شعبان 1448هـ، الموافق 25 يناير 2027م.</div></div>
-<div class="row"><div class="k">من أتمّ شعبان</div><div class="small">خصمٌ أكبر لمن واظب على دروس شعبان وأسئلتها وورده.</div></div>
-<div class="row"><div class="k">ادعُ غيرك</div><div class="small">لك ولمن دعوتَه، والدالُّ على الخير كفاعله.</div></div>
-<div class="xs muted">تظهر رسومك بالتفصيل في «صفحتي» بعد التسجيل.</div>
-<a class="btn teal" href="#register">سجّل وتعرّف على رسومك</a>
-</div>
-<div class="card" style="display:flex;flex-direction:column;gap:12px">
-<h2 style="font-size:21px;color:var(--deep)">ادعُ غيرك… والدالّ على الخير كفاعله</h2>
-<p class="small" style="margin:0">لكل طالب رابطٌ خاص يدعو به أهله وأصحابه. إذا اشترك من دعوتَه في رمضان نال كلاكما خصمًا، وأهدت أكاديمية وحي بدعوتك <b>سهمَ علم</b>: اشتراكًا مجانيًا لطالبٍ لا يستطيع الدفع.</p>
-<div class="stat"><div><b>خصم</b><span class="xs muted">لك ولمن دعوتَه</span></div><div><b>20</b><span class="xs muted">سهم علم يُهدى بدعواتكم</span></div></div>
-<a class="btn line" href="#invite">كيف يعمل «ادعُ غيرك»؟</a>
-</div>
-</div>
-</div>
+<div class="band" style="padding-top:0"><div class="wrap" style="max-width:760px"><div class="card" id="discCard" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="font-size:21px;color:var(--deep)">خصومات رمضان</h2>
+<div class="small muted">يُطبَّق لك الأوفر تلقائيًا، ولا تُجمع الخصومات.</div>
+<ul class="dl">
+<li><b>البرنامج كاملًا (الأوفر):</b> توفيرٌ يصل إلى 76% من مجموع أسعار الدورات.</li>
+<li><b>الحجز المبكر:</b> للبرنامج كاملًا حتى 17 شعبان 1448هـ، الموافق 25 يناير 2027م.</li>
+<li><b>ادعُ غيرك:</b> خصم 60% على الدورة المنفردة، لك ولمن دعوتَه، عند اشتراكه في رمضان. <a href="#invite">كيف يعمل؟</a></li>
+<li><b>من أتمّ شعبان:</b> خصم 70% على الدورة المنفردة، لمن أتمّ دروس شعبان وأسئلتها.</li>
+<li><b>منحة دراسية (50% أو كاملة):</b> لمن يتعذّر عليه الدفع، وتُطلب عند الاشتراك.</li>
+</ul>
+<div class="note" id="discNote">تُعلن الرسوم ويُفتح الاشتراك قريبًا بإذن الله، ويصلك الخبر في صفحتك وفي مجموعة دروس شعبان.</div>
+</div></div></div>
 </section>
 
 <!-- ============ التسجيل ============ -->
@@ -225,12 +179,13 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>هل درستَ مع أكاديمية وحي من قبل؟ <span class="req">*</span></legend><div class="seg" id="before"><button type="button" data-v="1">نعم</button><button type="button" data-v="0">لا</button></div></fieldset>
 <div class="fld"><label for="code">كود الدعوة (إن دعاك أحد)</label><input id="code" dir="ltr" placeholder="WR-XXXX" autocomplete="off" style="text-align:right"><span class="h" id="codeH">إن سجّلتَ من رابط دعوة يُكتب الكود تلقائيًا.</span></div>
+<fieldset class="fld" style="border:0;margin:0;padding:0"><legend>ما نيّتك في رمضان؟ <span class="req">*</span> <span class="h" style="font-weight:400">(يمكنك تغييرها لاحقًا)</span></legend><div class="opts" id="regIntent"><button type="button" data-in="البرنامج كاملًا (الأوفر)">البرنامج كاملًا (الأوفر)</button><button type="button" data-in="المدرسة الرمضانية">المدرسة الرمضانية</button><button type="button" data-in="معالم سور القرآن">معالم سور القرآن</button><button type="button" data-in="شرح رسالة المعاونة للإمام الحدّاد">شرح رسالة المعاونة للإمام الحدّاد</button><button type="button" data-in="لم أقرر بعد">لم أقرر بعد</button></div></fieldset>
 <label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="ok" style="width:22px;height:22px;margin-top:4px;flex:none"><span>قرأتُ <a href="#privacy">سياسة الخصوصية</a> وأوافق عليها.</span></label>
 <div class="err" id="regErr" hidden></div>
 <button class="btn gold" type="submit" id="regBtn" style="font-size:17px;min-height:54px">أكمل التسجيل</button>
 </form>
 <div class="side-note">
-<div class="card" style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:38px;height:38px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span><div><b>دخلتَ بحساب جوجل</b><div class="xs muted" dir="ltr" style="text-align:right" id="regEmail"></div></div></div>
+<div class="card"><div><b>دخلتَ بحساب جوجل</b><div class="xs muted" dir="ltr" style="text-align:right" id="regEmail"></div></div></div>
 <div class="card small" id="regNote" style="background:var(--soft);border-color:var(--soft);color:var(--deep)">أكمل بياناتك مرة واحدة، ثم تدخل صفحتك مباشرة في كل زيارة.</div>
 <div class="card small" id="privNote"><b style="color:var(--deep)">خصوصيتك</b><p style="margin:6px 0 0" class="muted">بياناتك لا يراها غيرك وفريق الأكاديمية المختص، ولا تُستعمل إلا لخدمتك في البرنامج. لا يظهر رقمك لأي طالب، ولا تُشارك بياناتك مع أي جهة.</p></div>
 </div>
@@ -762,6 +717,37 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 .fab .ic{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
 .fab:hover{background:#1b8cc3}
 .bnav,.more-sheet{display:none}
+
+.phase,.ph{padding:0}
+.ph summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px}
+.ph summary::-webkit-details-marker{display:none}
+.ph .ph-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph .nm{font-family:Amiri,serif;font-size:25px;color:var(--blue)}
+.ph .dt{font-size:13px;color:var(--muted)}
+.ph .sm{font-size:15px}
+.ph .more{font-size:13px;color:var(--blue);font-weight:700}
+.ph .more::after{content:" ▾"}.ph[open] .more::after{content:" ▴"}
+.ph .ph-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.ph .pt{background:var(--bg);border-radius:10px;padding:9px 12px;font-size:14.5px}.ph .pt b{color:var(--deep)}
+.p-gold{background:var(--gold);color:var(--ink)}.p-soft{background:var(--soft);color:var(--blue)}
+.dl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}.dl b{color:var(--deep)}
+.note{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--deep)}
+.step{display:flex;flex-direction:column;gap:10px}
+.step .st-n{font-size:13px;color:var(--muted)}
+.step .st-t{font-family:Amiri,serif;font-size:24px;color:var(--deep);line-height:1.3}
+.skip,button.skip{background:none!important;border:0!important;width:auto!important;min-height:0!important;box-shadow:none!important;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;align-self:flex-start;padding:4px 0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:right;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.opts button.on{border-color:var(--blue);background:var(--soft);font-weight:700;color:var(--deep)}
+.ls .li.lock .d{display:none}
+@media(max-width:640px){
+ .card{padding:14px;border-radius:14px}
+ .band{padding:20px 0}
+ .hero{padding:24px 0 28px}.hero p{font-size:15px}
+ .mine-hd h1{font-size:22px}
+ .ph .nm{font-size:22px}.step .st-t{font-size:21px}
+ .col{gap:12px}
+}
 .fab{border:0;font:inherit;cursor:pointer}
 @media(max-width:760px){#regBox{grid-template-columns:1fr!important}#regBox .g2{grid-template-columns:1fr!important}}
 .fab-menu{display:none;position:fixed;bottom:72px;left:18px;z-index:32;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,38,61,.18);padding:6px;min-width:230px;flex-direction:column;gap:2px}
@@ -785,20 +771,20 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </style>
 <button type="button" class="fab" id="fabBtn" aria-expanded="false" aria-label="تواصل معنا"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.4 1.2z"/></svg></span><span class="tx">تواصل معنا</span></button>
 <div class="fab-menu" id="fabMenu"><b class="small" style="color:var(--deep);padding:4px 8px">بماذا نخدمك؟</b><a href="#faq" id="fabPay"><b>سؤال عن الدفع أو الرسوم</b><span class="xs muted">إجابته في الأسئلة الشائعة</span></a><a href="https://t.me/wahy_academy" target="_blank" rel="noopener"><b>سؤال آخر</b><span class="xs muted">تواصل معنا على تيليجرام</span></a></div>
-<div class="more-sheet" id="moreSheet"><a href="#invite">ادعُ غيرك</a><a href="#faq">أسئلة شائعة</a><a href="#wahy">من نحن</a></div>
+<div class="more-sheet" id="moreSheet"><a href="#shawwal">شوال</a><a href="#invite">ادعُ غيرك</a><a href="#faq">أسئلة شائعة</a><a href="#wahy">من نحن</a></div>
 <nav class="bnav" id="bnav" aria-label="أقسام الموقع">
 <a href="#home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>البرنامج</span></a>
 <a href="#mine"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>صفحتي</span></a>
 <a href="#lessons"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg><span>شعبان</span></a>
 <a href="#ramadan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/></svg><span>رمضان</span></a>
-<a href="#shawwal"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg><span>شوال</span></a>
+
 <button type="button" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>المزيد</span></button>
 </nav>
 <script>
 {
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-let phase = 'pre'; let welcome = false;
+let phase = 'pre'; let welcome = false; const NO_WELCOME = true;
 
 const L = [
  [1,'بين التفسير والتدبر: ماذا نريد من القرآن؟','القرآن والتدبر','السبت 1 شعبان','9 يناير'],
@@ -830,7 +816,7 @@ function lessonsHtml(all) {
   if (i === 16) out += '<div class="wk">الأسبوع الأخير</div>';
   const st = all === true ? 'done' : all === 'pre' ? 'lock' : (i < 3 ? 'done' : i === 3 ? 'now' : 'lock');
   const mk = st === 'done' ? '✓' : st === 'now' ? '●' : (all === 'pre' ? '🔒' : x[0]);
-  const meta = all === 'pre' ? x[2] + ' · يُفتح صباح ' + x[3] + ' 1448هـ، ' + x[4] : x[2] + ' · ' + x[3] + ' 1448هـ' + (st === 'lock' ? ' · يُفتح في موعده' : st === 'now' ? ' · لم تكمله بعد' : ' · أتممته');
+  const meta = all === 'pre' ? '🔒 ' + x[2] + ' · يُفتح صباح ' + x[3] + ' 1448هـ، ' + x[4] : x[2] + ' · ' + x[3] + ' 1448هـ' + (st === 'lock' ? ' · يُفتح في موعده' : st === 'now' ? ' · لم تكمله بعد' : ' · أتممته');
   const tag = st === 'lock' ? 'div' : 'a href="#lesson"';
   out += '<' + tag + ' class="li ' + (st === 'lock' ? 'lock' : '') + '"><span class="d ' + st + '">' + mk + '</span><span style="flex:1"><span class="tt" style="display:block">' + x[1] + '</span><span class="mm">' + meta + '</span></span></' + tag.split(' ')[0] + '>';
  });
@@ -886,7 +872,7 @@ const subCard = `<div class="card" style="display:flex;flex-direction:column;gap
 <div class="res good" id="refOk" hidden>وصل طلبك إلى فريق الماليات، ويصلك الرد هنا في صفحتك بإذن الله.</div>
 </div></div>`;
 const clips = `<div class="card"><h2 style="font-size:19px;color:var(--deep);margin-bottom:6px">مقاطع شوال</h2>
-<div class="small muted" style="margin-bottom:8px">مقاطع قصيرة تُسمع في أي وقت، تُعين على الثبات بعد رمضان.</div>
+<div class="small muted" style="margin-bottom:8px">مقاطع قصيرة، تُعين على الثبات بعد رمضان.</div>
 <div class="ls">
 <a class="li" href="#lesson"><span class="d now">▶</span><span style="flex:1"><span class="tt" style="display:block">مقطع: ما بعد رمضان</span><span class="mm">جديد · نحو 5 دقائق</span></span></a>
 <a class="li" href="#lesson"><span class="d done">✓</span><span style="flex:1"><span class="tt" style="display:block">مقطع: صيام الست من شوال</span><span class="mm">شاهدتَه</span></span></a>
@@ -903,22 +889,13 @@ const views = {
  pre: {
   note: 'قبل بداية شعبان',
   prog: `<div style="display:flex;justify-content:space-between;font-size:14px"><span>يبدأ البرنامج بعد</span><b style="color:var(--gold)" id="cd">—</b></div><div class="bar"><i style="width:8%"></i></div><div class="xs" style="color:#e5eef7">أول درس صباح السبت 1 شعبان 1448هـ، الموافق 9 يناير 2027م.</div>`,
-  main: `<div class="card today" style="display:flex;flex-direction:column;gap:8px">
-<div class="xs" style="color:var(--gold-ink);font-weight:700">استعد قبل البداية</div>
-<div class="t">ثلاث خطوات قبل أول درس</div>
-<ol class="small" style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px">
-<li><b>انضم إلى مجموعة دروس شعبان على تيليجرام</b>، ففيها تنبيه كل درس والورد.</li>
-<li><b>تعرّف على مجالس رمضان</b>، ويُفتح الاشتراك فيها قريبًا بإذن الله، وللحجز المبكر خصم.</li>
-<li><b>ادعُ أهلك وأصحابك</b>، فالدالّ على الخير كفاعله.</li>
-</ol>
-<a class="btn tg tgJoin" href="#mine" target="_blank" rel="noopener">طلب الانضمام للمجموعة</a><div class="xs muted tgSoon" hidden>يصلك رابط المجموعة هنا قريبًا بإذن الله.</div></div>
-<div class="ls">${goTo('ش','شعبان','جدول الدروس ومواعيدها','#lessons','افتح')}${goTo('ر','رمضان','يُفتح الاشتراك قريبًا','#ramadan','تعرّف')}</div>`,
-  side: `${invite}<div class="card calBox" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">أضف الدروس لتقويمك</h2><div class="small muted">بضغطة واحدة تُضاف مواعيد دروس شعبان إلى تقويم جوالك، ويصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="#">📅 تقويم جوجل</a><button type="button" class="btn line calI">📅 آيفون / Outlook</button></div><div class="xs muted">في آيفون يُنزَّل ملف صغير؛ افتحه واختر «إضافة الكل».</div></div>`,
+  main: `<div class="card today step" id="nextCard"></div>`,
+  side: `<div class="card" id="seatCard" style="display:flex;flex-direction:column;gap:8px"></div>`,
   ramadan: `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">مجالس رمضان</h2>
 <div class="ls">
 <div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">المدرسة الرمضانية</span><span class="mm" style="display:block;color:var(--deep)">25 محاضرة، يوميًا 4–5 م عدا الجمعة</span><span class="small muted" style="display:block;margin-top:4px">موضوعات متنوعة مع نخبة من مشايخ الأكاديمية، تجمع القرآن والتزكية وأحكام الصيام وأحوال السلف في رمضان، كل موضوع مع شيخه في محاضرات متتابعة.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">معالم سور القرآن</span><span class="mm" style="display:block;color:var(--deep)">مع د. أحمد الدمنهوري · 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة</span><span class="small muted" style="display:block;margin-top:4px">جولة في مقاصد سور القرآن وموضوعاتها الكبرى، تعينك على فهم ما تتلوه وتدبّره في شهر القرآن.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">شرح رسالة المعاونة والمظاهرة للإمام الحدّاد</span><span class="mm" style="display:block;color:var(--deep)">مع الشيخ محمد الأزهري · السبت والأحد والاثنين والأربعاء 9–10 م</span><span class="small muted" style="display:block;margin-top:4px">رسالة الإمام عبد الله بن علوي الحدّاد في السلوك إلى الله، تجمع آداب العبادة وأخلاق المؤمن، ويُعين شرحها على إصلاح القلب والعمل في رمضان وبعده.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">المقرأة الرمضانية</span><span class="mm" style="display:block;color:var(--deep)">مجانية للرجال والنساء · يوميًا بعد الفجر بنصف ساعة</span><span class="small muted" style="display:block;margin-top:4px">مجلس تلاوة جماعي على زووم بإشراف محفّظي الأكاديمية ومحفّظاتها، يقرأ فيه القرّاء بالتناوب، فنختم القرآن كاملًا في الشهر.</span></span></div></div><div class="xs muted">المواعيد بتوقيت القاهرة.</div></div>
 <div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:6px"><b style="color:var(--deep);font-size:17px">يُفتح الاشتراك قريبًا بإذن الله</b><div class="small">خصومات تصل إلى 70%: للحجز المبكر، ولمن دعاه غيره، ولمن أتمّ دروس شعبان. وتظهر لك رسومك في صفحتك، ويصلك خبر فتح الاشتراك في مجموعة دروس شعبان.</div></div>`,
-  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة تُسمع في أي وقت، وفي ختامها شهادة البرنامج لمن أتمّه.</div></div>`
+  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة من مجالس الأكاديمية، منها «مدارج المحبين» ومختارات في فضائل القرآن، تُبقي أثر رمضان حيًّا في القلب وتُعين على الثبات بعده. وفي ختامه شهادة البرنامج لمن أتمّه، ودعوةٌ إلى مواصلة الطريق في الدراسة النظامية ومجالس العلوم الإنسانية بأكاديمية وحي.</div></div>`
  },
  shaban: {
   note: 'شهر شعبان',
@@ -931,7 +908,7 @@ const views = {
 <div class="ls">${goTo('ش','شعبان','كل الدروس والأسئلة والورد','#lessons','افتح')}${goTo('ر','رمضان','الحجز المبكر متاح لك حتى 17 شعبان 1448هـ','#ramadan','اشترك')}</div>`,
   side: `${invite}${tgCard('مجموعة دروس شعبان على تيليجرام','تنبيه نزول الدروس والورد. أرسل طلب الانضمام من رقمك المسجّل، ونوافق عليه بإذن الله.','طلب الانضمام للمجموعة')}`,
   ramadan: null,
-  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة تُسمع في أي وقت، تُبقي أثر رمضان حيًّا في القلب، وفي ختامها شهادة البرنامج لمن أتمّه.</div></div>`
+  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة من مجالس الأكاديمية، منها «مدارج المحبين» ومختارات في فضائل القرآن، تُبقي أثر رمضان حيًّا في القلب وتُعين على الثبات بعده. وفي ختامه شهادة البرنامج لمن أتمّه، ودعوةٌ إلى مواصلة الطريق في الدراسة النظامية ومجالس العلوم الإنسانية بأكاديمية وحي.</div></div>`
  },
  ramadan: {
   note: 'شهر رمضان · بعد تأكيد الاشتراك',
@@ -947,7 +924,7 @@ const views = {
 <div class="facts3" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:2px 0"><div><b>يوميًا</b>بعد أذان الفجر بنصف ساعة</div><div><b>ختمة</b>كاملة على مدار الشهر</div><div><b>مجانًا</b>مجلس عام للرجال والنساء</div></div>
 <p class="small muted" style="margin:0">يُحدَّد كل يوم عدد من الطلاب للقراءة والباقون مستمعون، وفق نظامٍ يُتيح لجميع المشتركين القراءة، ويُشرف عليها محفّظو الأكاديمية ومحفّظاتها لتصحيح التلاوة والأخطاء الجلية. والمقرأة على زووم، ورابطها في مجموعتها الخاصة على تيليجرام.</p>
 <a class="btn tg" href="#ramadan">انضم إلى مجموعة المقرأة</a></div>${recs}`,
-  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة تُسمع في أي وقت، وفي ختامها شهادة البرنامج لمن أتمّه.</div></div>`
+  shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة من مجالس الأكاديمية، منها «مدارج المحبين» ومختارات في فضائل القرآن، تُبقي أثر رمضان حيًّا في القلب وتُعين على الثبات بعده. وفي ختامه شهادة البرنامج لمن أتمّه، ودعوةٌ إلى مواصلة الطريق في الدراسة النظامية ومجالس العلوم الإنسانية بأكاديمية وحي.</div></div>`
  },
  shawwal: {
   note: 'شهر شوال',
@@ -974,7 +951,7 @@ function renderMine() {
  $('#mineSide').innerHTML = v.side;
  $('#ramBody').innerHTML = v.ramadan || '';
  $('#lsAll').innerHTML = lessonsHtml(phase === 'pre' ? 'pre' : phase === 'shaban' ? false : true);
- $('#welcome').hidden = !(welcome && phase === 'pre');
+ $('#welcome').hidden = true;
  $('#shwBody').innerHTML = v.shawwal;
  try { renderTable(); } catch (e) {}
  try { renderModeList(); } catch (e) {}
@@ -992,11 +969,11 @@ function route() {
  ids.forEach(id => $('#v-' + id).classList.toggle('on', id === show));
  const tabOf = {register:''}; const t = h in tabOf ? tabOf[h] : h;
  $$('#tabs a, #bnav a, #moreSheet a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + t));
- $('#moreBtn').classList.toggle('on', ['invite','faq','wahy'].includes(t));
+ $('#moreBtn').classList.toggle('on', ['invite','faq','wahy','shawwal'].includes(t));
  $('#moreSheet').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded','false');
  $('#bnav').style.display = h === 'register' ? 'none' : '';
  document.querySelector('.tabs').style.display = h === 'register' ? 'none' : '';
- $('#who').innerHTML = ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
+ $('#who').innerHTML = ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
  if (h === 'register') showRegister();
  if (h === 'invite') { const on = !!(ME && ME.registered); $('#invPersonal').hidden = !on; $('#invLogin').hidden = on; }
  window.scrollTo(0, 0);
@@ -1030,6 +1007,7 @@ $('#regForm').addEventListener('submit', async e => {
  if (!$('#place').value) miss.push($('#res').value === 'out' ? 'الدولة' : 'المحافظة');
  if (!$('#job').value.trim()) miss.push('الوظيفة');
  if (before === null) miss.push('هل درستَ مع وحي من قبل');
+ if (!regIntent) miss.push('نيّتك في رمضان');
  const err = $('#regErr');
  const fail = m => { err.textContent = m; err.hidden = false; };
  if (miss.length) return fail('نرجو إكمال: ' + miss.join('، ') + '.');
@@ -1040,10 +1018,10 @@ $('#regForm').addEventListener('submit', async e => {
  if (!$('#ok').checked) return fail('نرجو الموافقة على سياسة الخصوصية لإكمال التسجيل.');
  err.hidden = true;
  const btn = $('#regBtn'); btn.disabled = true; btn.textContent = 'لحظات…';
- const r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, place: $('#place').value, gender: gender, age: String(age), job: $('#job').value.trim(), src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
+ const r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, place: $('#place').value, gender: gender, age: String(age), job: $('#job').value.trim(), intent: regIntent, src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
  btn.disabled = false; btn.textContent = 'أكمل التسجيل';
  if (!r.ok) return fail(ERR[r.err] || ERR.server);
- setMe(r); welcome = true; renderMine(); location.hash = '#mine';
+ setMe(r); store.set('step-intent', '1'); renderMine(); location.hash = '#mine';
 });
 ['nm','wa','tg','ok'].forEach(id => $('#' + id).addEventListener('input', () => $('#regErr').hidden = true));
 
@@ -1106,7 +1084,7 @@ const SITE = 'https://wahyacademy.github.io/ramadan/';
 let ME = null;
 const store = { get: k => { try { return localStorage.getItem('wr48-' + k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem('wr48-' + k, v) : localStorage.removeItem('wr48-' + k); } catch (e) {} } };
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ERR = { nat: 'نرجو اختيار الجنسية.', place: 'نرجو اختيار المحافظة أو الدولة.', gender: 'نرجو اختيار النوع.', age: 'نرجو كتابة العمر بالسنوات.', job: 'نرجو كتابة الوظيفة.', google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
+const ERR = { intent: 'نرجو اختيار نيّتك في رمضان.', nat: 'نرجو اختيار الجنسية.', place: 'نرجو اختيار المحافظة أو الدولة.', gender: 'نرجو اختيار النوع.', age: 'نرجو كتابة العمر بالسنوات.', job: 'نرجو كتابة الوظيفة.', google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
 async function api(body) {
  if (!API) return { ok: false, err: 'off' };
  if (body.action !== 'login') body.session = store.get('session');
@@ -1138,8 +1116,55 @@ document.addEventListener('click', e => {
  const blob = new Blob([icsAll()], { type: 'text/calendar;charset=utf-8' });
  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'durus-shaban-1448.ics'; document.body.appendChild(a); a.click(); a.remove();
 });
+
+const INTENTS = ["البرنامج كاملًا (الأوفر)", "المدرسة الرمضانية", "معالم سور القرآن", "شرح رسالة المعاونة للإمام الحدّاد", "لم أقرر بعد"];
+let regIntent = '';
+$('#regIntent').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; regIntent = b.dataset.in; $$('#regIntent button').forEach(x => x.classList.toggle('on', x === b)); });
+const done = k => store.get('step-' + k) === '1';
+const mark = k => { store.set('step-' + k, '1'); renderSteps(); };
+const EARLY = new Date('2027-01-25T23:59:00+02:00');
+function daysTo(d) { return Math.max(0, Math.ceil((d - new Date()) / 864e5)); }
+function renderSteps() {
+ const el = $('#nextCard'); if (!el || !(ME && ME.registered)) return;
+ const p = ME.profile, tg = p.tg;
+ const steps = [
+  { k: 'tg', t: 'انضم إلى مجموعة دروس شعبان', d: 'فيها تنبيه كل درس والورد، وخبر فتح الاشتراك في رمضان. أرسل طلب الانضمام من رقمك المسجّل.', b: tg ? '<a class="btn tg" data-mark="tg" href="' + esc(tg) + '" target="_blank" rel="noopener">طلب الانضمام للمجموعة</a>' : '<div class="note">يصلك رابط المجموعة هنا قريبًا بإذن الله.</div>' },
+  { k: 'cal', t: 'أضف الدروس لتقويمك', d: 'يصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).', b: '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" data-mark="cal" target="_blank" rel="noopener" href="' + GCAL + '">تقويم جوجل</a><button type="button" class="btn line calI" data-mark="cal">آيفون / Outlook</button></div>' },
+  { k: 'intent', t: 'ما نيّتك في رمضان؟', d: 'نحجز لك مقعدًا مبدئيًا، فإذا فُتح الاشتراك أكملتَه بضغطة. ويمكنك تغييرها متى شئت.', b: '<div class="opts" id="stepIntent">' + INTENTS.map(x => '<button type="button" data-si="' + x + '"' + (p.intent === x ? ' class="on"' : '') + '>' + x + '</button>').join('') + '</div>' },
+  { k: 'invite', t: 'ادعُ أهلك وأصحابك', d: 'الدالّ على الخير كفاعله. شارك رابطك، ولك ولمن دعوتَه خصم عند اشتراكه في رمضان.', b: '<div style="display:flex;gap:8px"><div class="code" style="flex:1">' + esc(p.code) + '</div><button class="btn blue" type="button" data-copy data-mark="invite">انسخ الرابط</button></div>' }
+ ];
+ if (p.intent && !done('intent')) store.set('step-intent', '1');
+ const left = steps.filter(x => !done(x.k));
+ if (!left.length) { el.innerHTML = '<div class="st-n">أتممتَ خطوات الاستعداد</div><div class="st-t">أحسنت، بارك الله فيك</div><div class="small">موعدنا مع أول درس صباح السبت 1 شعبان 1448هـ، الموافق 9 يناير 2027م. ويصلك تنبيهه في المجموعة.</div><button type="button" class="skip" data-reset>عرض الخطوات مرة أخرى</button>'; return; }
+ const n = steps.indexOf(left[0]) + 1, s0 = left[0];
+ el.innerHTML = '<div class="st-n">خطوتك التالية · ' + n + ' من ' + steps.length + '</div><div class="st-t">' + s0.t + '</div><div class="small">' + s0.d + '</div>' + s0.b + '<button type="button" class="skip" data-skip="' + s0.k + '">تخطَّ هذه الخطوة الآن</button>';
+}
+function renderSeat() {
+ const el = $('#seatCard'); if (!el || !(ME && ME.registered)) return;
+ const it = ME.profile.intent;
+ el.innerHTML = '<h2 style="font-size:18px;color:var(--deep)">مقعدك في رمضان</h2>' +
+  (it && it !== 'لم أقرر بعد' ? '<div class="small">اخترتَ: <b>' + esc(it) + '</b> — مقعدك محجوز مبدئيًا.</div>' : '<div class="small">لم تحدّد نيّتك بعد.</div>') +
+  '<button type="button" class="skip" data-change>' + (it ? 'غيّر اختيارك' : 'حدّد نيّتك') + '</button>' +
+  '<div class="opts" id="seatIntent" hidden>' + INTENTS.map(x => '<button type="button" data-si="' + x + '"' + (it === x ? ' class="on"' : '') + '>' + x + '</button>').join('') + '</div>' +
+  '<div class="note">بقي <b>' + daysTo(EARLY) + ' يومًا</b> على نهاية الحجز المبكر (17 شعبان 1448هـ).</div>' +
+  '<div class="small muted">خصم «من أتمّ شعبان» يبدأ عدّه مع أول درس، وتراه هنا درسًا بدرس.</div>';
+}
+function renderDisc() {
+ const n = $('#discNote'), it = ME && ME.registered && ME.profile.intent;
+ if (n) n.textContent = it && it !== 'لم أقرر بعد' ? 'اخترتَ: ' + it + ' — مقعدك محجوز مبدئيًا، وتُعلن الرسوم ويُفتح الاشتراك قريبًا بإذن الله.' : 'تُعلن الرسوم ويُفتح الاشتراك قريبًا بإذن الله، ويصلك الخبر في صفحتك وفي مجموعة دروس شعبان.';
+ const h = $('#heroCta'); if (h) { const r = ME && ME.registered; h.textContent = r ? 'ادخل صفحتك' : 'ابدأ مجانًا — سجّل بحساب جوجل'; h.href = r ? '#mine' : '#register'; }
+}
+document.addEventListener('click', async e => {
+ const m = e.target.closest('[data-mark]'); if (m) setTimeout(() => mark(m.dataset.mark), 300);
+ const sk = e.target.closest('[data-skip]'); if (sk) mark(sk.dataset.skip);
+ if (e.target.closest('[data-reset]')) { ['tg','cal','intent','invite'].forEach(k => store.set('step-' + k, '')); renderSteps(); }
+ if (e.target.closest('[data-change]')) { const o = $('#seatIntent'); if (o) o.hidden = !o.hidden; }
+ const si = e.target.closest('[data-si]');
+ if (si) { [...si.closest('.opts').children].forEach(x => x.classList.toggle('on', x === si)); const r = await api({ action: 'intent', intent: si.dataset.si }); if (r.ok) { setMe(r); store.set('step-intent', '1'); renderSteps(); renderSeat(); renderDisc(); } }
+});
 function myLink() { return ME && ME.profile ? SITE + '?ref=' + ME.profile.code : SITE; }
 function setMe(r) {
+ setTimeout(() => { try { renderDisc(); } catch (e) {} }, 0);
  if (r.session) store.set('session', r.session);
  ME = r;
  fillMe();
@@ -1159,7 +1184,7 @@ function applyTg() {
  $$('.tgSoon').forEach(a => a.hidden = !!link);
 }
 const _renderMine = renderMine;
-renderMine = function () { _renderMine(); applyTg(); fillMe(); fillCal(); };
+renderMine = function () { _renderMine(); applyTg(); fillMe(); fillCal(); renderSteps(); renderSeat(); renderDisc(); };
 function showRegister() {
  const signed = ME && !ME.registered;
  $('#gWrap').hidden = !!signed; $('#regBox').hidden = !signed;
@@ -1210,7 +1235,7 @@ document.addEventListener('click', e => {
 })();
 async function start() {
  fillPlace(); fillCal();
- renderMine();
+ renderMine(); renderDisc();
  if (store.get('session') && API) {
   const r = await api({ action: 'me' });
   if (r.ok) { setMe(r); renderMine(); } else if (r.err === 'session') store.set('session', '');
