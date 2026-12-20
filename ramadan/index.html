@@ -129,7 +129,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="hd"><span class="nm">رمضان: اغتنم</span><span class="pill" style="background:var(--soft);color:var(--blue)">بالاشتراك</span></div>
 <div class="dt">من 1 رمضان 1448هـ · 8 فبراير 2027م تقريبًا</div>
 <div class="small">محاضراتُ بثٍّ مباشر مع مشايخ الأكاديمية في المدرسة الرمضانية ودورات الشهر؛ تجلس فيها إلى أهل العلم، وتسأل وتستفيد، وتعمُر أيام الشهر بالعلم النافع الذي يزيد الإيمان ويُصلح العمل.</div>
-<div class="pt"><b>المدرسة الرمضانية:</b> محاضرة كل يوم بعد العصر، والجمعة إجازة.</div>
+<div class="pt"><b>المدرسة الرمضانية:</b> 25 محاضرة، يوميًا 4–5 م عدا الجمعة.</div><div class="pt"><b>معالم سور القرآن:</b> مع د. أحمد الدمنهوري، 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة.</div><div class="pt"><b>شرح رسالة المعاونة والمظاهرة للإمام الحدّاد:</b> مع الشيخ محمد الأزهري، السبت والأحد والاثنين والأربعاء 9–10 م.</div><div class="pt"><b>المقرأة الرمضانية:</b> مجانية للرجال والنساء، يوميًا بعد الفجر بنصف ساعة.</div>
 <div class="pt"><b>الحضور:</b> عبر زووم، ورابط كل مجلس في مجموعة الدورة على تيليجرام قبل موعده بنصف ساعة.</div>
 <div class="pt"><b>التسجيلات:</b> الحضور المباشر أعظم بركةً وأثرًا، ولمن فاته مجلسٌ لعذر تبقى التسجيلات بين يديه.</div>
 </div>
@@ -207,12 +207,20 @@ h1,h2,h3{margin:0;line-height:1.3}
 <form class="card form" id="regForm" novalidate>
 <div class="fld"><label for="nm">الاسم كما تحب أن يُكتب في الشهادة <span class="req">*</span></label><input id="nm" autocomplete="name"></div>
 <div class="g2">
+<fieldset class="fld" style="border:0;margin:0;padding:0"><legend>النوع <span class="req">*</span></legend><div class="seg" id="gender"><button type="button" data-v="ذكر">ذكر</button><button type="button" data-v="أنثى">أنثى</button></div></fieldset>
+<div class="fld"><label for="age">العمر <span class="req">*</span></label><input id="age" type="number" inputmode="numeric" min="10" max="99" placeholder="بالسنوات"></div>
+</div>
+<div class="g2">
 <div class="fld"><label for="wa">رقم الموبايل (واتساب) <span class="req">*</span></label><input id="wa" type="tel" dir="ltr" placeholder="+20" style="text-align:right"><span class="h">للتواصل في الدفع عند الحاجة فقط.</span></div>
 <div class="fld"><label for="tg">معرّف تيليجرام <span class="req">*</span></label><input id="tg" dir="ltr" placeholder="@username" style="text-align:right"><span class="h">وسيلة التواصل الأساسية في البرنامج.</span></div>
 </div>
 <div class="g2">
-<div class="fld"><label for="nat">الجنسية <span class="req">*</span></label><select id="nat"><option>مصر</option><option>السعودية</option><option>أخرى</option></select></div>
-<div class="fld"><label for="res">محل الإقامة <span class="req">*</span></label><select id="res"><option value="eg">مصر</option><option value="out">خارج مصر</option></select><span class="h">يحدد عملة الرسوم ووسائل الدفع.</span></div>
+<div class="fld"><label for="nat">الجنسية <span class="req">*</span></label><select id="nat"><option>مصر</option><option>السعودية</option><option>الإمارات</option><option>الكويت</option><option>قطر</option><option>البحرين</option><option>عُمان</option><option>اليمن</option><option>الأردن</option><option>فلسطين</option><option>لبنان</option><option>سوريا</option><option>العراق</option><option>ليبيا</option><option>تونس</option><option>الجزائر</option><option>المغرب</option><option>موريتانيا</option><option>السودان</option><option>جنوب السودان</option><option>الصومال</option><option>جيبوتي</option><option>جزر القمر</option><option>تركيا</option><option>إيران</option><option>أفغانستان</option><option>باكستان</option><option>الهند</option><option>بنغلاديش</option><option>سريلانكا</option><option>جزر المالديف</option><option>نيبال</option><option>الصين</option><option>اليابان</option><option>كوريا الجنوبية</option><option>إندونيسيا</option><option>ماليزيا</option><option>سنغافورة</option><option>بروناي</option><option>تايلاند</option><option>الفلبين</option><option>فيتنام</option><option>كازاخستان</option><option>أوزبكستان</option><option>قيرغيزستان</option><option>طاجيكستان</option><option>تركمانستان</option><option>أذربيجان</option><option>جورجيا</option><option>أرمينيا</option><option>نيجيريا</option><option>السنغال</option><option>مالي</option><option>النيجر</option><option>تشاد</option><option>غينيا</option><option>ساحل العاج</option><option>غانا</option><option>الكاميرون</option><option>إثيوبيا</option><option>إريتريا</option><option>كينيا</option><option>تنزانيا</option><option>أوغندا</option><option>رواندا</option><option>موزمبيق</option><option>مدغشقر</option><option>جنوب أفريقيا</option><option>موريشيوس</option><option>غامبيا</option><option>سيراليون</option><option>بوركينا فاسو</option><option>بنين</option><option>توغو</option><option>ليبيريا</option><option>الكونغو الديمقراطية</option><option>أنغولا</option><option>زامبيا</option><option>زيمبابوي</option><option>ملاوي</option><option>المملكة المتحدة</option><option>أيرلندا</option><option>فرنسا</option><option>ألمانيا</option><option>هولندا</option><option>بلجيكا</option><option>لوكسمبورغ</option><option>سويسرا</option><option>النمسا</option><option>إيطاليا</option><option>إسبانيا</option><option>البرتغال</option><option>اليونان</option><option>قبرص</option><option>مالطا</option><option>السويد</option><option>النرويج</option><option>الدنمارك</option><option>فنلندا</option><option>أيسلندا</option><option>بولندا</option><option>التشيك</option><option>سلوفاكيا</option><option>المجر</option><option>رومانيا</option><option>بلغاريا</option><option>صربيا</option><option>كرواتيا</option><option>البوسنة والهرسك</option><option>ألبانيا</option><option>كوسوفو</option><option>مقدونيا الشمالية</option><option>الجبل الأسود</option><option>سلوفينيا</option><option>أوكرانيا</option><option>روسيا</option><option>بيلاروسيا</option><option>مولدوفا</option><option>ليتوانيا</option><option>لاتفيا</option><option>إستونيا</option><option>الولايات المتحدة</option><option>كندا</option><option>المكسيك</option><option>البرازيل</option><option>الأرجنتين</option><option>تشيلي</option><option>كولومبيا</option><option>بيرو</option><option>فنزويلا</option><option>الإكوادور</option><option>أوروغواي</option><option>باراغواي</option><option>بوليفيا</option><option>ترينيداد وتوباغو</option><option>غيانا</option><option>سورينام</option><option>أستراليا</option><option>نيوزيلندا</option><option>فيجي</option><option>دولة أخرى</option></select></div>
+<div class="fld"><label for="res">محل الإقامة <span class="req">*</span></label><select id="res"><option value="eg">داخل مصر</option><option value="out">خارج مصر</option></select><span class="h">يحدد عملة الرسوم ووسائل الدفع.</span></div>
+</div>
+<div class="g2">
+<div class="fld"><label for="place" id="placeL">المحافظة <span class="req">*</span></label><select id="place"></select></div>
+<div class="fld"><label for="job">الوظيفة <span class="req">*</span></label><input id="job" autocomplete="organization-title" maxlength="60" placeholder="مثل: طالب جامعي، مهندس، ربة منزل"></div>
 </div>
 <div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>هل درستَ مع أكاديمية وحي من قبل؟ <span class="req">*</span></legend><div class="seg" id="before"><button type="button" data-v="1">نعم</button><button type="button" data-v="0">لا</button></div></fieldset>
@@ -391,7 +399,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <div class="col"><div><h1 style="font-family:Amiri,serif;font-size:clamp(28px,3.6vw,38px);color:var(--deep)">شعبان: استعد</h1><p class="lead" style="margin-bottom:4px">أربعة دروس في الأسبوع تُنشر صباحًا، ومع كل درس أسئلة يسيرة وورد عملي. الجمعة للّحاق بما فات.</p></div><div id="lsAll"></div></div>
 <div class="col"><div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">جدول الأسبوع</h2>
 <div class="small"><b>السبت</b> · القرآن والتدبر</div><div class="small"><b>الاثنين</b> · التزكية</div><div class="small"><b>الثلاثاء</b> · السيرة</div><div class="small"><b>الأربعاء</b> · ما لا يسع المسلم جهله في رمضان</div><div class="small"><b>الجمعة</b> · اللحاق ورسالة «أسبوعك في شعبان»</div></div>
-<div class="card small muted">يصلك تنبيه كل درس في مجموعة شعبان على تيليجرام.</div></div>
+<div class="card calBox" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">أضف الدروس لتقويمك</h2><div class="small muted">بضغطة واحدة تُضاف مواعيد دروس شعبان إلى تقويم جوالك، ويصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="#">📅 تقويم جوجل</a><button type="button" class="btn line calI">📅 آيفون / Outlook</button></div><div class="xs muted">في آيفون يُنزَّل ملف صغير؛ افتحه واختر «إضافة الكل».</div></div><div class="card small muted">يصلك تنبيه كل درس في مجموعة دروس شعبان على تيليجرام.</div></div>
 </div></div></section>
 
 <!-- ============ ادعُ غيرك ============ -->
@@ -439,18 +447,15 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <div class="col">
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
 <h2 style="font-size:19px;color:var(--deep)">أثر دعوتك</h2>
-<div class="stat"><div><b>5</b><span class="xs muted">سجّلوا من رابطك</span></div><div><b>2</b><span class="xs muted">اشتركوا في رمضان</span></div></div>
+<div class="stat"><div><b class="myInv">0</b><span class="xs muted">سجّلوا من رابطك</span></div><div><b>—</b><span class="xs muted">اشتركوا في رمضان</span></div></div>
+<div class="xs muted">يُحتسب الخصم وسهم العلم عند اشتراك من دعوتَه في رمضان، لا عند تسجيله في شعبان.</div>
 <div class="xs muted">لا تظهر لك أسماء من دعوتَهم ولا بياناتهم، حفظًا لخصوصيتهم.</div>
 </div>
 <div class="card" style="display:flex;flex-direction:column;gap:8px">
 <h2 style="font-size:19px;color:var(--deep)">أسهم العلم</h2>
-<div style="display:flex;justify-content:space-between" class="small"><span>أسهم مكتملة حتى الآن</span><b>11 سهمًا</b></div>
-<div class="small muted">7 من هدية الأكاديمية (من 20) · 4 من مساهماتكم</div>
-<div style="display:flex;justify-content:space-between;margin-top:4px" class="xs muted"><span>السهم القادم من المساهمات</span><span>65%</span></div>
-<div class="meter"><i style="width:65%"></i></div>
+<div class="small">يبدأ العدّاد مع فتح الاشتراك في رمضان بإذن الله: تُهدي الأكاديمية سهمًا مع كل اشتراك بدعوة حتى 20 سهمًا، وتُضاف إليها مساهمات المشتركين.</div>
 <div class="xs muted">عدّاد واحد لكل طلاب البرنامج. يُهدى السهم لطالب لا يستطيع الدفع، ويُراجَع طلبه في سرية تامة. وتستطيع المساهمة من ملخص الاشتراك.</div>
 </div>
-<div class="xs muted">الأرقام في هذه الصفحة أمثلة توضيحية.</div>
 </div>
 </div>
 </div></div></section>
@@ -824,8 +829,8 @@ function lessonsHtml(all) {
   if (i % 4 === 0 && i < 16) out += '<div class="wk">الأسبوع ' + ['الأول','الثاني','الثالث','الرابع'][i/4] + '</div>';
   if (i === 16) out += '<div class="wk">الأسبوع الأخير</div>';
   const st = all === true ? 'done' : all === 'pre' ? 'lock' : (i < 3 ? 'done' : i === 3 ? 'now' : 'lock');
-  const mk = st === 'done' ? '✓' : st === 'now' ? '●' : x[0];
-  const meta = x[2] + ' · ' + x[3] + ' 1448هـ' + (st === 'lock' ? ' · يُفتح في موعده' : st === 'now' ? ' · لم تكمله بعد' : ' · أتممته');
+  const mk = st === 'done' ? '✓' : st === 'now' ? '●' : (all === 'pre' ? '🔒' : x[0]);
+  const meta = all === 'pre' ? x[2] + ' · يُفتح صباح ' + x[3] + ' 1448هـ، ' + x[4] : x[2] + ' · ' + x[3] + ' 1448هـ' + (st === 'lock' ? ' · يُفتح في موعده' : st === 'now' ? ' · لم تكمله بعد' : ' · أتممته');
   const tag = st === 'lock' ? 'div' : 'a href="#lesson"';
   out += '<' + tag + ' class="li ' + (st === 'lock' ? 'lock' : '') + '"><span class="d ' + st + '">' + mk + '</span><span style="flex:1"><span class="tt" style="display:block">' + x[1] + '</span><span class="mm">' + meta + '</span></span></' + tag.split(' ')[0] + '>';
  });
@@ -838,6 +843,7 @@ const invite = `<div class="card" style="display:flex;flex-direction:column;gap:
 <div class="small muted">الدالّ على الخير كفاعله. لك ولمن دعوته خصم في رمضان، وبدعوتك تُهدي الأكاديمية سهم علم لطالب آخر.</div>
 <div style="display:flex;gap:8px"><div class="code myCode">—</div><button class="btn blue" type="button" data-copy>انسخ الرابط</button></div>
 <div class="stat"><div><b class="myInv">0</b><span class="xs muted">سجّلوا بدعوتك</span></div></div>
+<div class="xs muted">يُحتسب الخصم وسهم العلم عند اشتراك من دعوتَه في رمضان.</div>
 <a class="btn line" href="#invite">التفاصيل والنص الجاهز</a>
 </div>`;
 
@@ -907,14 +913,10 @@ const views = {
 </ol>
 <a class="btn tg tgJoin" href="#mine" target="_blank" rel="noopener">طلب الانضمام للمجموعة</a><div class="xs muted tgSoon" hidden>يصلك رابط المجموعة هنا قريبًا بإذن الله.</div></div>
 <div class="ls">${goTo('ش','شعبان','جدول الدروس ومواعيدها','#lessons','افتح')}${goTo('ر','رمضان','يُفتح الاشتراك قريبًا','#ramadan','تعرّف')}</div>`,
-  side: `${invite}`,
+  side: `${invite}<div class="card calBox" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">أضف الدروس لتقويمك</h2><div class="small muted">بضغطة واحدة تُضاف مواعيد دروس شعبان إلى تقويم جوالك، ويصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="#">📅 تقويم جوجل</a><button type="button" class="btn line calI">📅 آيفون / Outlook</button></div><div class="xs muted">في آيفون يُنزَّل ملف صغير؛ افتحه واختر «إضافة الكل».</div></div>`,
   ramadan: `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">مجالس رمضان</h2>
 <div class="ls">
-<div class="li"><span style="flex:1"><span class="tt" style="display:block">المدرسة الرمضانية</span><span class="mm">25 محاضرة مع نخبة من المشايخ، يوميًا 4–5 م عدا الجمعة</span></span></div>
-<div class="li"><span style="flex:1"><span class="tt" style="display:block">معالم سور القرآن</span><span class="mm">مع د. أحمد الدمنهوري · 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة</span></span></div>
-<div class="li"><span style="flex:1"><span class="tt" style="display:block">شرح رسالة المعاونة والمظاهرة</span><span class="mm">مع الشيخ محمد الأزهري · السبت والأحد والاثنين والأربعاء 9–10 م</span></span></div>
-<div class="li"><span style="flex:1"><span class="tt" style="display:block">المقرأة الرمضانية</span><span class="mm">مجانية للرجال والنساء · يوميًا بعد الفجر بنصف ساعة · ختمة كاملة في الشهر</span></span></div>
-</div><div class="xs muted">المواعيد بتوقيت القاهرة.</div></div>
+<div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">المدرسة الرمضانية</span><span class="mm" style="display:block;color:var(--deep)">25 محاضرة، يوميًا 4–5 م عدا الجمعة</span><span class="small muted" style="display:block;margin-top:4px">موضوعات متنوعة مع نخبة من مشايخ الأكاديمية، تجمع القرآن والتزكية وأحكام الصيام وأحوال السلف في رمضان، كل موضوع مع شيخه في محاضرات متتابعة.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">معالم سور القرآن</span><span class="mm" style="display:block;color:var(--deep)">مع د. أحمد الدمنهوري · 8 مجالس، الأحد والجمعة بعد الفجر بنصف ساعة</span><span class="small muted" style="display:block;margin-top:4px">جولة في مقاصد سور القرآن وموضوعاتها الكبرى، تعينك على فهم ما تتلوه وتدبّره في شهر القرآن.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">شرح رسالة المعاونة والمظاهرة للإمام الحدّاد</span><span class="mm" style="display:block;color:var(--deep)">مع الشيخ محمد الأزهري · السبت والأحد والاثنين والأربعاء 9–10 م</span><span class="small muted" style="display:block;margin-top:4px">رسالة الإمام عبد الله بن علوي الحدّاد في السلوك إلى الله، تجمع آداب العبادة وأخلاق المؤمن، ويُعين شرحها على إصلاح القلب والعمل في رمضان وبعده.</span></span></div><div class="li" style="align-items:flex-start"><span style="flex:1"><span class="tt" style="display:block">المقرأة الرمضانية</span><span class="mm" style="display:block;color:var(--deep)">مجانية للرجال والنساء · يوميًا بعد الفجر بنصف ساعة</span><span class="small muted" style="display:block;margin-top:4px">مجلس تلاوة جماعي على زووم بإشراف محفّظي الأكاديمية ومحفّظاتها، يقرأ فيه القرّاء بالتناوب، فنختم القرآن كاملًا في الشهر.</span></span></div></div><div class="xs muted">المواعيد بتوقيت القاهرة.</div></div>
 <div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:6px"><b style="color:var(--deep);font-size:17px">يُفتح الاشتراك قريبًا بإذن الله</b><div class="small">خصومات تصل إلى 70%: للحجز المبكر، ولمن دعاه غيره، ولمن أتمّ دروس شعبان. وتظهر لك رسومك في صفحتك، ويصلك خبر فتح الاشتراك في مجموعة دروس شعبان.</div></div>`,
   shawwal: `<div class="card today" style="display:flex;flex-direction:column;gap:8px"><div class="xs" style="color:var(--gold-ink);font-weight:700">يبدأ بعد رمضان بإذن الله</div><div class="t">شوال: استمر</div><div class="small muted">مقاطع قصيرة مختارة تُسمع في أي وقت، وفي ختامها شهادة البرنامج لمن أتمّه.</div></div>`
  },
@@ -1023,17 +1025,22 @@ $('#regForm').addEventListener('submit', async e => {
  if (!nm) miss.push('الاسم');
  if (!wa) miss.push('رقم الواتساب');
  if (!tg) miss.push('معرّف تيليجرام');
+ if (!gender) miss.push('النوع');
+ const age = +$('#age').value; if (!age) miss.push('العمر');
+ if (!$('#place').value) miss.push($('#res').value === 'out' ? 'الدولة' : 'المحافظة');
+ if (!$('#job').value.trim()) miss.push('الوظيفة');
  if (before === null) miss.push('هل درستَ مع وحي من قبل');
  const err = $('#regErr');
  const fail = m => { err.textContent = m; err.hidden = false; };
  if (miss.length) return fail('نرجو إكمال: ' + miss.join('، ') + '.');
  if (nm.split(/\s+/).length < 2) return fail('نرجو كتابة الاسم ثنائيًا على الأقل.');
+ if (age < 10 || age > 99) return fail('نرجو كتابة العمر بالسنوات.');
  if (wa.replace(/\D/g, '').length < 8) return fail('نرجو كتابة رقم الواتساب كاملًا بمفتاح الدولة.');
  if (!/^@?[A-Za-z0-9_]{4,32}$/.test(tg)) return fail('معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.');
  if (!$('#ok').checked) return fail('نرجو الموافقة على سياسة الخصوصية لإكمال التسجيل.');
  err.hidden = true;
  const btn = $('#regBtn'); btn.disabled = true; btn.textContent = 'لحظات…';
- const r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
+ const r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, place: $('#place').value, gender: gender, age: String(age), job: $('#job').value.trim(), src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
  btn.disabled = false; btn.textContent = 'أكمل التسجيل';
  if (!r.ok) return fail(ERR[r.err] || ERR.server);
  setMe(r); welcome = true; renderMine(); location.hash = '#mine';
@@ -1099,13 +1106,38 @@ const SITE = 'https://wahyacademy.github.io/ramadan/';
 let ME = null;
 const store = { get: k => { try { return localStorage.getItem('wr48-' + k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem('wr48-' + k, v) : localStorage.removeItem('wr48-' + k); } catch (e) {} } };
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ERR = { google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
+const ERR = { nat: 'نرجو اختيار الجنسية.', place: 'نرجو اختيار المحافظة أو الدولة.', gender: 'نرجو اختيار النوع.', age: 'نرجو كتابة العمر بالسنوات.', job: 'نرجو كتابة الوظيفة.', google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
 async function api(body) {
  if (!API) return { ok: false, err: 'off' };
  if (body.action !== 'login') body.session = store.get('session');
  try { const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); return await r.json(); }
  catch (e) { return { ok: false, err: 'net' }; }
 }
+
+const GOV = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الشرقية", "الدقهلية", "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"], CTRY = ["السعودية", "الإمارات", "الكويت", "قطر", "البحرين", "عُمان", "اليمن", "الأردن", "فلسطين", "لبنان", "سوريا", "العراق", "ليبيا", "تونس", "الجزائر", "المغرب", "موريتانيا", "السودان", "جنوب السودان", "الصومال", "جيبوتي", "جزر القمر", "تركيا", "إيران", "أفغانستان", "باكستان", "الهند", "بنغلاديش", "سريلانكا", "جزر المالديف", "نيبال", "الصين", "اليابان", "كوريا الجنوبية", "إندونيسيا", "ماليزيا", "سنغافورة", "بروناي", "تايلاند", "الفلبين", "فيتنام", "كازاخستان", "أوزبكستان", "قيرغيزستان", "طاجيكستان", "تركمانستان", "أذربيجان", "جورجيا", "أرمينيا", "نيجيريا", "السنغال", "مالي", "النيجر", "تشاد", "غينيا", "ساحل العاج", "غانا", "الكاميرون", "إثيوبيا", "إريتريا", "كينيا", "تنزانيا", "أوغندا", "رواندا", "موزمبيق", "مدغشقر", "جنوب أفريقيا", "موريشيوس", "غامبيا", "سيراليون", "بوركينا فاسو", "بنين", "توغو", "ليبيريا", "الكونغو الديمقراطية", "أنغولا", "زامبيا", "زيمبابوي", "ملاوي", "المملكة المتحدة", "أيرلندا", "فرنسا", "ألمانيا", "هولندا", "بلجيكا", "لوكسمبورغ", "سويسرا", "النمسا", "إيطاليا", "إسبانيا", "البرتغال", "اليونان", "قبرص", "مالطا", "السويد", "النرويج", "الدنمارك", "فنلندا", "أيسلندا", "بولندا", "التشيك", "سلوفاكيا", "المجر", "رومانيا", "بلغاريا", "صربيا", "كرواتيا", "البوسنة والهرسك", "ألبانيا", "كوسوفو", "مقدونيا الشمالية", "الجبل الأسود", "سلوفينيا", "أوكرانيا", "روسيا", "بيلاروسيا", "مولدوفا", "ليتوانيا", "لاتفيا", "إستونيا", "الولايات المتحدة", "كندا", "المكسيك", "البرازيل", "الأرجنتين", "تشيلي", "كولومبيا", "بيرو", "فنزويلا", "الإكوادور", "أوروغواي", "باراغواي", "بوليفيا", "ترينيداد وتوباغو", "غيانا", "سورينام", "أستراليا", "نيوزيلندا", "فيجي", "دولة أخرى"];
+function fillPlace(keep) {
+ const out = $('#res').value === 'out'; const L = out ? CTRY : GOV;
+ $('#placeL').innerHTML = (out ? 'الدولة' : 'المحافظة') + ' <span class="req">*</span>';
+ $('#place').innerHTML = '<option value="">اختر</option>' + L.map(x => '<option>' + x + '</option>').join('');
+ if (keep && L.includes(keep)) $('#place').value = keep;
+}
+$('#res').addEventListener('change', () => fillPlace());
+let gender = '';
+$('#gender').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gender = b.dataset.v; $$('#gender button').forEach(x => x.classList.toggle('on', x === b)); });
+const pad = n => String(n).padStart(2, '0');
+const MON = {'يناير':1,'فبراير':2};
+function lessonDates() { return L.map(x => { const p = x[4].split(' '); return { t: x[1], d: '2027' + pad(MON[p[1]]) + pad(+p[0]) }; }); }
+function icsAll() {
+ const ev = lessonDates().map((l, i) => ['BEGIN:VEVENT', 'UID:wr48-' + i + '@wahyacademy.github.io', 'DTSTAMP:20261220T000000Z', 'DTSTART;TZID=Africa/Cairo:' + l.d + 'T090000', 'DURATION:PT30M', 'SUMMARY:درس شعبان: ' + l.t, 'DESCRIPTION:برنامج وحي الرمضاني 1448هـ — ' + SITE, 'URL:' + SITE, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:درس اليوم متاح', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+ return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wahy Academy//Ramadan 1448//AR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:دروس شعبان — أكاديمية وحي'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+}
+const GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('درس شعبان — برنامج وحي الرمضاني 1448هـ') + '&dates=20270109T070000Z/20270109T073000Z&ctz=Africa/Cairo&recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=SA,MO,TU,WE;UNTIL=20270203T235959Z') + '&details=' + encodeURIComponent('درس شعبان متاح في صفحتك: ' + SITE);
+function fillCal() { $$('.calG').forEach(a => a.href = GCAL); }
+document.addEventListener('click', e => {
+ if (!e.target.closest('.calI')) return;
+ const blob = new Blob([icsAll()], { type: 'text/calendar;charset=utf-8' });
+ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'durus-shaban-1448.ics'; document.body.appendChild(a); a.click(); a.remove();
+});
 function myLink() { return ME && ME.profile ? SITE + '?ref=' + ME.profile.code : SITE; }
 function setMe(r) {
  if (r.session) store.set('session', r.session);
@@ -1127,7 +1159,7 @@ function applyTg() {
  $$('.tgSoon').forEach(a => a.hidden = !!link);
 }
 const _renderMine = renderMine;
-renderMine = function () { _renderMine(); applyTg(); fillMe(); };
+renderMine = function () { _renderMine(); applyTg(); fillMe(); fillCal(); };
 function showRegister() {
  const signed = ME && !ME.registered;
  $('#gWrap').hidden = !!signed; $('#regBox').hidden = !signed;
@@ -1137,7 +1169,11 @@ function showRegister() {
   if (pf && pf.known) {
    $('#regNote').textContent = 'وجدنا بريدك في سجلات أكاديمية وحي، فتأكّد من بياناتك وأكمل الناقص فقط.';
    if (pf.name && !$('#nm').value) $('#nm').value = pf.name;
-   if (pf.res) $('#res').value = /مصر/.test(pf.res) && !/خارج/.test(pf.res) ? 'eg' : 'out';
+   if (pf.res) { const inEg = GOV.includes(pf.res) || /مصر/.test(pf.res); $('#res').value = inEg ? 'eg' : (CTRY.includes(pf.res) ? 'out' : $('#res').value); fillPlace(pf.res); }
+   if (pf.job && !$('#job').value) $('#job').value = pf.job;
+   if (pf.age && !$('#age').value) $('#age').value = pf.age;
+   if (pf.gender) { const g = $$('#gender button').find(b => b.dataset.v === pf.gender); if (g && !gender) g.click(); }
+   if (pf.nat) { const n = [...$('#nat').options].find(o => pf.nat.includes(o.text.replace('مصر','مصري')) || pf.nat === o.text); if (n) $('#nat').value = n.text; }
    const nb = $$('#before button').find(b => b.dataset.v === '1'); if (nb && before === null) nb.click();
   }
   if (!$('#code').value && store.get('ref')) { $('#code').value = store.get('ref'); $('#codeH').textContent = 'كُتب تلقائيًا من رابط الدعوة. جزى الله من دعاك خيرًا.'; }
@@ -1173,6 +1209,7 @@ document.addEventListener('click', e => {
  if (q.has('src') || q.has('ref')) history.replaceState(null, '', location.pathname + location.hash);
 })();
 async function start() {
+ fillPlace(); fillCal();
  renderMine();
  if (store.get('session') && API) {
   const r = await api({ action: 'me' });
