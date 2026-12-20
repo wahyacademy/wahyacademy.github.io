@@ -241,7 +241,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="small muted">أخبرنا لنعينك على المواصلة، وما فاتك محفوظ في صفحتك.</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px" id="missOpts"><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ms="ضيق الوقت">ضيق الوقت</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ms="طول الدرس">طول الدرس</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ms="صعوبة استعمال الموقع">صعوبة استعمال الموقع</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ms="المحتوى لا يناسبني">المحتوى لا يناسبني</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ms="سبب آخر">سبب آخر</button></div>
 <textarea id="missTxt" rows="2" hidden placeholder="اكتب السبب باختصار إن أحببت"></textarea>
-<div class="res good" id="missOk" hidden>جزاك الله خيرًا. يسعدنا أن نعينك، ودرسك التالي في انتظارك: <a href="#lesson">افتح الدرس</a></div>
+<button type="button" class="btn line" id="missSend" hidden style="min-height:40px">أرسل</button><div class="res good" id="missOk" hidden>جزاك الله خيرًا. يسعدنا أن نعينك، ودرسك التالي في انتظارك.</div>
 </div></div>
 <div class="wrap grid-main">
 <div class="col" id="mineMain"></div>
@@ -263,50 +263,15 @@ h1,h2,h3{margin:0;line-height:1.3}
 .res.good{background:var(--ok-soft);color:var(--ok)}.res.try{background:var(--soft);color:var(--deep)}
 textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;width:100%}
 </style>
-<section class="view" id="v-lesson">
-<div class="band" style="padding-top:22px">
-<div class="wrap">
-<a href="#mine" class="small" style="font-weight:700;text-decoration:none">→ العودة إلى صفحتي</a>
-<div style="margin:10px 0 16px">
-<div class="xs" style="color:var(--gold-ink);font-weight:700">الدرس 4 · للجميع: ما لا يسع المسلم جهله في رمضان</div>
-<h1 style="font-family:Amiri,serif;font-size:clamp(30px,4vw,42px);color:var(--deep)">معنى الصيام وحكمته</h1>
-<div class="small muted">الشيخ عمرو الأزهري · الأربعاء 5 شعبان 1448هـ · 13 يناير 2027م · نحو 17 دقيقة</div>
-</div>
-<div class="grid-main">
-<div class="col">
-<div class="video"><button type="button" aria-label="تشغيل الدرس"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M10 6 L25 15 L10 24 Z" fill="#14263d"/></svg></button><span class="xs" style="position:relative">يُعرض الدرس داخل الموقع، ويُحسب تقدّمك عند إتمامه</span></div>
-<p style="margin:0">معنى الصيام لغة وشرعًا، وحِكَم مشروعيته، وأعظمها التقوى.</p>
-<div class="card">
-<h2 style="font-size:19px;color:var(--deep)">ثلاثة أسئلة يسيرة</h2>
-<div id="quiz"></div>
-<button class="btn blue" id="check" type="button" style="width:100%;margin-top:14px">صحّح إجاباتي</button>
-<div id="qres" style="margin-top:10px"></div>
-</div>
-<div class="card" id="uxQ" hidden style="display:flex;flex-direction:column;gap:8px">
-<b style="color:var(--deep)">كيف وجدت استعمال الموقع؟</b>
-<div style="display:flex;flex-wrap:wrap;gap:8px" id="uxOpts"><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ux="0">سهل</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ux="1">احتجت مساعدة</button><button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ux="2">صعب</button></div>
-<div class="res good" id="uxOk" hidden></div>
-</div>
-</div>
-<div class="col">
-<div class="card" style="border:2px solid var(--gold)">
-<h2 style="font-size:19px;color:var(--deep)">ورد هذا الدرس</h2>
-<p style="margin:8px 0 12px">صم يومًا من أيام شعبان هذا الأسبوع إن تيسّر، أو اقضِ ما عليك من رمضان الماضي.</p>
-<button class="btn line" id="wird" type="button" style="width:100%">علّم: أتممتُ الورد</button>
-</div>
-<div class="card" style="background:var(--deep);color:#fff;border-color:var(--deep)">
-<div class="xs" style="color:var(--gold);font-weight:700">الدرس التالي</div>
-<div style="font-family:Amiri,serif;font-size:22px;margin:4px 0">كيف نستقبل القرآن في رمضان؟</div>
-<div class="xs" style="color:#e5eef7">يُفتح صباح السبت 8 شعبان 1448هـ، الموافق 16 يناير 2027م، ويصلك تنبيهه في مجموعة تيليجرام.</div>
-</div>
-<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--deep);min-height:30px">عندك سؤال عن هذا الدرس؟</summary>
-<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><label for="ask" class="xs muted">يصل سؤالك إلى مشرفي البرنامج، ويظهر الردّ هنا لك وحدك.</label><textarea id="ask" rows="3" placeholder="اكتب سؤالك هنا"></textarea><button type="button" class="btn line" id="askBtn">أرسل السؤال</button><div id="askOk" class="res good" hidden>وصل سؤالك، وسيظهر الردّ هنا بإذن الله.</div></div>
-</details>
-</div>
-</div>
-</div>
-</div>
-</section>
+<style>
+.vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--deep)}
+.vid iframe,.vid>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lbar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--teal)}
+.ask{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.ask .a{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--deep)}
+.pvw{background:#fff7e0;border:1px dashed var(--gold-ink);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
+</style>
+<section class="view" id="v-lesson"><div class="band" style="padding-top:22px"><div class="wrap" id="lsnBox"></div></div></section>
 
 <!-- ============ الاشتراك ============ -->
 <style>
@@ -960,15 +925,18 @@ function renderMine() {
 function route() {
  const ids = ['home','register','mine','lesson','subscribe','faq','lessons','invite','wahy','ramadan','shawwal','privacy'];
  let h = (location.hash || '#home').slice(1);
- if (!ids.includes(h)) h = 'home';
+ if (!ids.includes(h) && !/^lesson-/.test(h)) h = 'home';
  if (h === 'subscribe') h = 'ramadan';
- if (h === 'lesson') h = 'lessons';
+ let LID = ''; const lm = (location.hash || '').match(/^#lesson-(.+)$/); if (lm) { LID = decodeURIComponent(lm[1]); h = 'lesson'; }
+ if (h === 'lesson' && !LID) h = 'lessons';
+ if (h === 'lesson' && !(ME && ME.registered)) h = 'register';
+ if (h !== 'lesson') stopWatch();
  if (h === 'mine' && !(ME && ME.registered)) h = 'register';
  if (h === 'register' && ME && ME.registered) h = 'mine';
  let show = h;
  ids.forEach(id => $('#v-' + id).classList.toggle('on', id === show));
  const tabOf = {register:''}; const t = h in tabOf ? tabOf[h] : h;
- $$('#tabs a, #bnav a, #moreSheet a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + t));
+ $$('#tabs a, #bnav a, #moreSheet a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (t === 'lesson' ? 'lessons' : t)));
  $('#moreBtn').classList.toggle('on', ['invite','faq','wahy','shawwal'].includes(t));
  $('#moreSheet').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded','false');
  $('#bnav').style.display = h === 'register' ? 'none' : '';
@@ -976,6 +944,8 @@ function route() {
  $('#who').innerHTML = ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
  if (h === 'register') showRegister();
  if (h === 'invite') { const on = !!(ME && ME.registered); $('#invPersonal').hidden = !on; $('#invLogin').hidden = on; }
+ if (h === 'lesson') openLesson(LID);
+ if (h === 'lessons' || h === 'mine') renderLearn();
  window.scrollTo(0, 0);
 }
 
@@ -1025,54 +995,15 @@ $('#regForm').addEventListener('submit', async e => {
 });
 ['nm','wa','tg','ok'].forEach(id => $('#' + id).addEventListener('input', () => $('#regErr').hidden = true));
 
-/* الدرس */
-const Q = [
- ['الصيام في اللغة:', ['الإمساك','الجوع','السفر'], 0],
- ['قال تعالى: ﴿لَعَلَّكُمْ تَتَّقُونَ﴾. أعظم حكمة للصيام:', ['التقوى','نقص الوزن','تغيير العادات فقط'], 0],
- ['من حِكَم الصيام أيضًا:', ['الشعور بحال المحتاجين','ترك العمل','كثرة النوم'], 0]
-];
-const picks = {}; let checked = false;
-function renderQuiz() {
- $('#quiz').innerHTML = Q.map((q, qi) => '<div style="margin-top:14px"><b>' + (qi + 1) + '. ' + q[0] + '</b>' +
-  q[1].map((o, oi) => {
-   let c = 'opt';
-   if (picks[qi] === oi) c += checked ? (oi === q[2] ? ' right' : ' wrong') : ' pick';
-   return '<button type="button" class="' + c + '" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>';
-  }).join('') + '</div>').join('');
-}
-$('#quiz').addEventListener('click', e => {
- const b = e.target.closest('.opt'); if (!b) return;
- picks[b.dataset.q] = +b.dataset.o; checked = false; $('#qres').innerHTML = ''; renderQuiz();
-});
-$('#check').addEventListener('click', () => {
- if (Object.keys(picks).length < 3) { $('#qres').innerHTML = '<div class="err">أجب عن الأسئلة الثلاثة أولًا.</div>'; return; }
- checked = true; renderQuiz();
- const right = Q.filter((q, i) => picks[i] === q[2]).length;
- $('#qres').innerHTML = right === 3
-  ? '<div class="res good">أحسنتَ، بارك الله فيك! أجبتَ عن الأسئلة الثلاثة إجابةً صحيحة، وسُجّل الدرس في تقدّمك. بقي لك ورد اليوم.</div>'
-  : '<div class="res try">أجبتَ عن ' + right + ' من 3. لا بأس، راجِع الموضع في المقطع وأعد المحاولة، فالمقصود الفهم.</div>';
-});
-let wird = false;
-$('#wird').addEventListener('click', e => {
- wird = !wird;
- e.target.textContent = wird ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد';
- e.target.className = wird ? 'btn teal' : 'btn line';
- e.target.style.width = '100%';
-});
-$('#askBtn').addEventListener('click', () => { if ($('#ask').value.trim()) $('#askOk').hidden = false; });
-
 /* الاشتراك */
 
 
 
-renderQuiz();
 $('#moreBtn').addEventListener('click', () => { const o = $('#moreSheet').classList.toggle('open'); $('#moreBtn').setAttribute('aria-expanded', o); });
 $('#fabBtn').addEventListener('click', e => { e.stopPropagation(); const o = $('#fabMenu').classList.toggle('open'); $('#fabBtn').setAttribute('aria-expanded', o); });
 document.addEventListener('click', e => { if (!e.target.closest('#fabMenu')) { $('#fabMenu').classList.remove('open'); $('#fabBtn').setAttribute('aria-expanded','false'); } });
 $$('#fabMenu a').forEach(a => a.addEventListener('click', () => $('#fabMenu').classList.remove('open')));
 document.addEventListener('click', e => { const t = e.target;
- const ux = t.closest('[data-ux]'); if (ux) { $$('#uxOpts button').forEach(b => b.classList.toggle('on', b === ux)); const k = +ux.dataset.ux; $('#uxOk').hidden = false; $('#uxOk').textContent = k ? 'شكرًا لك. سيتواصل معك أحد مشرفي البرنامج ليعينك بإذن الله.' : 'شكرًا لك، وصل رأيك.'; }
- const ms = t.closest('[data-ms]'); if (ms) { $$('#missOpts button').forEach(b => b.classList.toggle('on', b === ms)); $('#missTxt').hidden = ms.dataset.ms !== 'سبب آخر'; $('#missOk').hidden = false; }
  const ab = t.closest('[data-ab]'); if (ab) { $$('#abOpts button').forEach(b => b.classList.toggle('on', b === ab)); $('#abOk').hidden = false; $('#abOk').innerHTML = ab.dataset.ab === 'السعر' ? 'شكرًا لك. ولمن يتعذّر عليه الدفع منحة دراسية، تجد طلبها تحت «حوّل الرسوم» في هذه الصفحة.' : 'شكرًا لك، ويسعدنا أن نعينك على إتمام اشتراكك.'; }
 });
 $('#welX').addEventListener('click', () => { welcome = false; $('#welcome').hidden = true; });
@@ -1161,6 +1092,195 @@ document.addEventListener('click', async e => {
  if (e.target.closest('[data-change]')) { const o = $('#seatIntent'); if (o) o.hidden = !o.hidden; }
  const si = e.target.closest('[data-si]');
  if (si) { [...si.closest('.opts').children].forEach(x => x.classList.toggle('on', x === si)); const r = await api({ action: 'intent', intent: si.dataset.si }); if (r.ok) { setMe(r); store.set('step-intent', '1'); renderSteps(); renderSeat(); renderDisc(); } }
+});
+
+/* ===== المرحلة الثانية: الدروس والتعلّم ===== */
+let CUR = null, YTP = null, WT = null, ytReady = null;
+const AXN = { 'القرآن والتدبر': 'القرآن والتدبر', 'التزكية والسلوك': 'التزكية', 'السيرة': 'السيرة', 'ما لا يسع': 'ما لا يسع المسلم جهله في رمضان' };
+function lIdx(id) { const l = ME && ME.learn && ME.learn.list; return l ? l.findIndex(x => x.id === id) : -1; }
+function hDate(id, date) { const i = lIdx(id); return i > -1 && L[i] ? L[i][3] + ' 1448هـ، ' + L[i][4] + ' 2027م' : esc(date); }
+function lLabel(id) { return /^م/.test(id) ? 'مقطع قصير' : 'الدرس ' + id; }
+function learnLive() { const n = ME && ME.learn; return !!(n && n.list && (n.pub > 0 || n.list.some(x => x.see))); }
+function lessonsReal() {
+ if (!learnLive()) return lessonsHtml('pre');
+ const list = ME.learn.list; let out = '<div class="ls">';
+ list.forEach((x, i) => {
+  if (i % 4 === 0 && i < 16) out += '<div class="wk">الأسبوع ' + ['الأول','الثاني','الثالث','الرابع'][i/4] + '</div>';
+  if (i === 16) out += '<div class="wk">الأسبوع الأخير</div>';
+  const st = x.done ? 'done' : x.see ? 'now' : 'lock';
+  const mk = st === 'done' ? '✓' : st === 'now' ? '●' : '🔒';
+  const when = L[i] ? L[i][3] + ' 1448هـ' : esc(x.date);
+  let meta = esc(AXN[x.axis] || x.axis) + ' · ' + when;
+  if (st === 'done') meta += ' · أتممته';
+  else if (x.open) meta += (x.watch || x.quiz !== '') ? ' · بدأته ولم تكمله' : ' · متاح الآن';
+  else if (x.see) meta += ' · مراجعة المسئول: ' + (x.draft ? 'مسودة لم تُعتمد' : 'معتمد، يُفتح في موعده');
+  else meta = '🔒 ' + meta + ' · يُفتح صباحًا في موعده';
+  const tag = st === 'lock' ? 'div' : 'a href="#lesson-' + encodeURIComponent(x.id) + '"';
+  out += '<' + tag + ' class="li ' + (st === 'lock' ? 'lock' : '') + '"><span class="d ' + st + '">' + mk + '</span><span style="flex:1"><span class="tt" style="display:block">' + esc(x.title) + '</span><span class="mm">' + meta + '</span></span></' + tag.split(' ')[0] + '>';
+ });
+ return out + '</div>';
+}
+function renderLearn() {
+ const ls = $('#lsAll'); if (ls) ls.innerHTML = lessonsReal();
+ const n = ME && ME.registered && ME.learn; if (!n) return;
+ const mm = $('#mineMain'); if (!mm) return;
+ const old = $('#learnCard'); if (old) old.remove();
+ if (!learnLive()) return;
+ const pct = n.pub ? Math.round(n.done / n.pub * 100) : 0;
+ if (n.pub) {
+  $('#phaseNote').textContent = 'شعبان: استعد';
+  $('#progBox').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:14px"><span>تقدّمك في شعبان</span><b style="color:var(--gold)">' + n.done + ' من ' + n.pub + '</b></div><div class="bar"><i style="width:' + Math.max(4, pct) + '%"></i></div><div class="xs" style="color:#e5eef7">' + (pct >= 75 ? 'أتممتَ 75% من الدروس المنشورة، فلك خصم «من أتمّ شعبان» بإذن الله.' : 'خصم «من أتمّ شعبان» لمن أتمّ 75% من الدروس المنشورة.') + '</div>';
+ }
+ const nx = n.list.find(x => x.see && !x.done);
+ const nl = n.list.find(x => !x.see);
+ let h;
+ if (nx) h = '<div class="xs" style="color:var(--gold-ink);font-weight:700">' + (nx.open ? (nx.watch || nx.quiz !== '' ? 'أكمل درسك' : 'درسك المتاح') : 'مراجعة المسئول') + ' · ' + lLabel(nx.id) + '</div><div style="font-family:Amiri,serif;font-size:24px;color:var(--deep)">' + esc(nx.title) + '</div><a class="btn blue" href="#lesson-' + encodeURIComponent(nx.id) + '">افتح الدرس</a>';
+ else if (nl) h = '<div class="xs" style="color:var(--gold-ink);font-weight:700">أتممتَ كل ما نُشر، بارك الله فيك</div><div class="small">الدرس التالي «' + esc(nl.title) + '» يُفتح صباح ' + hDate(nl.id, nl.date) + '، ويصلك تنبيهه في المجموعة.</div>';
+ else h = '<div class="xs" style="color:var(--gold-ink);font-weight:700">أتممتَ دروس شعبان</div><div class="small">تقبّل الله منك، وموعدنا في رمضان بإذن الله.</div>';
+ mm.insertAdjacentHTML('afterbegin', '<div class="card today" id="learnCard" style="display:flex;flex-direction:column;gap:8px">' + h + '</div>');
+ const td = new Date((n.today || '') + 'T12:00:00Z'), dd = d => (td - new Date(d + 'T12:00:00Z')) / 864e5;
+ const behind = n.list.filter(x => x.open && !x.done && dd(x.date) >= 2).length;
+ const late = !!n.today && behind >= 2 && !(n.fb && n.fb.late && dd(n.fb.late) < 7);
+ $('#missWrap').hidden = !late;
+}
+const _rm4 = renderMine; renderMine = function () { _rm4(); renderLearn(); };
+
+function stopWatch() { if (WT) { clearInterval(WT); WT = null; } try { YTP && YTP.destroy && YTP.destroy(); } catch (e) {} YTP = null; }
+function loadYT() {
+ if (ytReady) return ytReady;
+ ytReady = new Promise(res => {
+  if (window.YT && YT.Player) return res();
+  window.onYouTubeIframeAPIReady = () => res();
+  const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t);
+ });
+ return ytReady;
+}
+async function sendTrack(body) {
+ if (!CUR) return null;
+ const id = CUR.lesson.id;
+ const r = await api(Object.assign({ action: 'track', id: id }, body));
+ if (r.ok && !r.preview && CUR && CUR.lesson.id === id) {
+  if (r.state) CUR.state = r.state;
+  if (r.learn && ME) ME.learn = r.learn;
+  paintDone();
+ }
+ return r;
+}
+async function startVideo(vid) {
+ await loadYT();
+ if (!CUR || CUR.lesson.video !== vid || !$('#ytp')) return;
+ let sent = CUR.state.watch || 0;
+ YTP = new YT.Player('ytp', { host: 'https://www.youtube-nocookie.com', videoId: vid, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, hl: 'ar' } });
+ WT = setInterval(() => {
+  try {
+   if (!YTP || !YTP.getDuration) return;
+   const d = YTP.getDuration(), c = YTP.getCurrentTime(); if (!d) return;
+   const ended = YTP.getPlayerState && YTP.getPlayerState() === 0;
+   const p = ended ? 100 : [100, 75, 50, 25].find(x => c / d * 100 >= x - (x === 100 ? 2 : 0)) || 0;
+   if (p > sent) { sent = p; sendTrack({ ev: 'watch', p: p }); }
+  } catch (e) {}
+ }, 3000);
+}
+function paintDone() {
+ const b = $('#lDone'); if (!b || !CUR) return;
+ const st = CUR.state;
+ b.innerHTML = st.done ? '<div class="res good">✓ أتممتَ هذا الدرس، تقبّل الله منك</div>' : '';
+ const ux = $('#uxQ'); if (ux) ux.hidden = !(st.done && !(ME.learn && ME.learn.fb && ME.learn.fb.ux));
+}
+async function openLesson(id) {
+ stopWatch(); CUR = null;
+ const box = $('#lsnBox');
+ box.innerHTML = '<a href="#lessons" class="small" style="font-weight:700;text-decoration:none">→ كل الدروس</a><div class="card" style="margin-top:12px">جارٍ فتح الدرس…</div>';
+ const r = await api({ action: 'lesson', id: id });
+ if (location.hash !== '#lesson-' + encodeURIComponent(id) && location.hash !== '#lesson-' + id) return;
+ const back = '<a href="#lessons" class="small" style="font-weight:700;text-decoration:none">→ كل الدروس</a>';
+ if (!r.ok) {
+  if (r.err === 'session') { store.set('session', ''); ME = null; location.hash = '#register'; return; }
+  const m = r.err === 'locked' ? '🔒 هذا الدرس يُفتح صباحًا في موعده بإذن الله، ويصلك تنبيهه في مجموعة دروس شعبان.' : r.err === 'nolesson' ? 'لم نجد هذا الدرس.' : r.err === 'register' ? 'سجّل أولًا لتفتح الدروس.' : 'تعذّر فتح الدرس. تأكّد من الاتصال وحاول مرة أخرى.';
+  box.innerHTML = back + '<div class="card" style="margin-top:12px">' + m + (r.err === 'net' || r.err === 'server' ? ' <button type="button" class="btn line" data-retry style="min-height:40px">حاول مرة أخرى</button>' : '') + '</div>';
+  return;
+ }
+ CUR = r; if (r.learn && ME) ME.learn = r.learn;
+ const l = r.lesson, st = r.state;
+ const qs = l.qs.map((q, qi) => '<div style="margin-top:14px" data-qi="' + qi + '"><b>' + (qi + 1) + '. ' + esc(q.q) + '</b>' + q.o.map((o, oi) => '<button type="button" class="opt" data-q="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>').join('') + '</div>').join('');
+ const nx = r.next;
+ box.innerHTML = back +
+  (l.open ? '' : '<div class="pvw" style="margin-top:10px">معاينة للمسئول: هذا الدرس ' + (l.draft ? 'مسودة لم تعتمدها اللجنة العلمية بعد، ولا يظهر للطلاب.' : 'معتمد، ولا يراه الطلاب قبل موعده.') + ' ومراجعتك لا تُسجَّل في التعلّم.</div>') +
+  '<div style="margin:10px 0 16px"><div class="xs" style="color:var(--gold-ink);font-weight:700">' + lLabel(l.id) + ' · ' + esc(AXN[l.axis] || l.axis) + '</div><h1 style="font-family:Amiri,serif;font-size:clamp(28px,4vw,40px);color:var(--deep)">' + esc(l.title) + '</h1><div class="small muted">' + [esc(l.sheikh), hDate(l.id, l.date), l.mins ? 'نحو ' + esc(l.mins) + ' دقيقة' : ''].filter(Boolean).join(' · ') + '</div></div>' +
+  '<div class="grid-main"><div class="col">' +
+  (l.video ? '<div class="vid"><div id="ytp"></div></div>' : '<div class="video"><span class="small" style="position:relative">يُضاف فيديو الدرس هنا قريبًا بإذن الله.</span></div>') +
+  '<div id="lDone"></div>' +
+  (l.desc ? '<p style="margin:0">' + esc(l.desc) + '</p>' : '') +
+  (l.qs.length ? '<div class="card"><h2 style="font-size:19px;color:var(--deep)">' + (l.qs.length === 3 ? 'ثلاثة أسئلة يسيرة' : 'أسئلة يسيرة') + '</h2><div class="xs muted">لك محاولة واحدة، فتأنَّ في الاختيار.</div><div id="lq">' + qs + '</div><button class="btn blue" id="lqCheck" type="button" style="width:100%;margin-top:14px">صحّح إجاباتي</button><div id="lqRes" style="margin-top:10px"></div></div>' : '') +
+  '<div class="card" id="uxQ" hidden style="display:flex;flex-direction:column;gap:8px"><b style="color:var(--deep)">كيف وجدت استعمال الموقع؟</b><div style="display:flex;flex-wrap:wrap;gap:8px" id="uxOpts">' + ['سهل','احتجت مساعدة','صعب'].map(x => '<button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-fb="ux" data-v="' + x + '">' + x + '</button>').join('') + '</div><div class="res good" id="uxOk" hidden></div></div>' +
+  '</div><div class="col">' +
+  (l.ward ? '<div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">ورد هذا الدرس</h2><p style="margin:0">' + esc(l.ward) + '</p><textarea id="wardNote" rows="2" placeholder="اكتب هنا إن أحببت">' + esc(st.note || '') + '</textarea><button class="btn ' + (st.ward ? 'teal' : 'line') + '" id="wardBtn" type="button" style="width:100%">' + (st.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد') + '</button></div>' : '') +
+  (nx ? '<div class="card" style="background:var(--deep);color:#fff;border-color:var(--deep)"><div class="xs" style="color:var(--gold);font-weight:700">' + (/^م/.test(nx.id) ? 'المقطع التالي' : 'الدرس التالي') + '</div><div style="font-family:Amiri,serif;font-size:22px;margin:4px 0">' + esc(nx.title) + '</div>' + (nx.open || (ME.admin) ? '<a class="btn gold" href="#lesson-' + encodeURIComponent(nx.id) + '" style="min-height:40px">افتحه</a>' : '<div class="xs" style="color:#e5eef7">يُفتح صباح ' + hDate(nx.id, nx.date) + '، ويصلك تنبيهه في مجموعة تيليجرام.</div>') + '</div>' : '') +
+  '<details class="card"' + (r.asks.length ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--deep);min-height:30px">عندك سؤال عن هذا الدرس؟</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div id="askList">' + asksHtml(r.asks) + '</div><label for="askTxt" class="xs muted">يصل سؤالك إلى مشرفي البرنامج، ويظهر الردّ هنا لك وحدك.</label><textarea id="askTxt" rows="3" maxlength="600" placeholder="اكتب سؤالك هنا"></textarea><button type="button" class="btn line" id="askSend">أرسل السؤال</button><div id="askMsg"></div></div></details>' +
+  '</div></div>';
+ paintDone();
+ if (st.quiz !== '' && st.ans) showQuiz(st.ans, st.right, st.quiz, l.qs.length);
+ if (l.video) startVideo(l.video);
+ window.scrollTo(0, 0);
+}
+function showQuiz(ans, right, score, of) {
+ $$('#lq .opt').forEach(b => { const q = +b.dataset.q, k = +b.dataset.o; b.classList.remove('pick', 'right', 'wrong'); b.disabled = true; if (k === right[q]) b.classList.add('right'); else if (ans[q] === k) b.classList.add('wrong'); });
+ const c = $('#lqCheck'); if (c) c.hidden = true;
+ $('#lqRes').innerHTML = score === of ? '<div class="res good">أحسنت، أجبتَ عن الأسئلة كلها إجابة صحيحة. بارك الله فيك.</div>' : '<div class="res try">أجبتَ عن ' + score + ' من ' + of + ' إجابة صحيحة، والصواب مُعلَّم بالأخضر. فالمقصود الفهم.</div>';
+}
+function asksHtml(a) { return (a || []).map(x => '<div class="ask" style="margin-bottom:8px"><div>' + esc(x.q) + '</div>' + (x.a ? '<div class="a"><b>الردّ:</b> ' + esc(x.a) + '</div>' : '<div class="xs muted" style="margin-top:4px">في انتظار الردّ بإذن الله.</div>') + '</div>').join(''); }
+const picks4 = {};
+document.addEventListener('click', async e => {
+ const t = e.target;
+ if (t.closest('[data-retry]') && CUR === null) { const m = location.hash.match(/^#lesson-(.+)$/); if (m) openLesson(decodeURIComponent(m[1])); return; }
+ const o = t.closest('#lq .opt');
+ if (o && !o.disabled) { picks4[o.dataset.q] = +o.dataset.o; $$('#lq .opt').forEach(b => { b.classList.remove('right', 'wrong'); if (b.dataset.q === o.dataset.q) b.classList.toggle('pick', b === o); }); $('#lqRes').innerHTML = ''; return; }
+ if (t.closest('#lqCheck') && CUR) {
+  const n = CUR.lesson.qs.length;
+  if (Object.keys(picks4).length < n) { $('#lqRes').innerHTML = '<div class="err">أجب عن الأسئلة كلها أولًا.</div>'; return; }
+  const btn = $('#lqCheck'); btn.disabled = true;
+  const a = []; for (let i = 0; i < n; i++) a.push(picks4[i]);
+  const r = CUR.lesson.open ? await sendTrack({ ev: 'quiz', a: a }) : null;
+  btn.disabled = false;
+  if (!CUR.lesson.open) { $('#lqRes').innerHTML = '<div class="small muted">في المعاينة لا تُصحَّح الإجابات ولا تُسجَّل.</div>'; return; }
+  if (!r || !r.ok) { $('#lqRes').innerHTML = '<div class="err">تعذّر الإرسال، حاول مرة أخرى.</div>'; return; }
+  showQuiz(r.ans, r.right, r.score, r.of);
+  return;
+ }
+ if (t.closest('#wardBtn') && CUR) {
+  const v = !CUR.state.ward, b = $('#wardBtn');
+  if (!CUR.lesson.open) { b.textContent = 'في المعاينة لا يُسجَّل الورد'; return; }
+  const r = await sendTrack({ ev: 'ward', v: v, note: $('#wardNote').value });
+  if (r && r.ok) { b.className = 'btn ' + (CUR.state.ward ? 'teal' : 'line'); b.style.width = '100%'; b.textContent = CUR.state.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد'; }
+  return;
+ }
+ if (t.closest('#askSend') && CUR) {
+  const q = $('#askTxt').value.trim(); if (q.length < 3) { $('#askMsg').innerHTML = '<div class="err">اكتب سؤالك أولًا.</div>'; return; }
+  const b = $('#askSend'); b.disabled = true;
+  const r = await api({ action: 'ask', id: CUR.lesson.id, q: q }); b.disabled = false;
+  if (r.ok) { $('#askTxt').value = ''; $('#askList').innerHTML = asksHtml(r.asks); $('#askMsg').innerHTML = '<div class="res good">وصل سؤالك، وسيظهر الردّ هنا بإذن الله.</div>'; }
+  else $('#askMsg').innerHTML = '<div class="err">تعذّر الإرسال، حاول مرة أخرى.</div>';
+  return;
+ }
+ const fb = t.closest('[data-fb]');
+ if (fb) {
+  $$('#uxOpts button').forEach(b => b.classList.toggle('on', b === fb));
+  const r = await api({ action: 'feedback', kind: 'ux', v: fb.dataset.v });
+  if (r.ok) { if (ME.learn) { ME.learn.fb = ME.learn.fb || {}; ME.learn.fb.ux = 'x'; } $('#uxOk').hidden = false; $('#uxOk').textContent = r.help ? 'شكرًا لك. سيتواصل معك أحد مشرفي البرنامج ليعينك بإذن الله.' : 'شكرًا لك، وصل رأيك.'; }
+  return;
+ }
+ const ms = t.closest('[data-ms]');
+ if (ms) {
+  $$('#missOpts button').forEach(b => b.classList.toggle('on', b === ms));
+  const other = ms.dataset.ms === 'سبب آخر';
+  $('#missTxt').hidden = !other; $('#missSend').hidden = !other; $('#missOk').hidden = true;
+  if (!other) { const r = await api({ action: 'feedback', kind: 'late', v: ms.dataset.ms }); if (r.ok) { $('#missOk').hidden = false; if (ME.learn) { ME.learn.fb = ME.learn.fb || {}; ME.learn.fb.late = ME.learn.today; } } }
+  return;
+ }
+ if (t.closest('#missSend')) {
+  const r = await api({ action: 'feedback', kind: 'late', v: 'سبب آخر', note: $('#missTxt').value });
+  if (r.ok) { $('#missOk').hidden = false; $('#missSend').hidden = true; if (ME.learn) { ME.learn.fb = ME.learn.fb || {}; ME.learn.fb.late = ME.learn.today; } }
+ }
 });
 function myLink() { return ME && ME.profile ? SITE + '?ref=' + ME.profile.code : SITE; }
 function setMe(r) {
