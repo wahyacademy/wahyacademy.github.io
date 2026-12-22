@@ -379,7 +379,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </div>
 <div class="card"><h2 style="font-size:19px;color:var(--deep);margin-bottom:6px">القواعد</h2>
 <ul class="rules small">
-<li>لك ولمن دعوتَه خصم في رمضان، يُحتسب عند اشتراك المدعو، وتُعلن تفاصيله مع فتح الاشتراك بإذن الله.</li>
+<li>لك ولمن دعوتَه خصم 60% على كل دورة في رمضان، يُحتسب عند اشتراك المدعو. والبرنامج كاملًا سعره ثابت: 1200 ج (120$)، و900 ج (90$) لمن أتمّ شعبان.</li>
 <li>لا تُجمع الخصومات، ويُطبَّق لكل طالب الخصم الأكبر الذي يستحقه.</li>
 
 <li>مع كل اشتراك بدعوتك تُهدي الأكاديمية سهم علم، حتى 20 سهمًا للبرنامج كله، ثم تستمر الدعوة بالخصم وحده.</li>
@@ -390,13 +390,13 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <div class="col">
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
 <h2 style="font-size:19px;color:var(--deep)">أثر دعوتك</h2>
-<div class="stat"><div><b class="myInv">0</b><span class="xs muted">سجّلوا من رابطك</span></div><div><b>—</b><span class="xs muted">اشتركوا في رمضان</span></div></div>
+<div class="stat"><div><b class="myInv">0</b><span class="xs muted">سجّلوا من رابطك</span></div><div><b class="myInvSub">—</b><span class="xs muted">اشتركوا في رمضان</span></div></div>
 <div class="xs muted">يُحتسب الخصم وسهم العلم عند اشتراك من دعوتَه في رمضان، لا عند تسجيله في شعبان.</div>
 <div class="xs muted">لا تظهر لك أسماء من دعوتَهم ولا بياناتهم، حفظًا لخصوصيتهم.</div>
 </div>
 <div class="card" style="display:flex;flex-direction:column;gap:8px">
 <h2 style="font-size:19px;color:var(--deep)">أسهم العلم</h2>
-<div class="small">يبدأ العدّاد مع فتح الاشتراك في رمضان بإذن الله: تُهدي الأكاديمية سهمًا مع كل اشتراك بدعوة حتى 20 سهمًا، وتُضاف إليها مساهمات المشتركين.</div>
+<div id="sahmCount"><div class="small">يبدأ العدّاد مع فتح الاشتراك في رمضان بإذن الله: تُهدي الأكاديمية سهمًا مع كل اشتراك بدعوة حتى 20 سهمًا، وتُضاف إليها مساهمات المشتركين.</div></div>
 <div class="xs muted">عدّاد واحد لكل طلاب البرنامج. يُهدى السهم لطالب لا يستطيع الدفع، ويُراجَع طلبه في سرية تامة. وتستطيع المساهمة من ملخص الاشتراك.</div>
 </div>
 </div>
@@ -1373,18 +1373,19 @@ async function openSub() {
  const optRow = (k, nm, o, extra) => '<label data-pl="' + k + '" class="' + (own[k] ? 'off' : '') + '"><input type="' + (k === 'full' ? 'radio' : 'checkbox') + '" name="' + (k === 'full' ? 'plan' : 'c') + '" value="' + k + '"' + (k === 'full' && !Object.keys(own).length ? ' checked' : '') + (own[k] || (k === 'full' && Object.keys(own).length) ? ' disabled' : '') + '><span><b style="color:var(--deep)">' + nm + '</b>' + (extra || '') + (own[k] ? '<div class="xs muted">مشترك فيها</div>' : '') + '</span><span class="pr">' + (o.base > o.total ? '<s>' + money(o.base, r.cur) + '</s><br>' : '') + money(o.total, r.cur) + '</span></label>';
  const el = r.elig;
  box.innerHTML = head + '<div id="subS1">' + (r.preview ? '<div class="pvw">معاينة الإدارة: الأسعار بالجنيه وبخصم الحجز المبكر فقط، ولا يُرسَل منها اشتراك.</div>' : '') +
+  (r.ask ? abHtml() : '') + MAQ_CARD +
   (active.length ? '<div class="note" style="margin:8px 0">لك اشتراك سابق، وتجده في <a href="#mine">صفحتي</a>. ويمكنك هنا إضافة دورة أخرى.</div>' : '') +
   '<div class="grid-main" style="margin-top:12px"><div class="col">' +
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">اختر اشتراكك</h2><div class="pl" id="subPlans">' +
    optRow('full', 'البرنامج كاملًا (الأوفر)', r.opts.full, '<div class="xs muted">الدورات الثلاث معًا بدلًا من ' + money(['school','maalim','muawana'].reduce((a, k) => a + r.opts[k].base, 0), r.cur) + '</div>') +
    '<div class="xs muted" style="margin-top:6px">أو اختر دورة أو أكثر:</div>' +
    Object.keys(CK).map(k => optRow(k, CK[k], r.opts[k])).join('') + '</div>' +
-   '<div class="xs muted">' + (el.shaban ? 'طُبّق لك خصم «من أتمّ شعبان». ' : '') + (el.invite ? 'لك خصم «ادعُ غيرك». ' : '') + (el.early ? 'الحجز المبكر متاح حتى 17 شعبان 1448هـ (25 يناير). ' : '') + 'يُطبَّق لك الأوفر تلقائيًا.</div></div>' +
-  '<div class="card" style="display:flex;flex-direction:column;gap:10px" id="subModes"><h2 style="font-size:19px;color:var(--deep)">طريقة المتابعة</h2><div class="xs muted">حضور مباشر أو متابعة التسجيلات، لكل دورة. ويمكنك تغييرها مرة واحدة من صفحتك قبل أول مجلس.</div>' +
+   '<div class="xs muted">' + (el.shaban ? 'طُبّق لك خصم «من أتمّ شعبان». ' : '') + (el.invite ? 'لك خصم «ادعُ غيرك». ' : '') + (el.early ? 'الحجز المبكر متاح حتى 17 شعبان 1448هـ (25 يناير). ' : '') + 'يُطبَّق لك الأوفر تلقائيًا.</div><div class="xs muted">أنت مسجّل من ' + (r.ci ? 'خارج مصر' : 'مصر') + '، فتظهر الرسوم ' + (r.ci ? 'بالدولار' : 'بالجنيه') + '.</div>' + priceTbl(r) + '</div>' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px" id="subModes"><h2 style="font-size:19px;color:var(--deep)">كيف ستتابع مجالسك؟</h2><div class="small muted">الحضور المباشر أعظم بركةً وأثرًا، ففيه مجالسة أهل العلم وسؤالهم والاجتماع على الخير. فإن حالت ظروفك دون مجلسٍ، فاختر متابعة تسجيله، وتُحسب لك متابعته إن شاهدته قبل المجلس التالي.</div>' +
    Object.keys(CK).map(k => '<div class="mrow" data-k="' + k + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>' + CK[k] + '</span><div class="seg2" style="min-width:220px"><button type="button" class="on" data-md="' + k + '" data-v="live">حضور مباشر</button><button type="button" data-md="' + k + '" data-v="rec">التسجيلات</button></div></div>').join('') +
-   '<div class="xs muted" id="grantNote" hidden>المنحة للحضور المباشر فقط.</div></div>' +
-  '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">سهم العلم</h2><div class="small">ساهم بما تشاء في سهم العلم، فيُهدى به اشتراك لطالب علم يتعذّر عليه الدفع، والدالّ على الخير كفاعله.</div><input id="contrib" inputmode="numeric" placeholder="مبلغ المساهمة (اختياري)" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></div>' +
-  '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--deep)">يتعذّر عليك الدفع؟ اطلب منحة دراسية</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="small">المنح مساهمة من الأكاديمية لمن يتعذّر عليه دفع الاشتراك، وشرطها الالتزام بالحضور، والغياب مرتين في الدورة يلغي المنحة واشتراكك فيها.' + (r.sahm && r.sahm.left ? ' والمتاح من أسهم العلم الآن: ' + r.sahm.left + '.' : '') + '</div><div class="seg2"><button type="button" class="on" data-gr="">لا أحتاج منحة</button><button type="button" data-gr="half">منحة 50%</button><button type="button" data-gr="full">منحة كاملة</button></div><textarea id="grantWhy" rows="2" placeholder="اكتب ظرفك باختصار" hidden></textarea></div></details>' +
+   '<div class="xs muted">تستطيع تغيير اختيارك مرة واحدة من «صفحتي» قبل أول مجلس في الدورة.</div><div class="xs muted" id="grantNote" hidden>المنحة للحضور المباشر فقط.</div></div>' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">هل تودّ المساهمة معنا في كفالة المنح؟ (سهم العلم)</h2><div class="small">سهمٌ بالقيمة التي تختارها، يُعين طالبَ علمٍ تعذّر عليه دفع اشتراكه. قال النبي ﷺ: «إذا مات الإنسان انقطع عنه عمله إلا من ثلاثة: إلا من صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له» (رواه مسلم)، فلعل سهمك يجمع لك الصدقة والعلم معًا. وقال ﷺ: «والله في عون العبد ما كان العبد في عون أخيه» (رواه مسلم).</div><label class="small" for="contrib" style="font-weight:700">مبلغ مساهمتك (' + (r.cur === '$' ? 'بالدولار' : 'بالجنيه') + ')، اختياري</label><input id="contrib" inputmode="numeric" placeholder="نرجو كتابة المبلغ بالأرقام فقط" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="xs muted">تُضاف مساهمتك إلى الإجمالي، وتُحوَّل مع الرسوم في تحويل واحد. وتُضاف إلى مساهمات إخوانك، فيكتمل بها سهمٌ بعد سهم، وترى عدد الأسهم المكتملة في تبويب «ادعُ غيرك».</div></div>' +
+  '<details class="card" id="grantBox"><summary style="cursor:pointer;font-weight:700;color:var(--deep)">يتعذّر عليك الدفع؟ اطلب منحة دراسية</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="small">تقدّم أكاديمية وحي هذه المنح عونًا لمن يتعذّر عليه دفع قيمة الاشتراك. وشرطها الالتزام بالحضور، فإن تغيّب الطالب مرتين في الدورة أُلغيت المنحة وأُلغي اشتراكه فيها. والمنحة الجزئية: تدفع نصف السعر الأقل الذي تستحقه، والمنحة الكاملة من «أسهم العلم» ما دامت متاحة.' + (r.sahm && r.sahm.left ? ' والمتاح من أسهم العلم الآن: ' + r.sahm.left + '.' : '') + '</div><div class="xs muted">لا يطّلع على طلبك إلا المختصون في الأكاديمية، ولا يُذكر في أي رسالة أو صفحة عامة.</div><div class="seg2"><button type="button" class="on" data-gr="">لا أحتاج منحة</button><button type="button" data-gr="half">منحة 50%</button><button type="button" data-gr="full">منحة كاملة</button></div><textarea id="grantWhy" rows="2" placeholder="اكتب ظرفك باختصار" hidden></textarea></div></details>' +
   '</div><div class="col"><div class="card" style="display:flex;flex-direction:column;gap:8px;position:sticky;top:80px"><h2 style="font-size:19px;color:var(--deep)">الملخّص</h2><div id="subSum" style="display:flex;flex-direction:column;gap:6px"></div>' +
    '<button class="btn blue" id="subNext" type="button">متابعة للدفع ←</button><div id="subErr1" class="err" hidden></div></div></div></div></div><div id="subS2" hidden></div>';
  if (Object.keys(own).length) { SEL.plan = 'courses'; }
@@ -1422,10 +1423,11 @@ function subCardHtml() {
    '<div class="xs muted">رقم الاشتراك ' + esc(s.id) + ' · ' + esc(s.disc) + ' · المطلوب ' + money(s.total, s.cur) + (+s.contrib ? ' (منها مساهمة ' + money(s.contrib, s.cur) + ' في سهم العلم)' : '') + '</div>' +
    (s.status === 'قيد المراجعة' ? '<div class="small">يراجع فريق الماليات إيصالك، ويصلك التأكيد هنا بإذن الله.</div>' : '') +
    (s.status === 'منحة قيد المراجعة' ? '<div class="small">طلب المنحة قيد المراجعة، ويصلك الرد هنا بإذن الله.</div>' : '') +
-   (pay ? '<div class="note">' + (s.status === 'مرفوض' ? 'لم يُقبل الإيصال. ارفع إيصالًا صحيحًا.' : 'قُبلت المنحة. حوّل ' + money(s.fees, s.cur) + ' ثم ارفع الإيصال.') + '</div>' + payHtml((Q && Q.pay) || ME.pay || []) + '<input data-op placeholder="رقم العملية" style="font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><input data-rc type="file" accept="image/*,application/pdf"><button type="button" class="btn blue" data-paysub="' + esc(s.id) + '">أرسل الإيصال</button><div class="err" data-perr hidden></div>' : '') +
-   ((s.late || s.status === 'مرفوض') && ME.fin ? '<div class="xs">للاستفسار عن الدفع: واتساب الماليات <a href="https://wa.me/2' + esc(ME.fin.replace(/^\+?2?/, '')) + '" target="_blank" rel="noopener" style="direction:ltr">' + esc(ME.fin) + '</a></div>' : '') +
+   (pay ? '<div class="note">' + (s.status === 'مرفوض' ? 'تعذّر قبول الإيصال المرفوع. تأكّد من رقم العملية وصورة التحويل وارفعهما من جديد، أو تواصل مع فريق الماليات مباشرة.' : 'قُبلت المنحة. حوّل ' + money(s.fees, s.cur) + ' ثم ارفع الإيصال.') + '</div>' + payHtml((Q && Q.pay) || ME.pay || []) + '<input data-op placeholder="رقم العملية" style="font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><input data-rc type="file" accept="image/*,application/pdf"><button type="button" class="btn blue" data-paysub="' + esc(s.id) + '">أرسل الإيصال</button><div class="err" data-perr hidden></div>' : '') +
+   (s.late ? '<div class="note">تأخّرت مراجعة اشتراكك أكثر من 24 ساعة، نعتذر عن ذلك. تواصل مع فريق الماليات مباشرة، واذكر رقم اشتراكك.</div>' : '') +
+   ((s.late || s.status === 'مرفوض') && ME.fin ? '<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/2' + esc(ME.fin.replace(/^\+?2?/, '')) + '?text=' + encodeURIComponent('السلام عليكم، رقم اشتراكي في برنامج وحي الرمضاني: ' + s.id) + '">تواصل مع الماليات على واتساب</a>' : '') +
    (s.status === 'مؤكد' ? s.keys.map(k => '<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px"><b>' + CK[k] + '</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (s.groups[k] ? '<a class="btn tg" style="min-height:40px" target="_blank" rel="noopener" href="' + esc(s.groups[k]) + '">مجموعة الدورة على تيليجرام</a>' : '<span class="xs muted">يصلك رابط مجموعة الدورة هنا قريبًا بإذن الله.</span>') + '<span class="xs">' + (s.modes[k] === 'rec' ? 'متابعة التسجيلات' : 'حضور مباشر') + '</span>' + (s.canChange[k] ? '<button type="button" class="skip" data-chmode="' + esc(s.id) + '" data-k="' + k + '">غيّر إلى ' + (s.modes[k] === 'rec' ? 'الحضور المباشر' : 'التسجيلات') + ' (مرة واحدة)</button>' : '') + '</div></div>').join('') : '') +
-   (['مؤكد', 'قيد المراجعة'].indexOf(s.status) > -1 ? (s.refundAt ? '<div class="xs muted">طلبتَ الاعتذار والاسترداد، وتتواصل معك الماليات.</div>' : '<details><summary class="xs" style="cursor:pointer;color:var(--muted)">اعتذار واسترداد</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><div class="xs">' + REFUND + '</div><textarea data-why rows="2" placeholder="سبب الاعتذار (اختياري)"></textarea><button type="button" class="btn line" style="min-height:40px" data-refund="' + esc(s.id) + '">أرسل طلب الاسترداد</button></div></details>') : '') +
+   (['مؤكد', 'قيد المراجعة'].indexOf(s.status) > -1 ? (s.refundAt ? '<div class="xs muted">طلبتَ الاعتذار والاسترداد، وتتواصل معك الماليات.</div>' : '<details><summary class="xs" style="cursor:pointer;color:var(--muted)">اعتذار واسترداد</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><div class="xs">' + REFUND_HTML + '</div><textarea data-why rows="2" placeholder="سبب الاعتذار (اختياري)"></textarea><button type="button" class="btn line" style="min-height:40px" data-refund="' + esc(s.id) + '">أرسل طلب الاسترداد</button></div></details>') : '') +
    '</div>';
  }).join('');
 }
@@ -1513,6 +1515,125 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'contrib') { SEL.contrib = e.target.value; paintSum(); } });
 
+/* ===== نصوص المعاينة المعتمدة لصفحة الاشتراك ===== */
+const REFUND_HTML = '<div style="background:var(--bg);border-radius:12px;padding:12px 14px;font-weight:400"><b style="color:var(--deep);display:block;margin-bottom:4px">سياسة استرداد الرسوم</b><div class="small">نُقدِّر ظروفك، ونحبّ أن يكون الأمر واضحًا من البداية:</div><ul class="small" style="margin:6px 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px"><li><b>قبل بدء المحاضرات:</b> لك أن تعتذر عن الاشتراك لأي ظرف، ويُرَدّ إليك المبلغ كاملًا.</li><li><b>بعد المحاضرة الأولى وقبل الثانية:</b> لك أن تعتذر، ويُرَدّ إليك 75% من قيمة اشتراكك.</li><li><b>بعد بدء المحاضرة الثانية:</b> لا يُستردّ أي مبلغ، ولا يُتاح تأجيل الاشتراك أو نقله.</li></ul><div class="xs muted">وفي «البرنامج كاملًا» تُحسب المواعيد من أول محاضرة في البرنامج. ولا تُستردّ المساهمة في سهم العلم، فهي صدقة لكفالة طلاب العلم. ويُقدَّم طلب الاعتذار من زر «اعتذار واسترداد» في «صفحتي».</div></div>';
+const MAQ_CARD = '<div class="card" style="display:flex;gap:12px;align-items:center;margin:12px 0"><span class="pill" style="background:var(--gold);color:var(--ink)">مجانية</span><div class="small"><b style="color:var(--deep)">المقرأة الرمضانية</b> مجلس عام مجاني للرجال والنساء، يوميًا بعد أذان الفجر بنصف ساعة، لإتمام ختمة كاملة في الشهر، مع د. رانيا السيد. تفاصيلها في تبويب رمضان.</div></div>';
+const AB_OPTS = ['السعر', 'لم أقرر بعد', 'طريقة الدفع', 'مواعيد المجالس', 'سبب آخر'];
+function abHtml() {
+ return '<div class="card" id="abQ" style="display:flex;flex-direction:column;gap:8px;border:2px solid var(--gold);margin-top:12px"><b style="color:var(--deep);font-size:17px">بدأتَ اشتراكك ولم تُتمّه، فما الذي أخّرك؟</b><div style="display:flex;flex-wrap:wrap;gap:8px" id="abOpts">' +
+  AB_OPTS.map(x => '<button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-ab="' + x + '">' + x + '</button>').join('') + '</div><div class="res good" id="abOk" hidden></div></div>';
+}
+function priceTbl(r) {
+ if (!r.table) return '';
+ const el = r.elig || {}, basis = el.shaban ? 3 : el.invite ? 2 : el.early ? 1 : 0;
+ const cols = ['السعر الأساسي', 'حجز مبكر', 'بدعوة «ادعُ غيرك»', 'من أتمّ شعبان'];
+ const rows = [['full', 'البرنامج كاملًا']].concat(Object.keys(CK).map(k => [k, CK[k]]));
+ const hl = i => i === basis ? ' style="background:var(--soft);font-weight:700"' : '';
+ return '<details style="background:var(--bg);border-radius:12px;padding:10px 14px"><summary style="cursor:pointer;font-weight:700;color:var(--deep)">كيف تُحسب الأسعار؟</summary>' +
+  '<div class="xs muted" style="margin:8px 0">يُطبَّق لك تلقائيًا السعر الأقل الذي تستحقه، ولا تُجمع الخصومات. العمود المظلَّل هو حالتك الآن.</div>' +
+  '<div class="scroll"><table class="tbl" style="min-width:0;font-size:13px"><thead><tr><th></th>' + cols.map((c, i) => '<th' + hl(i) + '>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  rows.map(x => '<tr><td>' + x[1] + '</td>' + (r.table[x[0]] || []).map((v, i) => '<td' + hl(i) + '>' + money(v, r.cur) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+  '<div class="xs muted" style="margin-top:8px">الحجز المبكر حتى 17 شعبان 1448هـ (25 يناير 2027م) على كل دورة، والبرنامج كاملًا سعره ثابت طوال مدة الاشتراك. و«من أتمّ شعبان» لمن أتمّ 75% من دروس شعبان المنشورة. والمقرأة الرمضانية مجانية للجميع.</div></details>';
+}
+
+/* ===== لوحة أرقام البرنامج (على المعاينة المعتمدة) ===== */
+let DASH = null, DEN = 0;
+const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+function bars7(o, tot) {
+ const ks = Object.keys(o || {}).sort((a, b) => o[b] - o[a]);
+ if (!ks.length) return '<div class="xs muted">لا إجابات بعد.</div>';
+ return ks.map(k => '<div class="hb"><span>' + esc(k) + '</span><div class="meter"><i style="width:' + pc(o[k], tot) + '%"></i></div><b>' + o[k] + '</b></div>').join('');
+}
+function funnel7() {
+ const d = DASH, f = d.funnel;
+ const F = [['سجّل', f.reg], ['بدأ أول درس', f.started], ['أكمل شعبان', f.comp], ['اشترك في رمضان', f.subs], ['استمر في رمضان', null, 'يُقاس في رمضان'], ['التحق بالنظامية', null, 'يُقاس بعد شوال']];
+ const base = DEN ? f.started : f.reg;
+ $('#funnel').innerHTML = F.map((x, i) => { if (DEN && i === 0) return '';
+  if (x[1] === null) return '<div class="fn"><b>' + x[0] + '</b><div class="b"></div><span class="xs muted">' + x[2] + '</span></div>';
+  const p = pc(x[1], base), prev = i ? F[i - 1][1] : null;
+  return '<div class="fn"><b>' + x[0] + '</b><div class="b"><i style="width:' + p + '%"></i></div><span><b>' + x[1] + '</b> · ' + p + '%' + (prev !== null && i && !(DEN && i === 1) && prev > x[1] ? '<span class="dr" style="display:block">توقّف ' + (prev - x[1]) + '</span>' : '') + '</span></div>'; }).join('');
+ $$('[data-den]').forEach(b => b.classList.toggle('on', +b.dataset.den === DEN));
+}
+const LINKS7 = [['فيسبوك', 'fb'], ['إنستجرام', 'ig'], ['يوتيوب', 'yt'], ['تيك توك', 'tt'], ['تيليجرام', 'tg'], ['واتساب', 'wa']];
+openAdmin = async function () {
+ const box = $('#admBox'); box.innerHTML = '<div class="card">جارٍ التحميل…</div>';
+ const d = await api({ action: 'dash' });
+ if (!d.ok) { box.innerHTML = '<div class="card">لا تملك صلاحية لوحة الإدارة.</div>'; return; }
+ DASH = d;
+ const S = d.subs, sm = S.sums, k = d.kpis, ux = k.ux || {}, uxN = k.uxN || 0;
+ const card = (t, b, x) => '<div class="card"' + (x || '') + '><h2 style="font-size:19px;color:var(--deep)">' + t + '</h2>' + b + '</div>';
+ const per = d.shaban.per.map(x => { const v = [x.opened, x.p25, x.p50, x.p75, x.p100]; let w = -1, wd = 0; for (let i = 1; i < 5; i++) { const dd = v[i - 1] - v[i]; if (dd > wd) { wd = dd; w = i; } }
+  return '<tr><td>' + (/^م/.test(x.id) ? 'مقطع: ' : esc(x.id) + '. ') + esc(x.title) + '</td>' + v.map((n, i) => '<td' + (i === w ? ' style="background:#fde3e3"' : '') + '>' + n + '</td>').join('') + '<td><b>' + x.done + '</b></td><td>' + (x.quiz === null ? '—' : x.quiz + ' من 3') + '</td></tr>'; }).join('');
+ const sf = d.subFun, SF = [['فتح صفحة الاشتراك', sf.opened], ['اختار اشتراكه', sf.chose], ['أرسل الإيصال أو طلب المنحة', sf.sent], ['تأكّد اشتراكه', sf.ok]];
+ const wk = Object.keys(CK).map(c => { const w = d.weeks[c] || {}; return '<tr><td>' + CK[c] + '</td>' + [1, 2, 3, 4].map(n => { const x = w[n]; return '<td>' + (x ? pc(x.got, x.need) + '%' : '—') + '</td>'; }).join('') + '</tr>'; }).join('');
+ const src = Object.keys(d.bySrc).sort((a, b) => d.bySrc[b].reg - d.bySrc[a].reg).map(s => { const x = d.bySrc[s]; return '<tr><td>' + esc(s) + '</td><td>' + x.reg + '</td><td>' + x.started + '</td><td>' + x.comp + '</td><td>' + x.subs + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="muted">لا مسجّلين بعد</td></tr>';
+ const lateN = Object.keys(d.why.late).reduce((a, x) => a + d.why.late[x], 0), subN = Object.keys(d.why.sub).reduce((a, x) => a + d.why.sub[x], 0);
+ const C7 = d.cards, cardsL = [['انقطع عن الدروس 7 أيام', 'ولم يُتمّ الدروس المنشورة', C7.inactive7], ['فتح الدرس ولم يشغّل الفيديو', 'بعد يومين', C7.noPlay2], ['بدأ الاشتراك ولم يُتمّه', 'بعد 3 أيام', C7.subStuck3], ['أجاب «احتجت مساعدة» أو «صعب»', 'اليوم', C7.help]];
+ const CP = [['9 يناير', 'الهدف 200 مسجّل', pc(d.reg.total, 200), d.reg.total + ' مسجّلًا'], ['31 يناير', 'الهدف 400 مسجّل و60 مشتركًا', Math.min(pc(d.reg.total, 400), pc(d.funnel.subs, 60)), d.reg.total + ' مسجّلًا · ' + d.funnel.subs + ' مشتركًا'], ['7 فبراير', 'الهدف 200 مشترك', pc(d.funnel.subs, 200), d.funnel.subs + ' من 200']];
+ const srcN = Object.keys(d.reg.src).sort((a, b) => d.reg.src[b] - d.reg.src[a]);
+ const sb = d.sahmBox;
+ box.innerHTML = '<h1 style="font-family:Amiri,serif;font-size:clamp(28px,3.6vw,38px);color:var(--deep)">لوحة أرقام البرنامج</h1><p class="lead">للإدارة وفريق العمل فقط، وتُفتح بحساباتهم. آخر تحديث ' + esc(d.at) + ' · <a href="#admin" data-reload>تحديث</a></p>' +
+  '<div class="kpi" style="margin:14px 0 16px"><div><b>' + d.reg.total + '</b><span>مسجّلًا في البرنامج (اليوم ' + d.reg.today + ' · خارج مصر ' + d.reg.out + ')</span></div><div><b>' + d.funnel.subs + '</b><span>مشتركًا في رمضان (مؤكَّد)</span></div><div><b>' + S.review + '</b><span>اشتراكًا قيد المراجعة</span></div><div><b>' + sb.made + '</b><span>سهم علم مكتمل (المتاح ' + sb.left + ')</span></div></div>' +
+  '<div class="card" style="margin-bottom:16px;border-top:4px solid var(--teal)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><h2 style="font-size:21px;color:var(--deep)">رحلة الطالب: أين وصل وأين توقّف</h2><div class="seg" style="min-width:260px"><button type="button" class="on" data-den="0" style="min-height:36px;font-size:13px">النسبة من المسجّلين</button><button type="button" data-den="1" style="min-height:36px;font-size:13px">من بدأوا أول درس</button></div></div><div id="funnel" style="margin-top:10px"></div><div class="xs muted">«أكمل شعبان»: أتمّ 75% من الدروس المنشورة. و«استمر في رمضان» و«الالتحاق بالنظامية» يُقاسان في وقتهما.</div></div>' +
+  '<div class="kpi" style="margin-bottom:16px"><div><b>' + k.within3 + '%</b><span>فتحوا أول درس خلال 3 أيام من التسجيل</span></div><div><b>' + k.noPlay + '</b><span>فتحوا صفحة الدرس ولم يشغّلوا الفيديو</span></div><div><b>' + (uxN ? pc(ux['سهل'] || 0, uxN) + '%' : '—') + '</b><span>' + (uxN ? '«سهل» · ' + pc(ux['احتجت مساعدة'] || 0, uxN) + '% احتاجوا مساعدة · ' + pc(ux['صعب'] || 0, uxN) + '% «صعب»' : 'لا إجابات بعد عن استعمال الموقع') + '</span></div><div><b>' + k.visitedNoSub + '</b><span>فتحوا صفحة الاشتراك ولم يُتمّوه</span></div></div>' +
+  card('دروس شعبان: كل درس على حدة', '<div class="xs muted">كم فتحه، وإلى أين وصلوا في الفيديو، وكم أتمّه (المشاهدة مع الأسئلة). الخلية الحمراء أكبر توقّف في الدرس.</div><div class="scroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>الدرس</th><th>فتحه</th><th>25%</th><th>50%</th><th>75%</th><th>النهاية</th><th>أتمّه</th><th>متوسط الأسئلة</th></tr></thead><tbody>' + (per || '<tr><td colspan="8" class="muted">لم يُنشر درس بعد</td></tr>') + '</tbody></table></div><div class="xs muted" style="margin-top:6px">من شاهد الفيديو من تطبيق يوتيوب خارج الموقع لا يُحسب، فالأرقام أقل قليلًا من الحقيقة.</div>', ' style="margin-bottom:16px"') +
+  '<div class="grid-main" style="margin-bottom:16px"><div class="col">' +
+   card('من شعبان إلى رمضان: خطوات الاشتراك', SF.map((f, i) => '<div class="fn"><b>' + f[0] + '</b><div class="b"><i style="width:' + pc(f[1], sf.opened || 1) + '%"></i></div><span><b>' + f[1] + '</b>' + (i && SF[i - 1][1] > f[1] ? '<span class="dr" style="display:block">توقّف ' + (SF[i - 1][1] - f[1]) + '</span>' : '') + '</span></div>').join('') + '<div class="xs muted">نسبة المشتركين من المسجّلين: <b>' + pc(d.funnel.subs, d.reg.total) + '%</b>، ومن أكملوا شعبان: <b>' + pc(d.funnel.subs, d.funnel.comp) + '%</b>.</div>') +
+   card('رمضان أسبوعًا بأسبوع', '<div class="xs muted">نسبة من شاهد تسجيل المجلس ممن اختاروا التسجيلات. ويُضاف إليها الحضور المباشر من منظومة الإشراف.</div><div class="scroll"><table class="tbl" style="min-width:0;font-size:12.5px"><thead><tr><th>الدورة</th><th>الأسبوع 1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>' + wk + '</tbody></table></div>') +
+   card('حسب مصدر التسجيل', '<div class="scroll"><table class="tbl" style="min-width:0;font-size:12.5px"><thead><tr><th>المصدر</th><th>سجّل</th><th>بدأ</th><th>أتمّ شعبان</th><th>اشترك</th></tr></thead><tbody>' + src + '</tbody></table></div>') +
+  '</div><div class="col">' +
+   card('لماذا توقّفوا؟', '<div class="xs muted">من إجابات «ما الذي أخّرك؟»</div><b class="small" style="display:block;margin-top:8px">عن دروس شعبان (' + lateN + ' إجابة)</b>' + bars7(d.why.late, lateN) + '<b class="small" style="display:block;margin-top:8px">عن إتمام الاشتراك (' + subN + ' إجابة)</b>' + bars7(d.why.sub, subN)) +
+   card('تفقدات الانقطاع للمشرفين', '<div class="xs muted">عدد الطلاب في كل حالة الآن، ليتواصل معهم المشرفون ويعينوهم.</div><div class="ls">' + cardsL.map(c => '<div class="li"><span style="flex:1"><span class="tt" style="display:block">' + c[0] + '</span><span class="mm">' + c[1] + '</span></span><b>' + c[2] + '</b></div>').join('') + '</div>', ' style="display:flex;flex-direction:column;gap:8px"') +
+   card('المتأخرون (' + d.behindN + ')', '<div class="xs muted">من عليه درسان أو أكثر مفتوحان منذ يومين ولم يتمّهما.</div><div class="scroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>الاسم</th><th>تيليجرام</th><th>الموبايل</th><th>متأخر</th><th>السبب</th></tr></thead><tbody>' + (d.behind.map(x => '<tr><td><a href="#admin" data-stu="' + esc(x.code) + '">' + esc(x.name) + '</a></td><td>' + (/^@\w+$/.test(x.tg) ? '<a href="https://t.me/' + esc(x.tg.slice(1)) + '" target="_blank" rel="noopener">' + esc(x.tg) + '</a>' : esc(x.tg)) + '</td><td dir="ltr">' + esc(x.phone) + '</td><td>' + x.late + '</td><td>' + esc(x.why || '—') + '</td></tr>').join('') || '<tr><td colspan="5" class="muted">لا أحد</td></tr>') + '</tbody></table></div>') +
+   card('أسئلة تنتظر رد اللجنة العلمية (' + d.asks.pending + ')', '<div class="xs muted">الرد يُكتب في تبويب «أسئلة الطلاب» في الشيت.</div>' + (d.asks.list.map(x => '<div class="kvr"><span>الدرس ' + esc(x.lesson) + ': ' + esc(x.q) + '</span><span class="xs muted">' + esc(x.at) + '</span></div>').join('') || '<div class="xs muted">لا أسئلة.</div>')) +
+  '</div></div>' +
+  card('ملف الطالب', '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="stuQ" placeholder="ابحث بالاسم أو الإيميل أو الكود" aria-label="ابحث عن طالب" style="flex:1 1 240px;max-width:420px;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><button type="button" class="btn blue" id="stuGo" style="min-height:44px">ابحث</button></div><div id="stuBox"></div>', ' style="margin-bottom:16px;display:flex;flex-direction:column;gap:10px"') +
+  card('نقاط المراجعة المعتمدة', '<div class="ck" style="margin-top:8px">' + CP.map(c => '<div><b style="color:var(--deep)">' + c[0] + '</b><div class="xs muted">' + c[1] + '</div><div class="bar2"><i style="width:' + Math.min(100, c[2]) + '%"></i></div><div class="small">' + (c[2] >= 100 ? 'تحقق: ' : '') + c[3] + '</div></div>').join('') + '</div>', ' style="margin-bottom:16px"') +
+  '<div class="grid-main"><div class="col">' +
+   card('المسجّلون حسب المصدر', '<div class="xs muted">من رابط كل منصة، أو من إجابة «من أين عرفت البرنامج؟».</div>' + bars7(d.reg.src, d.reg.total)) +
+   card('روابط المنصات للجنة التسويق', '<div class="xs muted">لكل منصة رابطها، فيُعرف مصدر كل مسجّل دون أي بيانات شخصية في الرابط.</div>' + LINKS7.map(l => '<div class="lk"><span style="min-width:80px;font-weight:700">' + l[0] + '</span><code dir="ltr">wahyacademy.github.io/ramadan/?src=' + l[1] + '</code><button type="button" class="btn line" style="min-height:36px;padding:0 12px;font-size:13px" data-copyv="https://wahyacademy.github.io/ramadan/?src=' + l[1] + '">انسخ</button></div>').join('')) +
+   card('نيّة رمضان (الحجز المبدئي)', bars7(d.reg.intent, d.reg.total)) +
+  '</div><div class="col">' +
+   card('دروس شعبان', '<div class="small" style="margin:6px 0">متوسط إتمام الدروس المنشورة</div><div class="meter"><i style="width:' + d.shaban.avg + '%"></i></div><div class="small" style="margin-top:4px"><b>' + d.shaban.avg + '%</b> · ومن بلغ 75% فأكثر: <b>' + d.shaban.comp + '</b> طالبًا</div>') +
+   card('طريقة المتابعة في كل دورة', '<div class="xs muted" style="margin-bottom:6px">لتقدير عدد المشرفين للتفقدات (المشتركون المؤكَّدون).</div><div class="scroll"><table class="tbl" style="min-width:0;font-size:12px"><thead><tr><th>الدورة</th><th>حضور مباشر</th><th>تسجيلات</th></tr></thead><tbody>' + Object.keys(CK).map(c => '<tr><td>' + CK[c] + '</td><td>' + d.modes[c].live + '</td><td>' + d.modes[c].rec + '</td></tr>').join('') + '</tbody></table></div><div class="xs muted" style="margin-top:6px">طالب الحضور المباشر يُتفقَّد إذا غاب، وطالب التسجيلات يُتفقَّد إذا لم يشاهد التسجيل قبل المجلس التالي.</div>') +
+   card('مساهمات سهم العلم', '<div class="xs muted" style="margin-bottom:6px">للإدارة وفريق الماليات.</div><div class="small" style="margin-bottom:6px">المجموع: <b>' + money(sb.egp) + '</b> و<b>' + sb.usd + '$</b> · من <b>' + sb.people + '</b> مساهمًا · ' + sb.made + ' أسهم مكتملة، والسهم القادم ' + sb.next + '%</div><div class="scroll"><table class="tbl" style="min-width:0;font-size:12px"><thead><tr><th>رقم الاشتراك</th><th>المساهم</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>' + (sb.list.map(x => '<tr><td dir="ltr">' + esc(x.id) + '</td><td>' + esc(x.name) + '</td><td>' + money(x.amount, x.cur) + '</td><td>' + esc(String(x.date).slice(0, 10)) + '</td><td>' + esc(x.status) + '</td></tr>').join('') || '<tr><td colspan="5" class="muted">لا مساهمات بعد</td></tr>') + '</tbody></table></div>') +
+   card('«ادعُ غيرك»', '<div class="small">سجّلوا بدعوة: <b>' + d.invite.reg + '</b> · اشتركوا بدعوة: <b>' + d.invite.subs + '</b></div>') +
+   card('الاشتراكات', bars7(S.status, Object.keys(S.status).reduce((a, x) => a + S.status[x], 0)) + '<div class="small" style="margin-top:8px">المؤكَّد: ' + money(sm.egp) + ' و' + sm.usd + '$ · سهم العلم: ' + money(sm.cEgp) + ' و' + sm.cUsd + '$ · طلبات استرداد مفتوحة: ' + S.refunds + '</div>') +
+   '<div class="card small muted">تتحدّث الأرقام عند فتح اللوحة أو الضغط على «تحديث».</div>' +
+  '</div></div>';
+ funnel7();
+};
+async function findStu(q) {
+ const b = $('#stuBox'); if (!b) return; q = String(q || '').trim(); if (q.length < 2) { b.innerHTML = '<div class="xs muted">اكتب حرفين على الأقل.</div>'; return; }
+ b.innerHTML = '<div class="xs muted">جارٍ البحث…</div>';
+ const r = await api({ action: 'student', q: q });
+ if (!r.ok) { b.innerHTML = '<div class="err">تعذّر البحث.</div>'; return; }
+ if (!r.student) { b.innerHTML = r.list.length ? '<div class="xs muted">اختر الطالب:</div>' + r.list.map(x => '<button type="button" class="skip" data-stu="' + esc(x.code) + '">' + esc(x.name) + ' (' + esc(x.code) + ')</button>').join(' ') : '<div class="xs muted">لا نتائج.</div>'; return; }
+ const s = r.student, sub = s.subs.filter(x => x.status !== 'ملغى').pop();
+ const st = (cls, ic, t, sp) => '<div class="' + cls + '"><i>' + ic + '</i><b>' + t + '</b><span>' + sp + '</span></div>';
+ const sh = s.pub ? s.done / s.pub >= 0.75 : false;
+ b.innerHTML = '<div style="background:var(--bg);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px"><b style="color:var(--deep)">' + esc(s.name) + ' <span class="xs muted" dir="ltr">' + esc(s.code) + '</span></b><span class="xs muted">المصدر: ' + esc(s.src || '—') + ' · آخر نشاط: ' + esc(s.last ? s.last.slice(0, 10) : '—') + '</span></div>' +
+  '<div class="xs muted">' + esc(s.email) + ' · <span dir="ltr">' + esc(s.phone) + '</span> · ' + esc(s.tg) + ' · ' + esc(s.place || s.res) + ' · نيّة رمضان: ' + esc(s.intent || '—') + '</div>' +
+  '<div class="jr">' + st('ok', '✓', 'سجّل', esc(s.regAt.slice(0, 10))) +
+   st(s.first ? 'ok' : (s.pub ? 'stop' : ''), s.first ? '✓' : (s.pub ? '!' : '2'), 'بدأ أول درس', s.first ? esc(s.first) + ' · خلال ' + s.toStart + ' أيام' : 'لم يبدأ بعد') +
+   st(sh ? 'ok' : (s.stop && s.first ? 'stop' : ''), sh ? '✓' : (s.stop && s.first ? '!' : '3'), 'دروس شعبان', s.done + ' من ' + s.pub + (s.stop && s.first ? ' · توقّف عند الدرس ' + esc(s.stop.id) + (s.stop.watch !== null ? ' عند ' + s.stop.watch + '% من الفيديو' : ' ولم يفتحه') : '')) +
+   st(sub && sub.status === 'مؤكد' ? 'ok' : (s.step && !sub ? 'stop' : ''), sub && sub.status === 'مؤكد' ? '✓' : (s.step && !sub ? '!' : '4'), 'اشترك في رمضان', sub ? esc(sub.names) + ' · ' + esc(sub.status) : (s.step ? 'فتح صفحة الاشتراك ولم يُتمّه' : '—')) +
+   st('', '5', 'استمر في رمضان', '—') + st('', '6', 'الدراسة النظامية', '—') + '</div>' +
+  '<div class="small"><b>استعمال الموقع:</b> ' + esc(s.fb.ux || '—') + ' · <b>سبب الانقطاع:</b> ' + esc(s.fb.late || '—') + ' · <b>عن الاشتراك:</b> ' + esc(s.fb.sub || '—') + ' · <b>أسئلته:</b> ' + s.asks + '</div>' +
+  '<div class="xs muted" style="border-top:1px solid var(--line);padding-top:8px">متابعة المشرف تُسجَّل في منظومة الإشراف.</div></div>';
+}
+document.addEventListener('click', async e => {
+ const t = e.target;
+ const dn = t.closest('[data-den]'); if (dn && DASH) { DEN = +dn.dataset.den; funnel7(); return; }
+ if (t.closest('#stuGo')) { findStu($('#stuQ').value); return; }
+ const su = t.closest('[data-stu]'); if (su) { e.preventDefault(); const i = $('#stuQ'); if (i) { i.value = su.dataset.stu; i.scrollIntoView({ block: 'center' }); } findStu(su.dataset.stu); return; }
+ const ab = t.closest('[data-ab]'); if (ab) { $$('#abOpts button').forEach(b => b.classList.toggle('on', b === ab)); const ok = $('#abOk'); ok.hidden = false;
+  ok.textContent = ab.dataset.ab === 'السعر' ? 'شكرًا لك. ولمن يتعذّر عليه الدفع منحة دراسية، تجد طلبها تحت «يتعذّر عليك الدفع؟ اطلب منحة دراسية» في هذه الصفحة.' : 'شكرًا لك، ويسعدنا أن نعينك على إتمام اشتراكك.';
+  if (ab.dataset.ab === 'السعر') { const g = $('#grantBox'); if (g) g.open = true; }
+  $$('#abOpts button').forEach(b => b.disabled = true); api({ action: 'feedback', kind: 'sub', v: ab.dataset.ab }); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'stuQ') findStu(e.target.value); });
+
 /* ===== صفحة الدفع المنفصلة ===== */
 function pmHtml(pay) {
  if (!pay || !pay.length) return '<div class="note">تُضاف وسائل الدفع هنا قريبًا بإذن الله.</div>';
@@ -1536,9 +1657,10 @@ function goPay() {
       '<label style="display:flex;flex-direction:column;gap:5px"><b class="small">رقم العملية (من رسالة التحويل)</b><input id="op" inputmode="text" style="font:inherit;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></label>' +
       '<label style="display:flex;flex-direction:column;gap:5px"><b class="small">صورة الإيصال أو لقطة شاشة التحويل</b><input id="rc" type="file" accept="image/*,application/pdf"></label></div>') +
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="stp"><i>' + (SEL.grant ? '1' : '3') + '</i><b>' + (SEL.grant ? 'أرسل طلبك' : 'أرسل الاشتراك') + '</b></div>' +
-   '<details><summary style="cursor:pointer;font-weight:700;color:var(--deep)">سياسة الاسترداد</summary><div class="small" style="margin-top:6px">' + REFUND + '</div></details>' +
-   '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agree" style="width:18px;height:18px;margin-top:3px"><span class="small">قرأتُ سياسة الاسترداد ووافقتُ عليها</span></label>' +
+   REFUND_HTML +
+   '<label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin-top:2px;flex:none"><span>قرأتُ سياسة استرداد الرسوم وأوافق عليها.</span></label>' +
    '<button class="btn blue" id="subGo" type="button">' + (SEL.grant ? 'أرسل طلب المنحة' : 'أرسل الاشتراك') + '</button><div id="subErr" class="err" hidden></div></div></div>';
+ try { api({ action: 'substep', step: 'next' }); } catch (x) {}
  $('#subS1').hidden = true; s2.hidden = false; window.scrollTo(0, 0);
 }
 function pickPm(i) {
@@ -1556,7 +1678,7 @@ function showDone(id, t) {
  $('#subBox').innerHTML = '<div class="card done-big"><div class="ck">✓</div><h1 style="font-family:Amiri,serif;color:var(--deep);font-size:clamp(28px,7vw,36px)">' + (g ? 'تم استلام طلب منحتك' : 'تم استلام اشتراكك') + '</h1>' +
   '<div>رقم الاشتراك: <b style="direction:ltr">' + esc(id) + '</b></div>' + (g ? '' : '<div>المبلغ المحوَّل: <b>' + money(t.total, Q.cur) + '</b></div>') +
   '<div class="small" style="max-width:520px">' + (g ? 'تراجع الإدارة طلبك، ويظهر لك الرد أعلى الموقع وفي صفحتك بإذن الله.' : 'يراجع فريق الماليات الإيصال، ويُؤكَّد اشتراكك خلال 24 ساعة بإذن الله. ويظهر لك التأكيد أعلى الموقع وفي صفحتك، ومعه رابط مجموعة كل دورة.') + '</div>' +
-  '<a class="btn blue" href="#mine">اذهب إلى صفحتي</a></div>';
+  (t && t.contrib ? '<div class="small" style="color:var(--teal)">جزاك الله خيرًا على مساهمتك في سهم العلم.</div>' : '') + '<a class="btn blue" href="#mine">اذهب إلى صفحتي</a></div>';
  window.scrollTo(0, 0);
 }
 /* ===== شريط حالة الاشتراك أعلى الموقع ===== */
@@ -1604,6 +1726,9 @@ function fillMe() {
  $$('.myCode').forEach(e => e.textContent = p.code);
  $$('.myLink').forEach(e => e.textContent = myLink().replace('https://', ''));
  $$('.myInv').forEach(e => e.textContent = p.invites);
+ if (ME.subOpen) $$('.myInvSub').forEach(e => e.textContent = ME.invSubs || 0);
+ const sc = $('#sahmCount'), h = ME.sahm;
+ if (sc && h && ME.subOpen) sc.innerHTML = '<div style="display:flex;justify-content:space-between" class="small"><span>أسهم مكتملة حتى الآن</span><b>' + h.made + ' ' + (h.made === 1 ? 'سهم' : h.made === 2 ? 'سهمان' : h.made > 2 && h.made < 11 ? 'أسهم' : 'سهمًا') + '</b></div><div class="small muted">' + h.gift + ' من هدية الأكاديمية (من 20) · ' + h.fromC + ' من مساهماتكم</div><div style="display:flex;justify-content:space-between;margin-top:4px" class="xs muted"><span>السهم القادم من المساهمات</span><span>' + h.next + '%</span></div><div class="meter"><i style="width:' + h.next + '%"></i></div>';
 }
 function applyTg() {
  const link = ME && ME.profile && ME.profile.tg;
