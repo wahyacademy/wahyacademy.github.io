@@ -291,7 +291,23 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;display:block}
 @media(max-width:900px){.sum{position:static}}
 </style>
-<section class="view" id="v-subscribe"></section>
+<style>
+.pl{display:flex;flex-direction:column;gap:10px}
+.pl label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.pl label.on{border-color:var(--blue);background:var(--soft)}
+.pl label.off{opacity:.55;cursor:not-allowed}
+.pl input{margin-top:5px;width:18px;height:18px;flex:none}
+.pl .pr{margin-inline-start:auto;text-align:left;white-space:nowrap;font-weight:700;color:var(--deep)}
+.pl s{color:var(--muted);font-weight:400;font-size:13px}
+.seg2{display:flex;gap:6px}.seg2 button{flex:1;min-height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;cursor:pointer;color:var(--blue)}.seg2 button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pm{display:flex;flex-direction:column;gap:8px}.pm>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;flex-wrap:wrap}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.wait{background:#fff7e0;color:var(--gold-ink)}.chip.no{background:#fde8e8;color:var(--bad)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}.tbl th{color:var(--muted);font-weight:600}
+.scr{overflow-x:auto}.kvr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 2px;font-size:14px}.kvr b{color:var(--deep)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kp>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.kp b{display:block;font-size:24px;color:var(--deep)}
+</style>
+<section class="view" id="v-subscribe"><div class="band" style="padding-top:22px"><div class="wrap" style="max-width:900px" id="subBox"></div></div></section>
+<section class="view" id="v-admin"><div class="band" style="padding-top:22px"><div class="wrap" id="admBox"></div></div></section>
 
 
 <!-- ============ أسئلة شائعة ============ -->
@@ -923,10 +939,11 @@ function renderMine() {
 }
 
 function route() {
- const ids = ['home','register','mine','lesson','subscribe','faq','lessons','invite','wahy','ramadan','shawwal','privacy'];
+ const ids = ['home','register','mine','lesson','subscribe','faq','lessons','invite','wahy','ramadan','shawwal','privacy','admin'];
  let h = (location.hash || '#home').slice(1);
  if (!ids.includes(h) && !/^lesson-/.test(h)) h = 'home';
- if (h === 'subscribe') h = 'ramadan';
+ if ((h === 'subscribe') && !(ME && (ME.registered || ME.admin))) h = 'register';
+ if (h === 'admin' && !(ME && ME.admin)) h = 'home';
  let LID = ''; const lm = (location.hash || '').match(/^#lesson-(.+)$/); if (lm) { LID = decodeURIComponent(lm[1]); h = 'lesson'; }
  if (h === 'lesson' && !LID) h = 'lessons';
  if (h === 'lesson' && !(ME && (ME.registered || ME.admin))) h = 'register';
@@ -942,10 +959,14 @@ function route() {
  $('#moreSheet').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded','false');
  $('#bnav').style.display = h === 'register' ? 'none' : '';
  document.querySelector('.tabs').style.display = h === 'register' ? 'none' : '';
- $('#who').innerHTML = ME && ME.admin && !ME.registered ? '<span>الإدارة</span><a href="#home" id="logout">تسجيل الخروج</a>' : ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
+ $('#who').innerHTML = (ME && ME.admin ? '<a href="#admin" style="color:var(--gold);font-weight:700">لوحة الإدارة</a>' : '') + (ME && ME.admin && !ME.registered ? '<span>الإدارة</span><a href="#home" id="logout">تسجيل الخروج</a>' : ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>'));
  if (h === 'register') showRegister();
  if (h === 'invite') { const on = !!(ME && ME.registered); $('#invPersonal').hidden = !on; $('#invLogin').hidden = on; }
  if (h === 'lesson') openLesson(LID);
+ if (h === 'subscribe') openSub();
+ if (h === 'admin') openAdmin();
+ if (h === 'ramadan') renderRam();
+ if (h === 'mine') renderSubCard();
  if (h === 'lessons' || h === 'mine') renderLearn();
  window.scrollTo(0, 0);
 }
@@ -1287,6 +1308,207 @@ document.addEventListener('click', async e => {
   if (r.ok) { $('#missOk').hidden = false; $('#missSend').hidden = true; if (ME.learn) { ME.learn.fb = ME.learn.fb || {}; ME.learn.fb.late = ME.learn.today; } }
  }
 });
+
+/* ===== المرحلة الثالثة: الاشتراك ===== */
+const CK = { school: 'المدرسة الرمضانية', maalim: 'معالم سور القرآن', muawana: 'شرح رسالة المعاونة والمظاهرة' };
+const REFUND = 'قبل بدء المحاضرات يُرَدّ المبلغ كاملًا لأي ظرف، وبعد المحاضرة الأولى وقبل الثانية يُرَدّ 75%، وبعد بدء الثانية لا استرداد ولا تأجيل ولا نقل. وفي البرنامج كاملًا تُحسب من أول محاضرة في البرنامج. ومساهمة سهم العلم لا تُسترد.';
+const SUBERR = { notopen: 'لم يُفتح الاشتراك بعد.', agree: 'نرجو الموافقة على سياسة الاسترداد.', op: 'اكتب رقم العملية كما في إيصال التحويل.', receipt: 'ارفع صورة الإيصال.', 'receipt-type': 'ارفع صورة JPG أو PNG أو ملف PDF.', 'receipt-size': 'حجم الإيصال كبير، ارفع صورة أصغر.', courses: 'اختر البرنامج كاملًا أو دورة على الأقل.', owned: 'أنت مشترك بالفعل في إحدى هذه الدورات.', grantwhy: 'اكتب ظرفك باختصار لطلب المنحة.', contrib: 'اكتب مبلغ المساهمة أرقامًا فقط.', register: 'سجّل أولًا.', session: 'انتهت الجلسة، ادخل مرة أخرى.' };
+let Q = null, SEL = { plan: 'full', courses: [], modes: {}, grant: '', contrib: '' };
+const money = (n, c) => (+n || 0).toLocaleString('en-US') + (c === '$' ? '$' : ' ج');
+async function fileData(f) {
+ if (!f) return null;
+ if (f.type === 'application/pdf') { if (f.size > 4.5e6) throw new Error('receipt-size'); const b = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }); return { type: f.type, data: String(b).split(',')[1] }; }
+ if (!/^image\//.test(f.type)) throw new Error('receipt-type');
+ let img; try { img = await createImageBitmap(f); } catch (e) { throw new Error('receipt-type'); }
+ const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+ const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+ c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+ return { type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] };
+}
+function payHtml(pay) {
+ if (!pay || !pay.length) return '<div class="note">تُضاف وسائل الدفع هنا قريبًا بإذن الله.</div>';
+ return '<div class="pm">' + pay.map(m => '<div><b>' + esc(m.n) + '</b>' + (m.link ? '<a class="btn line" style="min-height:38px" target="_blank" rel="noopener" href="' + esc(m.v) + '">ادفع من هنا</a>' : '<span style="direction:ltr;font-weight:700">' + esc(m.v) + '</span><button type="button" class="btn line" style="min-height:38px" data-copyv="' + esc(m.v) + '">انسخ الرقم</button>') + '</div>').join('') + '<div class="xs muted">كل وسائل الدفع متاحة داخل مصر وخارجها.</div></div>';
+}
+function selTotal() {
+ if (!Q) return null;
+ const keys = SEL.plan === 'full' ? ['full'] : SEL.courses;
+ if (!keys.length) return null;
+ const all = SEL.plan !== 'full' && SEL.courses.length === 3;
+ const o = all ? Q.opts.full : keys.reduce((a, k) => ({ total: a.total + Q.opts[k].total, base: a.base + Q.opts[k].base, label: Q.opts[k].label }), { total: 0, base: 0, label: '' });
+ let fee = o.total; if (SEL.grant === 'half') fee = Math.round(fee / 2); if (SEL.grant === 'full') fee = 0;
+ const c = SEL.grant ? 0 : (+String(SEL.contrib).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) || 0);
+ return { base: o.base, price: o.total, label: o.label, fee: fee, contrib: c, total: fee + c, all: all };
+}
+function paintSum() {
+ const t = selTotal(), b = $('#subSum'); if (!b) return;
+ if (!t) { b.innerHTML = '<div class="small muted">اختر البرنامج كاملًا أو دورة.</div>'; return; }
+ b.innerHTML = (t.all ? '<div class="note">اخترتَ الدورات الثلاث، فيُحسب لك البرنامج كاملًا لأنه الأوفر.</div>' : '') +
+  '<div style="display:flex;justify-content:space-between"><span>الرسوم' + (t.label ? ' (' + esc(t.label) + ')' : '') + '</span><b>' + (t.base > t.price ? '<s class="muted" style="font-weight:400">' + money(t.base, Q.cur) + '</s> ' : '') + money(t.price, Q.cur) + '</b></div>' +
+  (SEL.grant ? '<div style="display:flex;justify-content:space-between"><span>' + (SEL.grant === 'full' ? 'منحة كاملة' : 'منحة 50%') + '</span><b>' + money(t.fee, Q.cur) + '</b></div>' : '') +
+  (t.contrib ? '<div style="display:flex;justify-content:space-between"><span>مساهمتك في سهم العلم</span><b>' + money(t.contrib, Q.cur) + '</b></div>' : '') +
+  '<div style="display:flex;justify-content:space-between;font-size:20px;color:var(--deep);border-top:1px solid var(--line);padding-top:8px;margin-top:4px"><span>المطلوب تحويله</span><b>' + (SEL.grant ? (SEL.grant === 'full' ? 'لا شيء' : 'بعد قبول المنحة') : money(t.total, Q.cur)) + '</b></div>';
+ $$('#subPay').forEach(x => x.hidden = !!SEL.grant);
+ $$('#subModes .mrow').forEach(x => x.hidden = !(SEL.plan === 'full' || SEL.courses.indexOf(x.dataset.k) > -1));
+ $$('#subModes .seg2').forEach(x => x.style.display = SEL.grant ? 'none' : '');
+ const gn = $('#grantNote'); if (gn) gn.hidden = !SEL.grant;
+}
+async function openSub() {
+ const box = $('#subBox'); box.innerHTML = '<div class="card">جارٍ التحميل…</div>';
+ const r = await api({ action: 'quote' });
+ if (!r.ok) { box.innerHTML = '<div class="card">' + (SUBERR[r.err] || 'تعذّر التحميل، حاول مرة أخرى.') + '</div>'; return; }
+ Q = r; SEL = { plan: 'full', courses: [], modes: {}, grant: '', contrib: '' };
+ const own = r.owned || {};
+ const head = '<h1 style="font-family:Amiri,serif;font-size:clamp(28px,3.6vw,38px);color:var(--deep)">الاشتراك في مجالس رمضان</h1>';
+ if (!r.open) { box.innerHTML = head + '<div class="card today">يُفتح الاشتراك يوم 10 شعبان 1448هـ، الموافق 18 يناير 2027م بإذن الله، ويصلك الخبر في صفحتك وفي مجموعة دروس شعبان.</div>'; return; }
+ const active = (r.subs || []).filter(s => ['مرفوض', 'منحة مرفوضة', 'ملغى'].indexOf(s.status) < 0);
+ if (Object.keys(own).length >= 3 || own.full) { box.innerHTML = head + '<div class="card">أنت مشترك في البرنامج كاملًا. تابع اشتراكك من <a href="#mine">صفحتي</a>.</div>'; return; }
+ const optRow = (k, nm, o, extra) => '<label data-pl="' + k + '" class="' + (own[k] ? 'off' : '') + '"><input type="' + (k === 'full' ? 'radio' : 'checkbox') + '" name="' + (k === 'full' ? 'plan' : 'c') + '" value="' + k + '"' + (k === 'full' && !Object.keys(own).length ? ' checked' : '') + (own[k] || (k === 'full' && Object.keys(own).length) ? ' disabled' : '') + '><span><b style="color:var(--deep)">' + nm + '</b>' + (extra || '') + (own[k] ? '<div class="xs muted">مشترك فيها</div>' : '') + '</span><span class="pr">' + (o.base > o.total ? '<s>' + money(o.base, r.cur) + '</s><br>' : '') + money(o.total, r.cur) + '</span></label>';
+ const el = r.elig;
+ box.innerHTML = head + (r.preview ? '<div class="pvw">معاينة الإدارة: الأسعار بالجنيه وبخصم الحجز المبكر فقط، ولا يُرسَل منها اشتراك.</div>' : '') +
+  (active.length ? '<div class="note" style="margin:8px 0">لك اشتراك سابق، وتجده في <a href="#mine">صفحتي</a>. ويمكنك هنا إضافة دورة أخرى.</div>' : '') +
+  '<div class="grid-main" style="margin-top:12px"><div class="col">' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">اختر اشتراكك</h2><div class="pl" id="subPlans">' +
+   optRow('full', 'البرنامج كاملًا (الأوفر)', r.opts.full, '<div class="xs muted">الدورات الثلاث معًا بدلًا من ' + money(['school','maalim','muawana'].reduce((a, k) => a + r.opts[k].base, 0), r.cur) + '</div>') +
+   '<div class="xs muted" style="margin-top:6px">أو اختر دورة أو أكثر:</div>' +
+   Object.keys(CK).map(k => optRow(k, CK[k], r.opts[k])).join('') + '</div>' +
+   '<div class="xs muted">' + (el.shaban ? 'طُبّق لك خصم «من أتمّ شعبان». ' : '') + (el.invite ? 'لك خصم «ادعُ غيرك». ' : '') + (el.early ? 'الحجز المبكر متاح حتى 17 شعبان 1448هـ (25 يناير). ' : '') + 'يُطبَّق لك الأوفر تلقائيًا.</div></div>' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px" id="subModes"><h2 style="font-size:19px;color:var(--deep)">طريقة المتابعة</h2><div class="xs muted">حضور مباشر أو متابعة التسجيلات، لكل دورة. ويمكنك تغييرها مرة واحدة من صفحتك قبل أول مجلس.</div>' +
+   Object.keys(CK).map(k => '<div class="mrow" data-k="' + k + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>' + CK[k] + '</span><div class="seg2" style="min-width:220px"><button type="button" class="on" data-md="' + k + '" data-v="live">حضور مباشر</button><button type="button" data-md="' + k + '" data-v="rec">التسجيلات</button></div></div>').join('') +
+   '<div class="xs muted" id="grantNote" hidden>المنحة للحضور المباشر فقط.</div></div>' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">سهم العلم</h2><div class="small">ساهم بما تشاء في سهم العلم، فيُهدى به اشتراك لطالب علم يتعذّر عليه الدفع، والدالّ على الخير كفاعله.</div><input id="contrib" inputmode="numeric" placeholder="مبلغ المساهمة (اختياري)" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></div>' +
+  '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--deep)">يتعذّر عليك الدفع؟ اطلب منحة دراسية</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="small">المنح مساهمة من الأكاديمية لمن يتعذّر عليه دفع الاشتراك، وشرطها الالتزام بالحضور، والغياب مرتين في الدورة يلغي المنحة واشتراكك فيها.' + (r.sahm && r.sahm.left ? ' والمتاح من أسهم العلم الآن: ' + r.sahm.left + '.' : '') + '</div><div class="seg2"><button type="button" class="on" data-gr="">لا أحتاج منحة</button><button type="button" data-gr="half">منحة 50%</button><button type="button" data-gr="full">منحة كاملة</button></div><textarea id="grantWhy" rows="2" placeholder="اكتب ظرفك باختصار" hidden></textarea></div></details>' +
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px" id="subPay"><h2 style="font-size:19px;color:var(--deep)">الدفع</h2><div class="small">حوّل المبلغ المطلوب بإحدى الوسائل، ثم ارفع صورة الإيصال واكتب رقم العملية.</div>' + payHtml(r.pay) +
+   '<label class="fld" style="display:flex;flex-direction:column;gap:5px"><b>رقم العملية</b><input id="op" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></label>' +
+   '<label class="fld" style="display:flex;flex-direction:column;gap:5px"><b>صورة الإيصال</b><input id="rc" type="file" accept="image/*,application/pdf"></label></div>' +
+  '</div><div class="col"><div class="card" style="display:flex;flex-direction:column;gap:8px;position:sticky;top:80px"><h2 style="font-size:19px;color:var(--deep)">الملخّص</h2><div id="subSum" style="display:flex;flex-direction:column;gap:6px"></div>' +
+   '<details><summary style="cursor:pointer;font-weight:700;color:var(--deep)">سياسة الاسترداد</summary><div class="small" style="margin-top:6px">' + REFUND + '</div></details>' +
+   '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agree" style="width:18px;height:18px;margin-top:3px"><span class="small">قرأتُ سياسة الاسترداد ووافقتُ عليها</span></label>' +
+   '<button class="btn blue" id="subGo" type="button">أرسل الاشتراك</button><div id="subErr" class="err" hidden></div></div></div></div>';
+ if (Object.keys(own).length) { SEL.plan = 'courses'; }
+ paintPlans(); paintSum();
+}
+function paintPlans() { $$('#subPlans label').forEach(l => { const i = l.querySelector('input'); l.classList.toggle('on', i.checked); }); }
+async function sendSub() {
+ const t = selTotal(), err = $('#subErr'); err.hidden = true;
+ const fail = m => { err.textContent = m; err.hidden = false; };
+ if (!t) return fail(SUBERR.courses);
+ if (Q.preview) return fail('هذه معاينة للإدارة، ولا يُرسَل منها اشتراك.');
+ if (!$('#agree').checked) return fail(SUBERR.agree);
+ const data = { plan: SEL.plan === 'full' || t.all ? 'full' : 'courses', courses: SEL.courses, modes: SEL.modes, contrib: SEL.contrib, agree: true };
+ if (SEL.grant) { data.grant = { type: SEL.grant, why: $('#grantWhy').value }; if (data.grant.why.trim().length < 5) return fail(SUBERR.grantwhy); }
+ else {
+  data.op = $('#op').value.trim(); if (data.op.length < 4) return fail(SUBERR.op);
+  const f = $('#rc').files[0]; if (!f) return fail(SUBERR.receipt);
+  try { data.receipt = await fileData(f); } catch (e) { return fail(SUBERR[e.message] || SUBERR['receipt-type']); }
+ }
+ const b = $('#subGo'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
+ const r = await api({ action: 'subscribe', data: data });
+ b.disabled = false; b.textContent = 'أرسل الاشتراك';
+ if (!r.ok) return fail(SUBERR[r.err] || 'تعذّر الإرسال، حاول مرة أخرى.');
+ ME.subs = r.subs; location.hash = '#mine';
+}
+/* اشتراكي في «صفحتي» */
+function chipOf(s) { return s.status === 'مؤكد' ? 'ok' : /مرفوض|ملغى/.test(s.status) ? 'no' : 'wait'; }
+function subCardHtml() {
+ const subs = (ME && ME.subs) || [];
+ if (!subs.length) return (ME && ME.subOpen) ? '<div class="card today" style="display:flex;flex-direction:column;gap:8px"><b style="color:var(--deep);font-size:18px">الاشتراك في رمضان مفتوح الآن</b><a class="btn gold" href="#subscribe">اشترك الآن</a></div>' : '';
+ return subs.slice().reverse().map(s => {
+  const pay = (s.status === 'مرفوض' || s.status === 'منحة مقبولة: بانتظار الدفع');
+  return '<div class="card" style="display:flex;flex-direction:column;gap:8px" data-sub="' + esc(s.id) + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:var(--deep);font-size:18px">اشتراكك في رمضان</b><span class="chip ' + chipOf(s) + '">' + esc(s.status) + '</span></div>' +
+   '<div class="small">' + esc(s.names) + (s.full ? ' (البرنامج كاملًا)' : '') + '</div>' +
+   '<div class="xs muted">رقم الاشتراك ' + esc(s.id) + ' · ' + esc(s.disc) + ' · المطلوب ' + money(s.total, s.cur) + (+s.contrib ? ' (منها مساهمة ' + money(s.contrib, s.cur) + ' في سهم العلم)' : '') + '</div>' +
+   (s.status === 'قيد المراجعة' ? '<div class="small">يراجع فريق الماليات إيصالك، ويصلك التأكيد هنا بإذن الله.</div>' : '') +
+   (s.status === 'منحة قيد المراجعة' ? '<div class="small">طلب المنحة قيد المراجعة، ويصلك الرد هنا بإذن الله.</div>' : '') +
+   (pay ? '<div class="note">' + (s.status === 'مرفوض' ? 'لم يُقبل الإيصال. ارفع إيصالًا صحيحًا.' : 'قُبلت المنحة. حوّل ' + money(s.fees, s.cur) + ' ثم ارفع الإيصال.') + '</div>' + payHtml((Q && Q.pay) || ME.pay || []) + '<input data-op placeholder="رقم العملية" style="font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><input data-rc type="file" accept="image/*,application/pdf"><button type="button" class="btn blue" data-paysub="' + esc(s.id) + '">أرسل الإيصال</button><div class="err" data-perr hidden></div>' : '') +
+   ((s.late || s.status === 'مرفوض') && ME.fin ? '<div class="xs">للاستفسار عن الدفع: واتساب الماليات <a href="https://wa.me/2' + esc(ME.fin.replace(/^\+?2?/, '')) + '" target="_blank" rel="noopener" style="direction:ltr">' + esc(ME.fin) + '</a></div>' : '') +
+   (s.status === 'مؤكد' ? s.keys.map(k => '<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px"><b>' + CK[k] + '</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (s.groups[k] ? '<a class="btn tg" style="min-height:40px" target="_blank" rel="noopener" href="' + esc(s.groups[k]) + '">مجموعة الدورة على تيليجرام</a>' : '<span class="xs muted">يصلك رابط مجموعة الدورة هنا قريبًا بإذن الله.</span>') + '<span class="xs">' + (s.modes[k] === 'rec' ? 'متابعة التسجيلات' : 'حضور مباشر') + '</span>' + (s.canChange[k] ? '<button type="button" class="skip" data-chmode="' + esc(s.id) + '" data-k="' + k + '">غيّر إلى ' + (s.modes[k] === 'rec' ? 'الحضور المباشر' : 'التسجيلات') + ' (مرة واحدة)</button>' : '') + '</div></div>').join('') : '') +
+   (['مؤكد', 'قيد المراجعة'].indexOf(s.status) > -1 ? (s.refundAt ? '<div class="xs muted">طلبتَ الاعتذار والاسترداد، وتتواصل معك الماليات.</div>' : '<details><summary class="xs" style="cursor:pointer;color:var(--muted)">اعتذار واسترداد</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><div class="xs">' + REFUND + '</div><textarea data-why rows="2" placeholder="سبب الاعتذار (اختياري)"></textarea><button type="button" class="btn line" style="min-height:40px" data-refund="' + esc(s.id) + '">أرسل طلب الاسترداد</button></div></details>') : '') +
+   '</div>';
+ }).join('');
+}
+function renderSubCard() {
+ const mm = $('#mineMain'); if (!mm || !(ME && ME.registered)) return;
+ const old = $('#subCards'); if (old) old.remove();
+ const h = subCardHtml(); if (!h) return;
+ mm.insertAdjacentHTML('afterbegin', '<div id="subCards" class="col">' + h + '</div>');
+}
+const _rm5 = renderMine; renderMine = function () { _rm5(); renderSubCard(); };
+/* رمضان: دوراتي وتسجيلاتها */
+let RP = null, RW = null;
+async function renderRam() {
+ const body = $('#ramBody'); if (!body) return;
+ const old = $('#ramMine'); if (old) old.remove();
+ const ok = ((ME && ME.subs) || []).some(s => s.status === 'مؤكد');
+ let h = '';
+ if (ME && ME.registered && ME.maqraa) h += '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="color:var(--deep)">المقرأة الرمضانية (مجانية)</b><a class="btn tg" style="min-height:40px" target="_blank" rel="noopener" href="' + esc(ME.maqraa) + '">مجموعة المقرأة على تيليجرام</a></div>';
+ if (ME && ME.subOpen && !ok) h += '<a class="btn gold" href="#subscribe">اشترك في مجالس رمضان</a>';
+ if (ok || (ME && ME.admin)) h += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">تسجيلات مجالسك</h2><div id="recBox" class="small muted">جارٍ التحميل…</div></div>';
+ if (!h) return;
+ body.insertAdjacentHTML('afterbegin', '<div id="ramMine" class="col">' + h + '</div>');
+ if (!(ok || (ME && ME.admin))) return;
+ const r = await api({ action: 'recs' });
+ const rb = $('#recBox'); if (!rb) return;
+ if (!r.ok) { rb.textContent = 'تعذّر التحميل.'; return; }
+ const ks = Object.keys(r.mine || {});
+ rb.innerHTML = ks.map(k => '<div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--deep)">' + CK[k] + '</b>' + ((r.recs[k] || []).length ? '<div class="ls">' + r.recs[k].map(x => '<a href="#" class="li" data-rec="' + k + '|' + esc(x.n) + '|' + esc(x.video) + '"><span class="d ' + (x.watch >= 75 ? 'done' : 'now') + '">' + (x.watch >= 75 ? '✓' : '▶') + '</span><span style="flex:1"><span class="tt" style="display:block">المجلس ' + esc(x.n) + (x.title ? ': ' + esc(x.title) : '') + '</span><span class="mm">' + esc(x.date) + '</span></span></a>').join('') + '</div>' : '<div class="xs muted">تُضاف التسجيلات هنا بعد كل مجلس بإذن الله.</div>') + '</div>').join('') + '<div id="recPlayer"></div>';
+}
+async function playRec(k, n, vid) {
+ const box = $('#recPlayer'); if (!box || !vid) return;
+ if (RW) { clearInterval(RW); RW = null; } try { RP && RP.destroy && RP.destroy(); } catch (e) {}
+ box.innerHTML = '<div class="vid" style="margin-top:10px"><div id="rplay"></div></div>';
+ box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+ await loadYT();
+ let sent = 0;
+ RP = new YT.Player('rplay', { host: 'https://www.youtube-nocookie.com', videoId: vid, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, hl: 'ar' } });
+ RW = setInterval(() => { try { const d = RP.getDuration(), c = RP.getCurrentTime(); if (!d) return; const p = RP.getPlayerState() === 0 ? 100 : [100, 75, 50, 25].find(x => c / d * 100 >= x - (x === 100 ? 2 : 0)) || 0; if (p > sent) { sent = p; api({ action: 'rtrack', course: k, n: n, p: p }); } } catch (e) {} }, 3000);
+}
+/* لوحة الإدارة */
+async function openAdmin() {
+ const box = $('#admBox'); box.innerHTML = '<div class="card">جارٍ التحميل…</div>';
+ const d = await api({ action: 'dash' });
+ if (!d.ok) { box.innerHTML = '<div class="card">لا تملك صلاحية لوحة الإدارة.</div>'; return; }
+ const kv = o => Object.keys(o || {}).sort((a, b) => o[b] - o[a]).map(k => '<div class="kvr"><span>' + esc(k) + '</span><b>' + o[k] + '</b></div>').join('') || '<div class="kvr muted">لا شيء بعد</div>';
+ const S = d.subs, sm = S.sums;
+ box.innerHTML = '<h1 style="font-family:Amiri,serif;font-size:clamp(28px,3.6vw,38px);color:var(--deep)">لوحة الإدارة</h1><div class="xs muted">آخر تحديث ' + esc(d.at) + ' · <a href="#admin" data-reload>تحديث</a></div>' +
+  '<div class="kp" style="margin:14px 0"><div>المسجّلون<b>' + d.reg.total + '</b><span class="xs muted">اليوم ' + d.reg.today + ' · خارج مصر ' + d.reg.out + '</span></div><div>بدأوا شعبان<b>' + d.shaban.started + '</b><span class="xs muted">من ' + d.reg.total + '</span></div><div>أتمّوا 75%<b>' + d.shaban.comp + '</b><span class="xs muted">من ' + d.shaban.pub + ' درسًا منشورًا</span></div><div>متأخرون<b>' + d.behindN + '</b><span class="xs muted">درسان فأكثر</span></div><div>أسئلة بلا رد<b>' + d.asks.pending + '</b></div><div>اشتراكات مؤكدة<b>' + (S.status['مؤكد'] || 0) + '</b><span class="xs muted">' + money(sm.egp) + ' + ' + sm.usd + '$</span></div></div>' +
+  '<div class="grid-main"><div class="col">' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">دروس شعبان</h2><div class="scr"><table class="tbl"><tr><th>الدرس</th><th>فتحوه</th><th>شاهدوا 75%</th><th>أتمّوه</th><th>متوسط الأسئلة</th></tr>' + (d.shaban.per.map(x => '<tr><td>' + esc(x.id) + '. ' + esc(x.title) + '</td><td>' + x.opened + '</td><td>' + x.w75 + '</td><td>' + x.done + '</td><td>' + (x.quiz == null ? '—' : x.quiz + ' / 3') + '</td></tr>').join('') || '<tr><td colspan="5" class="muted">لم يُنشر درس بعد</td></tr>') + '</table></div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">المتأخرون (' + d.behindN + ')</h2><div class="xs muted">من عليه درسان أو أكثر مفتوحان منذ يومين ولم يتمّهما، للتواصل معه ومساعدته.</div><div class="scr"><table class="tbl"><tr><th>الاسم</th><th>تيليجرام</th><th>الموبايل</th><th>متأخر</th><th>أتمّ</th><th>آخر نشاط</th><th>السبب</th></tr>' + (d.behind.map(x => '<tr><td>' + esc(x.name) + '<div class="xs muted">' + esc(x.code) + '</div></td><td>' + (/^@\w{4,}$/.test(x.tg) ? '<a target="_blank" rel="noopener" href="https://t.me/' + esc(x.tg.slice(1)) + '">' + esc(x.tg) + '</a>' : esc(x.tg)) + '</td><td style="direction:ltr">' + esc(x.phone) + '</td><td>' + x.late + '</td><td>' + x.done + '</td><td>' + esc(x.last || '—') + '</td><td>' + esc(x.why || '—') + '</td></tr>').join('') || '<tr><td colspan="7" class="muted">لا متأخرين</td></tr>') + '</table></div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">أسئلة تنتظر رد اللجنة العلمية (' + d.asks.pending + ')</h2><div class="xs muted">الرد يُكتب في تبويب «أسئلة الطلاب» في الشيت.</div><div class="scr"><table class="tbl"><tr><th>الدرس</th><th>السؤال</th><th>التاريخ</th></tr>' + (d.asks.list.map(x => '<tr><td>' + esc(x.lesson) + '</td><td>' + esc(x.q) + '</td><td>' + esc(x.at) + '</td></tr>').join('') || '<tr><td colspan="3" class="muted">لا أسئلة</td></tr>') + '</table></div></div>' +
+  '</div><div class="col">' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">الاشتراكات</h2><div>' + kv(S.status) + '</div><div class="small" style="margin-top:8px">المؤكد: ' + money(sm.egp) + ' و' + sm.usd + '$ · سهم العلم: ' + money(sm.cEgp) + ' و' + sm.cUsd + '$</div><div class="small">الدورات: ' + Object.keys(CK).map(k => CK[k] + ' ' + (S.courses[k] || 0)).join(' · ') + '</div><div class="small">طلبات استرداد مفتوحة: ' + S.refunds + ' · أسهم العلم المتاحة: ' + S.sahm.left + ' (من ' + S.sahm.made + ')</div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">نيّة رمضان</h2><div>' + kv(d.reg.intent) + '</div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">من أين عرفونا؟</h2><div>' + kv(d.reg.src) + '</div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">«ما الذي أخّرك؟»</h2><div>' + kv(d.lateWhy) + '</div></div>' +
+  '<div class="card"><h2 style="font-size:19px;color:var(--deep)">«كيف وجدت استعمال الموقع؟»</h2><div>' + kv(d.ux) + '</div></div>' +
+  '</div></div>';
+}
+document.addEventListener('click', async e => {
+ const t = e.target;
+ if (t.closest('[data-reload]')) { e.preventDefault(); openAdmin(); return; }
+ const cp = t.closest('[data-copyv]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copyv); cp.textContent = 'نُسخ ✓'; } catch (x) {} return; }
+ const md = t.closest('[data-md]'); if (md) { SEL.modes[md.dataset.md] = md.dataset.v; md.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === md)); return; }
+ const gr = t.closest('[data-gr]'); if (gr) { SEL.grant = gr.dataset.gr; gr.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === gr)); $('#grantWhy').hidden = !SEL.grant; paintSum(); return; }
+ if (t.closest('#subGo')) { sendSub(); return; }
+ const ps = t.closest('[data-paysub]');
+ if (ps) { const c = ps.closest('[data-sub]'), er = c.querySelector('[data-perr]'); er.hidden = true; const op = c.querySelector('[data-op]').value.trim(); const f = c.querySelector('[data-rc]').files[0];
+  if (op.length < 4) { er.textContent = SUBERR.op; er.hidden = false; return; } if (!f) { er.textContent = SUBERR.receipt; er.hidden = false; return; }
+  let rc; try { rc = await fileData(f); } catch (x) { er.textContent = SUBERR[x.message] || SUBERR['receipt-type']; er.hidden = false; return; }
+  ps.disabled = true; const r = await api({ action: 'pay', id: ps.dataset.paysub, op: op, receipt: rc }); ps.disabled = false;
+  if (!r.ok) { er.textContent = SUBERR[r.err] || 'تعذّر الإرسال.'; er.hidden = false; return; } ME.subs = r.subs; renderSubCard(); return; }
+ const ch = t.closest('[data-chmode]'); if (ch) { ch.disabled = true; const r = await api({ action: 'mode', id: ch.dataset.chmode, course: ch.dataset.k }); if (r.ok) { ME.subs = r.subs; renderSubCard(); } else ch.disabled = false; return; }
+ const rf = t.closest('[data-refund]'); if (rf) { rf.disabled = true; const why = rf.closest('[data-sub]').querySelector('[data-why]').value; const r = await api({ action: 'refund', id: rf.dataset.refund, why: why }); if (r.ok) { ME.subs = r.subs; renderSubCard(); } else rf.disabled = false; return; }
+ const rc = t.closest('[data-rec]'); if (rc) { e.preventDefault(); const [k, n, v] = rc.dataset.rec.split('|'); playRec(k, n, v); return; }
+});
+document.addEventListener('change', e => {
+ const i = e.target;
+ if (i.closest && i.closest('#subPlans')) {
+  if (i.name === 'plan') { SEL.plan = 'full'; SEL.courses = []; $$('#subPlans input[name=c]').forEach(x => x.checked = false); }
+  else { SEL.courses = $$('#subPlans input[name=c]:checked').map(x => x.value); SEL.plan = SEL.courses.length ? 'courses' : 'full'; const p = $('#subPlans input[name=plan]'); if (p) p.checked = !SEL.courses.length && !p.disabled; }
+  paintPlans(); paintSum();
+ }
+});
+document.addEventListener('input', e => { if (e.target.id === 'contrib') { SEL.contrib = e.target.value; paintSum(); } });
 function myLink() { return ME && ME.profile ? SITE + '?ref=' + ME.profile.code : SITE; }
 function setMe(r) {
  setTimeout(() => { try { renderDisc(); } catch (e) {} }, 0);
