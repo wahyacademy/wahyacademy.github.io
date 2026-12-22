@@ -305,6 +305,13 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 .chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.wait{background:#fff7e0;color:var(--gold-ink)}.chip.no{background:#fde8e8;color:var(--bad)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}.tbl th{color:var(--muted);font-weight:600}
 .scr{overflow-x:auto}.kvr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 2px;font-size:14px}.kvr b{color:var(--deep)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kp>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.kp b{display:block;font-size:24px;color:var(--deep)}
+.pmc{display:flex;flex-wrap:wrap;gap:8px}.pmc button{flex:1 1 40%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:16px;color:var(--deep);cursor:pointer}.pmc button.on{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.amt{text-align:center;background:var(--deep);color:#fff;border-radius:16px;padding:18px 14px;display:flex;flex-direction:column;gap:4px}.amt b{font-size:clamp(32px,9vw,44px);color:var(--gold);line-height:1.2}
+.stp{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--deep)}.stp i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.ban{display:flex;gap:8px 12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;font-weight:700;text-align:center;font-size:15px}
+.ban.wait{background:#fff7e0;color:var(--gold-ink)}.ban.ok{background:var(--ok-soft);color:var(--ok)}.ban.no{background:#fde8e8;color:var(--bad)}.ban.act{background:var(--gold);color:var(--deep)}
+.ban a{color:inherit;text-decoration:underline}.ban button{border:0;background:transparent;font:inherit;font-size:20px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
+.done-big{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:26px 18px}.done-big .ck{width:76px;height:76px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:42px;font-weight:700}
 </style>
 <section class="view" id="v-subscribe"><div class="band" style="padding-top:22px"><div class="wrap" style="max-width:900px" id="subBox"></div></div></section>
 <section class="view" id="v-admin"><div class="band" style="padding-top:22px"><div class="wrap" id="admBox"></div></div></section>
@@ -967,6 +974,7 @@ function route() {
  if (h === 'admin') openAdmin();
  if (h === 'ramadan') renderRam();
  if (h === 'mine') renderSubCard();
+ renderBan();
  if (h === 'lessons' || h === 'mine') renderLearn();
  window.scrollTo(0, 0);
 }
@@ -1364,7 +1372,7 @@ async function openSub() {
  if (Object.keys(own).length >= 3 || own.full) { box.innerHTML = head + '<div class="card">أنت مشترك في البرنامج كاملًا. تابع اشتراكك من <a href="#mine">صفحتي</a>.</div>'; return; }
  const optRow = (k, nm, o, extra) => '<label data-pl="' + k + '" class="' + (own[k] ? 'off' : '') + '"><input type="' + (k === 'full' ? 'radio' : 'checkbox') + '" name="' + (k === 'full' ? 'plan' : 'c') + '" value="' + k + '"' + (k === 'full' && !Object.keys(own).length ? ' checked' : '') + (own[k] || (k === 'full' && Object.keys(own).length) ? ' disabled' : '') + '><span><b style="color:var(--deep)">' + nm + '</b>' + (extra || '') + (own[k] ? '<div class="xs muted">مشترك فيها</div>' : '') + '</span><span class="pr">' + (o.base > o.total ? '<s>' + money(o.base, r.cur) + '</s><br>' : '') + money(o.total, r.cur) + '</span></label>';
  const el = r.elig;
- box.innerHTML = head + (r.preview ? '<div class="pvw">معاينة الإدارة: الأسعار بالجنيه وبخصم الحجز المبكر فقط، ولا يُرسَل منها اشتراك.</div>' : '') +
+ box.innerHTML = head + '<div id="subS1">' + (r.preview ? '<div class="pvw">معاينة الإدارة: الأسعار بالجنيه وبخصم الحجز المبكر فقط، ولا يُرسَل منها اشتراك.</div>' : '') +
   (active.length ? '<div class="note" style="margin:8px 0">لك اشتراك سابق، وتجده في <a href="#mine">صفحتي</a>. ويمكنك هنا إضافة دورة أخرى.</div>' : '') +
   '<div class="grid-main" style="margin-top:12px"><div class="col">' +
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px;color:var(--deep)">اختر اشتراكك</h2><div class="pl" id="subPlans">' +
@@ -1377,13 +1385,8 @@ async function openSub() {
    '<div class="xs muted" id="grantNote" hidden>المنحة للحضور المباشر فقط.</div></div>' +
   '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">سهم العلم</h2><div class="small">ساهم بما تشاء في سهم العلم، فيُهدى به اشتراك لطالب علم يتعذّر عليه الدفع، والدالّ على الخير كفاعله.</div><input id="contrib" inputmode="numeric" placeholder="مبلغ المساهمة (اختياري)" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></div>' +
   '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--deep)">يتعذّر عليك الدفع؟ اطلب منحة دراسية</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="small">المنح مساهمة من الأكاديمية لمن يتعذّر عليه دفع الاشتراك، وشرطها الالتزام بالحضور، والغياب مرتين في الدورة يلغي المنحة واشتراكك فيها.' + (r.sahm && r.sahm.left ? ' والمتاح من أسهم العلم الآن: ' + r.sahm.left + '.' : '') + '</div><div class="seg2"><button type="button" class="on" data-gr="">لا أحتاج منحة</button><button type="button" data-gr="half">منحة 50%</button><button type="button" data-gr="full">منحة كاملة</button></div><textarea id="grantWhy" rows="2" placeholder="اكتب ظرفك باختصار" hidden></textarea></div></details>' +
-  '<div class="card" style="display:flex;flex-direction:column;gap:10px" id="subPay"><h2 style="font-size:19px;color:var(--deep)">الدفع</h2><div class="small">حوّل المبلغ المطلوب بإحدى الوسائل، ثم ارفع صورة الإيصال واكتب رقم العملية.</div>' + payHtml(r.pay) +
-   '<label class="fld" style="display:flex;flex-direction:column;gap:5px"><b>رقم العملية</b><input id="op" style="font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></label>' +
-   '<label class="fld" style="display:flex;flex-direction:column;gap:5px"><b>صورة الإيصال</b><input id="rc" type="file" accept="image/*,application/pdf"></label></div>' +
   '</div><div class="col"><div class="card" style="display:flex;flex-direction:column;gap:8px;position:sticky;top:80px"><h2 style="font-size:19px;color:var(--deep)">الملخّص</h2><div id="subSum" style="display:flex;flex-direction:column;gap:6px"></div>' +
-   '<details><summary style="cursor:pointer;font-weight:700;color:var(--deep)">سياسة الاسترداد</summary><div class="small" style="margin-top:6px">' + REFUND + '</div></details>' +
-   '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agree" style="width:18px;height:18px;margin-top:3px"><span class="small">قرأتُ سياسة الاسترداد ووافقتُ عليها</span></label>' +
-   '<button class="btn blue" id="subGo" type="button">أرسل الاشتراك</button><div id="subErr" class="err" hidden></div></div></div></div>';
+   '<button class="btn blue" id="subNext" type="button">متابعة للدفع ←</button><div id="subErr1" class="err" hidden></div></div></div></div></div><div id="subS2" hidden></div>';
  if (Object.keys(own).length) { SEL.plan = 'courses'; }
  paintPlans(); paintSum();
 }
@@ -1405,7 +1408,7 @@ async function sendSub() {
  const r = await api({ action: 'subscribe', data: data });
  b.disabled = false; b.textContent = 'أرسل الاشتراك';
  if (!r.ok) return fail(SUBERR[r.err] || 'تعذّر الإرسال، حاول مرة أخرى.');
- ME.subs = r.subs; location.hash = '#mine';
+ ME.subs = r.subs; showDone(r.id, t); renderBan();
 }
 /* اشتراكي في «صفحتي» */
 function chipOf(s) { return s.status === 'مؤكد' ? 'ok' : /مرفوض|ملغى/.test(s.status) ? 'no' : 'wait'; }
@@ -1509,6 +1512,83 @@ document.addEventListener('change', e => {
  }
 });
 document.addEventListener('input', e => { if (e.target.id === 'contrib') { SEL.contrib = e.target.value; paintSum(); } });
+
+/* ===== صفحة الدفع المنفصلة ===== */
+function pmHtml(pay) {
+ if (!pay || !pay.length) return '<div class="note">تُضاف وسائل الدفع هنا قريبًا بإذن الله.</div>';
+ return '<div class="pmc">' + pay.map((m, i) => '<button type="button" data-pm="' + i + '">' + esc(m.n) + '</button>').join('') + '</div><div id="pmBox" class="small muted">اختر الوسيلة الأنسب لك، وكل الوسائل متاحة داخل مصر وخارجها.</div>';
+}
+function goPay() {
+ const t = selTotal(), err = $('#subErr1'); err.hidden = true;
+ const fail = m => { err.textContent = m; err.hidden = false; };
+ if (!t) return fail(SUBERR.courses);
+ if (Q.preview) return fail('هذه معاينة للإدارة، ولا يُرسَل منها اشتراك.');
+ if (SEL.grant && $('#grantWhy').value.trim().length < 5) return fail(SUBERR.grantwhy);
+ if (String(SEL.contrib).trim() && !/^[\d٠-٩]{1,7}$/.test(String(SEL.contrib).trim())) return fail(SUBERR.contrib);
+ const names = SEL.plan === 'full' || t.all ? 'البرنامج كاملًا (الدورات الثلاث)' : SEL.courses.map(k => CK[k]).join('، ');
+ const s2 = $('#subS2');
+ s2.innerHTML = '<div style="display:flex;flex-direction:column;gap:14px;margin-top:12px"><button type="button" class="skip" id="subBack" style="align-self:flex-start">→ رجوع لتعديل اختيارك</button>' +
+  (SEL.grant
+   ? '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">طلب ' + (SEL.grant === 'full' ? 'منحة كاملة' : 'منحة 50%') + '</h2><div class="small"><b>' + esc(names) + '</b></div><div class="small">لا تحويل الآن. تراجع الإدارة طلبك، ويظهر لك الرد أعلى الموقع وفي صفحتك بإذن الله.' + (SEL.grant === 'half' ? ' فإن قُبل حوّلتَ نصف الرسوم (' + money(t.fee, Q.cur) + ') ورفعتَ الإيصال من صفحتك.' : '') + '</div></div>'
+   : '<div class="amt"><span>المطلوب تحويله</span><b>' + money(t.total, Q.cur) + '</b><span class="xs" style="color:#dfe7f2">' + esc(names) + (t.contrib ? ' + مساهمة ' + money(t.contrib, Q.cur) + ' في سهم العلم' : '') + '</span></div>' +
+     '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="stp"><i>1</i><b>اختر وسيلة الدفع وحوّل المبلغ</b></div>' + pmHtml(Q.pay) + '</div>' +
+     '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="stp"><i>2</i><b>بعد التحويل: ارفع الإيصال</b></div>' +
+      '<label style="display:flex;flex-direction:column;gap:5px"><b class="small">رقم العملية (من رسالة التحويل)</b><input id="op" inputmode="text" style="font:inherit;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px"></label>' +
+      '<label style="display:flex;flex-direction:column;gap:5px"><b class="small">صورة الإيصال أو لقطة شاشة التحويل</b><input id="rc" type="file" accept="image/*,application/pdf"></label></div>') +
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="stp"><i>' + (SEL.grant ? '1' : '3') + '</i><b>' + (SEL.grant ? 'أرسل طلبك' : 'أرسل الاشتراك') + '</b></div>' +
+   '<details><summary style="cursor:pointer;font-weight:700;color:var(--deep)">سياسة الاسترداد</summary><div class="small" style="margin-top:6px">' + REFUND + '</div></details>' +
+   '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agree" style="width:18px;height:18px;margin-top:3px"><span class="small">قرأتُ سياسة الاسترداد ووافقتُ عليها</span></label>' +
+   '<button class="btn blue" id="subGo" type="button">' + (SEL.grant ? 'أرسل طلب المنحة' : 'أرسل الاشتراك') + '</button><div id="subErr" class="err" hidden></div></div></div>';
+ $('#subS1').hidden = true; s2.hidden = false; window.scrollTo(0, 0);
+}
+function pickPm(i) {
+ const m = (Q.pay || [])[+i], t = selTotal(); if (!m || !t) return;
+ $$('#subS2 [data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === String(i)));
+ const amt = '<b>' + money(t.total, Q.cur) + '</b>';
+ $('#pmBox').className = '';
+ $('#pmBox').innerHTML = '<div class="pm"><div style="flex-direction:column;align-items:stretch;gap:10px">' +
+  (m.link ? '<span class="small">حوّل ' + amt + ' عن طريق ' + esc(m.n) + ' من صفحة الدفع:</span><a class="btn blue" target="_blank" rel="noopener" href="' + esc(m.v) + '">افتح صفحة الدفع ↗</a>'
+          : '<span class="small">حوّل ' + amt + ' إلى رقم ' + esc(m.n) + ':</span><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b style="direction:ltr;font-size:22px;color:var(--deep)">' + esc(m.v) + '</b><button type="button" class="btn line" style="min-height:40px" data-copyv="' + esc(m.v) + '">انسخ الرقم</button></div>') +
+  '</div></div><div class="xs muted" style="margin-top:6px">بعد التحويل احفظ لقطة شاشة للإيصال، وارجع إلى هذه الصفحة للخطوة الثانية.</div>';
+}
+function showDone(id, t) {
+ const g = SEL.grant;
+ $('#subBox').innerHTML = '<div class="card done-big"><div class="ck">✓</div><h1 style="font-family:Amiri,serif;color:var(--deep);font-size:clamp(28px,7vw,36px)">' + (g ? 'تم استلام طلب منحتك' : 'تم استلام اشتراكك') + '</h1>' +
+  '<div>رقم الاشتراك: <b style="direction:ltr">' + esc(id) + '</b></div>' + (g ? '' : '<div>المبلغ المحوَّل: <b>' + money(t.total, Q.cur) + '</b></div>') +
+  '<div class="small" style="max-width:520px">' + (g ? 'تراجع الإدارة طلبك، ويظهر لك الرد أعلى الموقع وفي صفحتك بإذن الله.' : 'يراجع فريق الماليات الإيصال، ويُؤكَّد اشتراكك خلال 24 ساعة بإذن الله. ويظهر لك التأكيد أعلى الموقع وفي صفحتك، ومعه رابط مجموعة كل دورة.') + '</div>' +
+  '<a class="btn blue" href="#mine">اذهب إلى صفحتي</a></div>';
+ window.scrollTo(0, 0);
+}
+/* ===== شريط حالة الاشتراك أعلى الموقع ===== */
+function renderBan() {
+ let b = $('#subBan');
+ if (!b) { const h = document.querySelector('header.top'); if (!h) return; h.insertAdjacentHTML('afterend', '<div id="subBan"></div>'); b = $('#subBan'); }
+ const subs = (ME && ME.registered && ME.subs) || [];
+ const L = s => s.slice().reverse();
+ const seen = s => store.get('ban-' + s.id + '-' + s.status);
+ const link = (t, h) => ' <a href="' + (h || '#mine') + '">' + t + '</a>';
+ const x = s => '<button type="button" data-banx="' + esc(s.id + '-' + s.status) + '" aria-label="إغلاق">×</button>';
+ let s, html = '';
+ if ((s = L(subs).find(z => z.status === 'مرفوض'))) html = '<div class="ban no">لم يُقبل إيصال اشتراكك (' + esc(s.id) + ')، فنرجو رفع إيصال صحيح.' + link('ارفعه من صفحتك') + '</div>';
+ else if ((s = L(subs).find(z => z.status === 'منحة مقبولة: بانتظار الدفع'))) html = '<div class="ban act">قُبلت منحتك! أكمل اشتراكك بتحويل ' + money(s.fees, s.cur) + ' ورفع الإيصال.' + link('من صفحتك') + '</div>';
+ else if ((s = L(subs).find(z => z.status === 'مؤكد' && !seen(z)))) html = '<div class="ban ok">✓ تم تأكيد اشتراكك في ' + esc(s.names) + '، مرحبًا بك في مجالس رمضان.' + link('روابط المجموعات في صفحتك') + x(s) + '</div>';
+ else if ((s = L(subs).find(z => z.status === 'منحة مرفوضة' && !seen(z)))) html = '<div class="ban no">نعتذر، لم تُقبل المنحة هذه المرة، ويمكنك الاشتراك بالسعر المتاح لك.' + link('الاشتراك', '#subscribe') + x(s) + '</div>';
+ else if ((s = L(subs).find(z => z.status === 'قيد المراجعة'))) html = '<div class="ban wait">استلمنا اشتراكك (' + esc(s.id) + ')، ويُؤكَّد خلال 24 ساعة بإذن الله.' + link('تفاصيله في صفحتك') + '</div>';
+ else if ((s = L(subs).find(z => z.status === 'منحة قيد المراجعة'))) html = '<div class="ban wait">استلمنا طلب منحتك، ويصلك الرد هنا وفي صفحتك بإذن الله.</div>';
+ b.innerHTML = html;
+}
+const _rsc6 = renderSubCard; renderSubCard = function () { _rsc6(); renderBan(); if (ME && ME.registered) { if (hasSub6()) { store.set('step-intent', '1'); renderSteps(); } renderSeat(); } };
+/* «مقعدك في رمضان» وخطوة النية لا تظهران لمن اشترك */
+const hasSub6 = () => ((ME && ME.subs) || []).some(s => s.status !== 'ملغى');
+const _rs6 = renderSeat; renderSeat = function () { const el = $('#seatCard'); if (hasSub6()) { if (el) el.hidden = true; return; } if (el) el.hidden = false; _rs6(); };
+const _rm6 = renderMine; renderMine = function () { if (hasSub6()) store.set('step-intent', '1'); _rm6(); };
+document.addEventListener('click', e => {
+ const t = e.target;
+ if (t.closest('#subNext')) { goPay(); return; }
+ if (t.closest('#subBack')) { $('#subS2').hidden = true; $('#subS1').hidden = false; window.scrollTo(0, 0); return; }
+ const pm = t.closest('[data-pm]'); if (pm) { pickPm(pm.dataset.pm); return; }
+ const bx = t.closest('[data-banx]'); if (bx) { store.set('ban-' + bx.dataset.banx, '1'); renderBan(); return; }
+});
 function myLink() { return ME && ME.profile ? SITE + '?ref=' + ME.profile.code : SITE; }
 function setMe(r) {
  setTimeout(() => { try { renderDisc(); } catch (e) {} }, 0);
