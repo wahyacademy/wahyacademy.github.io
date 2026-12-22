@@ -929,7 +929,8 @@ function route() {
  if (h === 'subscribe') h = 'ramadan';
  let LID = ''; const lm = (location.hash || '').match(/^#lesson-(.+)$/); if (lm) { LID = decodeURIComponent(lm[1]); h = 'lesson'; }
  if (h === 'lesson' && !LID) h = 'lessons';
- if (h === 'lesson' && !(ME && ME.registered)) h = 'register';
+ if (h === 'lesson' && !(ME && (ME.registered || ME.admin))) h = 'register';
+ if ((h === 'mine' || h === 'register') && ME && ME.admin && !ME.registered) h = 'lessons';
  if (h !== 'lesson') stopWatch();
  if (h === 'mine' && !(ME && ME.registered)) h = 'register';
  if (h === 'register' && ME && ME.registered) h = 'mine';
@@ -941,7 +942,7 @@ function route() {
  $('#moreSheet').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded','false');
  $('#bnav').style.display = h === 'register' ? 'none' : '';
  document.querySelector('.tabs').style.display = h === 'register' ? 'none' : '';
- $('#who').innerHTML = ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
+ $('#who').innerHTML = ME && ME.admin && !ME.registered ? '<span>الإدارة</span><a href="#home" id="logout">تسجيل الخروج</a>' : ME && ME.registered ? '<span>' + esc(first(ME.profile.name)) + '</span><a href="#home" id="logout">تسجيل الخروج</a>' : (h === 'register' || h === 'home' ? '' : '<a class="btn gold" href="#register" style="min-height:40px;padding:0 14px;font-size:14px">سجّل الآن</a>');
  if (h === 'register') showRegister();
  if (h === 'invite') { const on = !!(ME && ME.registered); $('#invPersonal').hidden = !on; $('#invLogin').hidden = on; }
  if (h === 'lesson') openLesson(LID);
@@ -1207,7 +1208,7 @@ async function openLesson(id) {
  const qs = l.qs.map((q, qi) => '<div style="margin-top:14px" data-qi="' + qi + '"><b>' + (qi + 1) + '. ' + esc(q.q) + '</b>' + q.o.map((o, oi) => '<button type="button" class="opt" data-q="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>').join('') + '</div>').join('');
  const nx = r.next;
  box.innerHTML = back +
-  (l.open ? '' : '<div class="pvw" style="margin-top:10px">معاينة للمسئول: هذا الدرس ' + (l.draft ? 'مسودة لم تعتمدها اللجنة العلمية بعد، ولا يظهر للطلاب.' : 'معتمد، ولا يراه الطلاب قبل موعده.') + ' ومراجعتك لا تُسجَّل في التعلّم.</div>') +
+  (ME.admin ? '<div class="pvw" style="margin-top:10px">معاينة الإدارة: ' + (l.open ? 'هذا الدرس مفتوح للطلاب.' : l.draft ? 'هذا الدرس مسودة لم تعتمدها اللجنة العلمية بعد، ولا يظهر للطلاب.' : 'هذا الدرس معتمد، ولا يراه الطلاب قبل موعده.') + ' ومراجعتك لا تُسجَّل في التعلّم.</div>' : '') +
   (l.vpending && ME.admin ? '<div class="pvw" style="margin-top:10px">الفيديو مرفوع في ملف المونتاج ولم يُعتمد للنشر بعد، فلا يراه الطلاب حتى تصير حالته «معتمد للنشر».</div>' : '') +
   '<div style="margin:10px 0 16px"><div class="xs" style="color:var(--gold-ink);font-weight:700">' + lLabel(l.id) + ' · ' + esc(AXN[l.axis] || l.axis) + '</div><h1 style="font-family:Amiri,serif;font-size:clamp(28px,4vw,40px);color:var(--deep)">' + esc(l.title) + '</h1><div class="small muted">' + [esc(l.sheikh), hDate(l.id, l.date), l.mins ? 'نحو ' + esc(l.mins) + ' دقيقة' : ''].filter(Boolean).join(' · ') + '</div></div>' +
   '<div class="grid-main"><div class="col">' +
@@ -1219,7 +1220,7 @@ async function openLesson(id) {
   '</div><div class="col">' +
   (l.ward ? '<div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">ورد هذا الدرس</h2><p style="margin:0">' + esc(l.ward) + '</p><textarea id="wardNote" rows="2" placeholder="اكتب هنا إن أحببت">' + esc(st.note || '') + '</textarea><button class="btn ' + (st.ward ? 'teal' : 'line') + '" id="wardBtn" type="button" style="width:100%">' + (st.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد') + '</button></div>' : '') +
   (nx ? '<div class="card" style="background:var(--deep);color:#fff;border-color:var(--deep)"><div class="xs" style="color:var(--gold);font-weight:700">' + (/^م/.test(nx.id) ? 'المقطع التالي' : 'الدرس التالي') + '</div><div style="font-family:Amiri,serif;font-size:22px;margin:4px 0">' + esc(nx.title) + '</div>' + (nx.open || (ME.admin) ? '<a class="btn gold" href="#lesson-' + encodeURIComponent(nx.id) + '" style="min-height:40px">افتحه</a>' : '<div class="xs" style="color:#e5eef7">يُفتح صباح ' + hDate(nx.id, nx.date) + '، ويصلك تنبيهه في مجموعة تيليجرام.</div>') + '</div>' : '') +
-  '<details class="card"' + (r.asks.length ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--deep);min-height:30px">عندك سؤال عن هذا الدرس؟</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div id="askList">' + asksHtml(r.asks) + '</div><label for="askTxt" class="xs muted">يصل سؤالك إلى مشرفي البرنامج، ويظهر الردّ هنا لك وحدك.</label><textarea id="askTxt" rows="3" maxlength="600" placeholder="اكتب سؤالك هنا"></textarea><button type="button" class="btn line" id="askSend">أرسل السؤال</button><div id="askMsg"></div></div></details>' +
+  (ME.admin ? '' : '<details class="card"' + (r.asks.length ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--deep);min-height:30px">عندك سؤال عن هذا الدرس؟</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div id="askList">' + asksHtml(r.asks) + '</div><label for="askTxt" class="xs muted">يصل سؤالك إلى مشرفي البرنامج، ويظهر الردّ هنا لك وحدك.</label><textarea id="askTxt" rows="3" maxlength="600" placeholder="اكتب سؤالك هنا"></textarea><button type="button" class="btn line" id="askSend">أرسل السؤال</button><div id="askMsg"></div></div></details>') +
   '</div></div>';
  paintDone();
  if (st.quiz !== '' && st.ans) showQuiz(st.ans, st.right, st.quiz, l.qs.length);
@@ -1243,16 +1244,17 @@ document.addEventListener('click', async e => {
   if (Object.keys(picks4).length < n) { $('#lqRes').innerHTML = '<div class="err">أجب عن الأسئلة كلها أولًا.</div>'; return; }
   const btn = $('#lqCheck'); btn.disabled = true;
   const a = []; for (let i = 0; i < n; i++) a.push(picks4[i]);
-  const r = CUR.lesson.open ? await sendTrack({ ev: 'quiz', a: a }) : null;
+  const pv = ME.admin || !CUR.lesson.open;
+  const r = pv ? null : await sendTrack({ ev: 'quiz', a: a });
   btn.disabled = false;
-  if (!CUR.lesson.open) { $('#lqRes').innerHTML = '<div class="small muted">في المعاينة لا تُصحَّح الإجابات ولا تُسجَّل.</div>'; return; }
+  if (pv) { $('#lqRes').innerHTML = '<div class="small muted">في المعاينة لا تُصحَّح الإجابات ولا تُسجَّل.</div>'; return; }
   if (!r || !r.ok) { $('#lqRes').innerHTML = '<div class="err">تعذّر الإرسال، حاول مرة أخرى.</div>'; return; }
   showQuiz(r.ans, r.right, r.score, r.of);
   return;
  }
  if (t.closest('#wardBtn') && CUR) {
   const v = !CUR.state.ward, b = $('#wardBtn');
-  if (!CUR.lesson.open) { b.textContent = 'في المعاينة لا يُسجَّل الورد'; return; }
+  if (ME.admin || !CUR.lesson.open) { b.textContent = 'في المعاينة لا يُسجَّل الورد'; return; }
   const r = await sendTrack({ ev: 'ward', v: v, note: $('#wardNote').value });
   if (r && r.ok) { b.className = 'btn ' + (CUR.state.ward ? 'teal' : 'line'); b.style.width = '100%'; b.textContent = CUR.state.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد'; }
   return;
