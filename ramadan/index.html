@@ -25,6 +25,20 @@ h1,h2,h3{margin:0;line-height:1.3}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.lsteps{display:flex;gap:8px;margin:0 0 2px}
+.lsteps span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;font-size:14px;font-weight:700;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+.lsteps span.ok{background:var(--ok-soft);border-color:var(--ok-soft);color:var(--ok)}
+.lsteps span.now{background:#fff4dc;border-color:var(--gold);color:var(--gold-ink)}
+.stc{display:flex;flex-direction:column;gap:10px}
+.stc.now{border:2px solid var(--gold)}
+.sth{display:flex;align-items:center;gap:10px}
+.sth h2{font-size:19px;color:var(--deep);margin:0}
+.sth .xs{margin-inline-start:auto}
+.sn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;background:var(--soft);color:var(--muted)}
+.sn.ok{background:var(--ok-soft);color:var(--ok)}
+.sn.now{background:#fff4dc;color:var(--gold-ink)}
+</style>
 </head>
 <body>
 
@@ -271,7 +285,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 .ask .a{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--deep)}
 .pvw{background:#fff7e0;border:1px dashed var(--gold-ink);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
 </style>
-<section class="view" id="v-lesson"><div class="band" style="padding-top:22px"><div class="wrap" id="lsnBox"></div></div></section>
+<section class="view" id="v-lesson"><div class="band" style="padding-top:22px"><div class="wrap" id="lsnBox" style="max-width:860px"></div></div></section>
 
 <!-- ============ الاشتراك ============ -->
 <style>
@@ -1213,8 +1227,24 @@ async function startVideo(vid) {
   } catch (e) {}
  }, 3000);
 }
+function paintSteps() {
+ if (!CUR || !$('#lSteps')) return;
+ const st = CUR.state, l = CUR.lesson;
+ const steps = [{ n: 1, t: 'شاهِد', ok: (st.watch || 0) >= 75 }];
+ if (l.qs.length) steps.push({ n: 2, t: 'أجِب', ok: st.quiz !== '' });
+ if (l.ward) steps.push({ n: 3, t: 'الورد', ok: !!st.ward });
+ const cur = (steps.find(x => !x.ok) || {}).n;
+ $('#lSteps').innerHTML = steps.map((x, i) => '<span class="' + (x.ok ? 'ok' : x.n === cur ? 'now' : '') + '">' + (x.ok ? '✓ ' : '') + (i + 1) + ' ' + x.t + '</span>').join('');
+ steps.forEach((x, i) => {
+  const c = $('#st' + x.n); if (!c) return;
+  c.classList.toggle('now', x.n === cur);
+  const sn = c.querySelector('.sn'); sn.className = 'sn' + (x.ok ? ' ok' : x.n === cur ? ' now' : ''); sn.textContent = x.ok ? '✓' : String(i + 1);
+ });
+ const w = $('#st1x'); if (w) w.textContent = st.watch ? 'شاهدتَ ' + Math.min(100, st.watch) + '%' : '';
+}
 function paintDone() {
  const b = $('#lDone'); if (!b || !CUR) return;
+ paintSteps();
  const st = CUR.state;
  b.innerHTML = st.done ? '<div class="res good">✓ أتممتَ هذا الدرس، تقبّل الله منك</div>' : '';
  const ux = $('#uxQ'); if (ux) ux.hidden = !(st.done && !(ME.learn && ME.learn.fb && ME.learn.fb.ux));
@@ -1240,17 +1270,18 @@ async function openLesson(id) {
   (ME.admin ? '<div class="pvw" style="margin-top:10px">معاينة الإدارة: ' + (l.open ? 'هذا الدرس مفتوح للطلاب.' : l.draft ? 'هذا الدرس مسودة لم تعتمدها اللجنة العلمية بعد، ولا يظهر للطلاب.' : 'هذا الدرس معتمد، ولا يراه الطلاب قبل موعده.') + ' ومراجعتك لا تُسجَّل في التعلّم.</div>' : '') +
   (l.vpending && ME.admin ? '<div class="pvw" style="margin-top:10px">الفيديو مرفوع في ملف المونتاج ولم يُعتمد للنشر بعد، فلا يراه الطلاب حتى تصير حالته «معتمد للنشر».</div>' : '') +
   '<div style="margin:10px 0 16px"><div class="xs" style="color:var(--gold-ink);font-weight:700">' + lLabel(l.id) + ' · ' + esc(AXN[l.axis] || l.axis) + '</div><h1 style="font-family:Amiri,serif;font-size:clamp(28px,4vw,40px);color:var(--deep)">' + esc(l.title) + '</h1><div class="small muted">' + [esc(l.sheikh), hDate(l.id, l.date), l.mins ? 'نحو ' + esc(l.mins) + ' دقيقة' : ''].filter(Boolean).join(' · ') + '</div></div>' +
-  '<div class="grid-main"><div class="col">' +
+  '<div class="col">' +
+  '<div class="lsteps" id="lSteps"></div>' +
+  '<div class="card stc" id="st1"><div class="sth"><span class="sn" data-sn="1">1</span><h2 style="font-size:19px;color:var(--deep);margin:0">شاهِد الدرس</h2><span class="xs muted" id="st1x"></span></div>' +
   (l.video ? '<div class="vid"><div id="ytp"></div></div>' : '<div class="video"><span class="small" style="position:relative">يُضاف فيديو الدرس هنا قريبًا بإذن الله.</span></div>') +
+  (l.desc ? '<p style="margin:0">' + esc(l.desc) + '</p>' : '') + '</div>' +
+  (l.qs.length ? '<div class="card stc" id="st2"><div class="sth"><span class="sn" data-sn="2">2</span><h2>' + (l.qs.length === 3 ? 'أجِب عن ثلاثة أسئلة' : 'أجِب عن الأسئلة') + '</h2></div><div class="xs muted">لك محاولة واحدة، فتأنَّ في الاختيار.</div><div id="lq">' + qs + '</div><button class="btn blue" id="lqCheck" type="button" style="width:100%;margin-top:4px">صحّح إجاباتي</button><div id="lqRes"></div></div>' : '') +
+  (l.ward ? '<div class="card stc" id="st3"><div class="sth"><span class="sn" data-sn="3">3</span><h2 style="font-size:19px;color:var(--deep);margin:0">ورد هذا الدرس</h2><span class="xs muted">اختياري</span></div><p style="margin:0">' + esc(l.ward) + '</p><textarea id="wardNote" rows="2" placeholder="اكتب هنا إن أحببت">' + esc(st.note || '') + '</textarea><button class="btn ' + (st.ward ? 'teal' : 'line') + '" id="wardBtn" type="button" style="width:100%">' + (st.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد') + '</button></div>' : '') +
   '<div id="lDone"></div>' +
-  (l.desc ? '<p style="margin:0">' + esc(l.desc) + '</p>' : '') +
-  (l.qs.length ? '<div class="card"><h2 style="font-size:19px;color:var(--deep)">' + (l.qs.length === 3 ? 'ثلاثة أسئلة يسيرة' : 'أسئلة يسيرة') + '</h2><div class="xs muted">لك محاولة واحدة، فتأنَّ في الاختيار.</div><div id="lq">' + qs + '</div><button class="btn blue" id="lqCheck" type="button" style="width:100%;margin-top:14px">صحّح إجاباتي</button><div id="lqRes" style="margin-top:10px"></div></div>' : '') +
   '<div class="card" id="uxQ" hidden style="display:flex;flex-direction:column;gap:8px"><b style="color:var(--deep)">كيف وجدت استعمال الموقع؟</b><div style="display:flex;flex-wrap:wrap;gap:8px" id="uxOpts">' + ['سهل','احتجت مساعدة','صعب'].map(x => '<button type="button" class="btn line chq" style="padding:8px 12px;font-size:14px;min-height:0" data-fb="ux" data-v="' + x + '">' + x + '</button>').join('') + '</div><div class="res good" id="uxOk" hidden></div></div>' +
-  '</div><div class="col">' +
-  (l.ward ? '<div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">ورد هذا الدرس</h2><p style="margin:0">' + esc(l.ward) + '</p><textarea id="wardNote" rows="2" placeholder="اكتب هنا إن أحببت">' + esc(st.note || '') + '</textarea><button class="btn ' + (st.ward ? 'teal' : 'line') + '" id="wardBtn" type="button" style="width:100%">' + (st.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد') + '</button></div>' : '') +
-  (nx ? '<div class="card" style="background:var(--deep);color:#fff;border-color:var(--deep)"><div class="xs" style="color:var(--gold);font-weight:700">' + (/^م/.test(nx.id) ? 'المقطع التالي' : 'الدرس التالي') + '</div><div style="font-family:Amiri,serif;font-size:22px;margin:4px 0">' + esc(nx.title) + '</div>' + (nx.open || (ME.admin) ? '<a class="btn gold" href="#lesson-' + encodeURIComponent(nx.id) + '" style="min-height:40px">افتحه</a>' : '<div class="xs" style="color:#e5eef7">يُفتح صباح ' + hDate(nx.id, nx.date) + '، ويصلك تنبيهه في مجموعة تيليجرام.</div>') + '</div>' : '') +
+  (nx ? '<div class="small" style="padding:4px 2px">' + (/^م/.test(nx.id) ? 'المقطع التالي' : 'الدرس التالي') + ': ' + (nx.open || ME.admin ? '<a href="#lesson-' + encodeURIComponent(nx.id) + '" style="font-weight:700">' + esc(nx.title) + ' ←</a>' : '<b>' + esc(nx.title) + '</b> <span class="muted">· يُفتح صباح ' + hDate(nx.id, nx.date) + '</span>') + '</div>' : '') +
   (ME.admin ? '' : '<details class="card"' + (r.asks.length ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--deep);min-height:30px">عندك سؤال عن هذا الدرس؟</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div id="askList">' + asksHtml(r.asks) + '</div><label for="askTxt" class="xs muted">يصل سؤالك إلى مشرفي البرنامج، ويظهر الردّ هنا لك وحدك.</label><textarea id="askTxt" rows="3" maxlength="600" placeholder="اكتب سؤالك هنا"></textarea><button type="button" class="btn line" id="askSend">أرسل السؤال</button><div id="askMsg"></div></div></details>') +
-  '</div></div>';
+  '</div>';
  paintDone();
  if (st.quiz !== '' && st.ans) showQuiz(st.ans, st.right, st.quiz, l.qs.length);
  if (l.video) startVideo(l.video);
@@ -1285,7 +1316,7 @@ document.addEventListener('click', async e => {
   const v = !CUR.state.ward, b = $('#wardBtn');
   if (ME.admin || !CUR.lesson.open) { b.textContent = 'في المعاينة لا يُسجَّل الورد'; return; }
   const r = await sendTrack({ ev: 'ward', v: v, note: $('#wardNote').value });
-  if (r && r.ok) { b.className = 'btn ' + (CUR.state.ward ? 'teal' : 'line'); b.style.width = '100%'; b.textContent = CUR.state.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد'; }
+  if (r && r.ok) { b.className = 'btn ' + (CUR.state.ward ? 'teal' : 'line'); b.style.width = '100%'; b.textContent = CUR.state.ward ? '✓ أتممتُ الورد، تقبّل الله منك' : 'علّم: أتممتُ الورد'; paintSteps(); }
   return;
  }
  if (t.closest('#askSend') && CUR) {
