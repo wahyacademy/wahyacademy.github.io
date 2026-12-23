@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>برنامج وحي الرمضاني 1448هـ</title>
-<meta name="claude:search" content="معاينة تفاعلية كاملة لموقع برنامج وحي الرمضاني 1448هـ من أكاديمية وحي، تعمل على الهاتف والحاسوب. تضم الصفحة العامة والتسجيل وصفحة الطالب ودرس شعبان والاشتراك في رمضان، مع التنقل بين مراحل شعبان ورمضان وشوال. بهوية زرقاء وذهبية وخطوط عربية.">
+<!-- سياسة حماية المحتوى: لو اتغيّر رابط الخادم (API) لازم يتغيّر في connect-src هنا كمان -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com/macros/s/AKfycbxAYYoEzXit8HW4e0jgrqIGVDuRltcpdr9pzWxIgJ-2LFfnfmbcJ_Xf6eVCmDOQuGk0/exec https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="استعد، واغتنم، واستمر: دروس مجانية في شعبان، ومجالس مباشرة مع مشايخ أكاديمية وحي في رمضان، ومقاطع تُبقي أثره في شوال.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="أكاديمية وحي">
+<meta property="og:title" content="برنامج وحي الرمضاني 1448هـ">
+<meta property="og:description" content="استعد، واغتنم، واستمر: دروس مجانية في شعبان، ومجالس مباشرة مع مشايخ أكاديمية وحي في رمضان.">
+<meta property="og:url" content="https://wahyacademy.github.io/ramadan/">
+<meta property="og:image" content="https://wahyacademy.github.io/ramadan/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#003262">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: هادئ دعوي رسمي · IDEA: صفحات برنامج علمي بهوية وحي · PICTURE: رأس أزرق بنقش ثماني وشعار ذهبي · COLOUR/TYPE: أزرق وحي وذهبي ولمسة خضراء مزرقة، Amiri للعناوين وIBM Plex للنص · LAYOUT: عمود واحد على الهاتف، عمودان على الحاسوب */
@@ -176,7 +192,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="fld"><label for="nm">الاسم كما تحب أن يُكتب في الشهادة <span class="req">*</span></label><input id="nm" autocomplete="name"></div>
 <div class="g2">
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>النوع <span class="req">*</span></legend><div class="seg" id="gender"><button type="button" data-v="ذكر">ذكر</button><button type="button" data-v="أنثى">أنثى</button></div></fieldset>
-<div class="fld"><label for="age">العمر <span class="req">*</span></label><input id="age" type="number" inputmode="numeric" min="10" max="99" placeholder="بالسنوات"></div>
+<div class="fld"><label for="age">العمر <span class="req">*</span></label><input id="age" inputmode="numeric" maxlength="3" placeholder="بالسنوات"><span class="h">البرنامج لمن أتمّ 20 سنة فأكثر.</span></div>
 </div>
 <div class="g2">
 <div class="fld"><label for="wa">رقم الموبايل (واتساب) <span class="req">*</span></label><input id="wa" type="tel" dir="ltr" placeholder="+20" style="text-align:right"><span class="h">للتواصل في الدفع عند الحاجة فقط.</span></div>
@@ -356,7 +372,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <div class="col"><div><h1 style="font-family:Amiri,serif;font-size:clamp(28px,3.6vw,38px);color:var(--deep)">شعبان: استعد</h1><p class="lead" style="margin-bottom:4px">أربعة دروس في الأسبوع تُنشر صباحًا، ومع كل درس أسئلة يسيرة وورد عملي. الجمعة للّحاق بما فات.</p></div><div id="lsAll"></div></div>
 <div class="col"><div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">جدول الأسبوع</h2>
 <div class="small"><b>السبت</b> · القرآن والتدبر</div><div class="small"><b>الاثنين</b> · التزكية</div><div class="small"><b>الثلاثاء</b> · السيرة</div><div class="small"><b>الأربعاء</b> · ما لا يسع المسلم جهله في رمضان</div><div class="small"><b>الجمعة</b> · اللحاق ورسالة «أسبوعك في شعبان»</div></div>
-<div class="card calBox" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">أضف الدروس لتقويمك</h2><div class="small muted">بضغطة واحدة تُضاف مواعيد دروس شعبان إلى تقويم جوالك، ويصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="#">📅 تقويم جوجل</a><button type="button" class="btn line calI">📅 آيفون / Outlook</button></div><div class="xs muted">في آيفون يُنزَّل ملف صغير؛ افتحه واختر «إضافة الكل».</div></div><div class="card small muted">يصلك تنبيه كل درس في مجموعة دروس شعبان على تيليجرام.</div></div>
+<div class="card calBox" style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:19px;color:var(--deep)">أضف الدروس لتقويمك</h2><div class="small muted">بضغطة واحدة تُضاف مواعيد دروس شعبان إلى تقويم جوالك، ويصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="#">📅 جوجل: الأسابيع الأربعة</a><a class="btn blue calG2" target="_blank" rel="noopener" href="#">📅 جوجل: الأسبوع الأخير</a><button type="button" class="btn line calI">📅 آيفون / Outlook</button></div><div class="xs muted">في تقويم جوجل اضغط الزرّين معًا لتُضاف كل المواعيد. وفي آيفون يُنزَّل ملف صغير؛ افتحه واختر «إضافة الكل».</div></div><div class="card small muted">يصلك تنبيه كل درس في مجموعة دروس شعبان على تيليجرام.</div></div>
 </div></div></section>
 
 <!-- ============ ادعُ غيرك ============ -->
@@ -1012,12 +1028,12 @@ $('#before').addEventListener('click', e => {
 $('#regForm').addEventListener('submit', async e => {
  e.preventDefault();
  const miss = [];
- const nm = $('#nm').value.trim(), wa = $('#wa').value.trim(), tg = $('#tg').value.trim();
+ const nm = $('#nm').value.trim(), wa = digits($('#wa').value).trim(), tg = digits($('#tg').value).trim();
  if (!nm) miss.push('الاسم');
  if (!wa) miss.push('رقم الواتساب');
  if (!tg) miss.push('معرّف تيليجرام');
  if (!gender) miss.push('النوع');
- const age = +$('#age').value; if (!age) miss.push('العمر');
+ const age = +digits($('#age').value).trim(); if (!age) miss.push('العمر');
  if (!$('#place').value) miss.push($('#res').value === 'out' ? 'الدولة' : 'المحافظة');
  if (!$('#job').value.trim()) miss.push('الوظيفة');
  if (before === null) miss.push('هل درستَ مع وحي من قبل');
@@ -1026,14 +1042,17 @@ $('#regForm').addEventListener('submit', async e => {
  const fail = m => { err.textContent = m; err.hidden = false; };
  if (miss.length) return fail('نرجو إكمال: ' + miss.join('، ') + '.');
  if (nm.split(/\s+/).length < 2) return fail('نرجو كتابة الاسم ثنائيًا على الأقل.');
- if (age < 10 || age > 99) return fail('نرجو كتابة العمر بالسنوات.');
+ if (!Number.isInteger(age) || age < 1 || age > 99) return fail('نرجو كتابة العمر بالسنوات.');
+ if (age < 20) return fail(ERR.young);
  if (wa.replace(/\D/g, '').length < 8) return fail('نرجو كتابة رقم الواتساب كاملًا بمفتاح الدولة.');
  if (!/^@?[A-Za-z0-9_]{4,32}$/.test(tg)) return fail('معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.');
  if (!$('#ok').checked) return fail('نرجو الموافقة على سياسة الخصوصية لإكمال التسجيل.');
  err.hidden = true;
  const btn = $('#regBtn'); btn.disabled = true; btn.textContent = 'لحظات…';
- const r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, place: $('#place').value, gender: gender, age: String(age), job: $('#job').value.trim(), intent: regIntent, src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
+ let r = await api({ action: 'register', data: { name: nm, phone: wa, tg: tg, nat: $('#nat').value, res: $('#res').value, place: $('#place').value, gender: gender, age: String(age), job: $('#job').value.trim(), intent: regIntent, src: $('#src').value, plat: store.get('src'), before: before, by: $('#code').value.trim() } });
+ if (r.err === 'net') { await wait(2000); const m = await api({ action: 'me' }); if (m.ok && m.registered) r = m; }
  btn.disabled = false; btn.textContent = 'أكمل التسجيل';
+ if (r.err === 'net') return fail('الموقع مزدحم الآن أو الاتصال ضعيف. بياناتك ما زالت في الصفحة، فاضغط «أكمل التسجيل» مرة أخرى بعد قليل.');
  if (!r.ok) return fail(ERR[r.err] || ERR.server);
  setMe(r); store.set('step-intent', '1'); renderMine(); location.hash = '#mine';
 });
@@ -1058,13 +1077,24 @@ const CLIENT_ID = '85397842419-lp0vhu7dgmecqth7od5mdtbbmofqvus7.apps.googleuserc
 const SITE = 'https://wahyacademy.github.io/ramadan/';
 let ME = null;
 const store = { get: k => { try { return localStorage.getItem('wr48-' + k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem('wr48-' + k, v) : localStorage.removeItem('wr48-' + k); } catch (e) {} } };
+/* تحويل الأرقام العربية والفارسية إلى 0-9 */
+const digits = t => String(t == null ? '' : t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ERR = { intent: 'نرجو اختيار نيّتك للاشتراك في دورات رمضان.', nat: 'نرجو اختيار الجنسية.', place: 'نرجو اختيار المحافظة أو الدولة.', gender: 'نرجو اختيار النوع.', age: 'نرجو كتابة العمر بالسنوات.', job: 'نرجو كتابة الوظيفة.', google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
+const ERR = { young: 'البرنامج متاح لمن أتمّ 20 سنة فأكثر، ونسعد بك معنا حين تبلغها بإذن الله.', intent: 'نرجو اختيار نيّتك للاشتراك في دورات رمضان.', nat: 'نرجو اختيار الجنسية.', place: 'نرجو اختيار المحافظة أو الدولة.', gender: 'نرجو اختيار النوع.', age: 'نرجو كتابة العمر بالسنوات.', job: 'نرجو كتابة الوظيفة.', google: 'تعذّر التحقق من حساب جوجل، فنرجو المحاولة مرة أخرى.', session: 'انتهت جلستك، فنرجو الدخول مرة أخرى.', closed: 'التسجيل متوقف مؤقتًا، فنرجو المحاولة لاحقًا.', name: 'نرجو كتابة الاسم ثنائيًا على الأقل.', phone: 'نرجو كتابة رقم الواتساب كاملًا.', tg: 'معرّف تيليجرام يُكتب بالحروف الإنجليزية والأرقام، مثل ‎@username‎.', before: 'نرجو اختيار: هل درستَ مع وحي من قبل؟', server: 'حدث خطأ غير متوقع، فنرجو المحاولة بعد قليل. وإن تكرّر فتواصل معنا على تيليجرام.', net: 'تعذّر الاتصال، فتأكّد من الإنترنت وحاول مرة أخرى.', off: 'التسجيل يُفتح قريبًا بإذن الله.' };
+const RETRY = ['me', 'login', 'lesson', 'quote', 'recs', 'dash', 'student'];
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+/* طلبات القراءة تُعاد حتى مرتين بفاصل عشوائي وقت الزحام؛ وطلبات الكتابة لا تُعاد تلقائيًا حتى لا تتكرر */
 async function api(body) {
  if (!API) return { ok: false, err: 'off' };
- if (body.action !== 'login') body.session = store.get('session');
- try { const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); return await r.json(); }
- catch (e) { return { ok: false, err: 'net' }; }
+ if (body.action !== 'login' && !body.session) body.session = store.get('session');
+ const tries = RETRY.includes(body.action) ? 3 : 1;
+ for (let i = 0; i < tries; i++) {
+  if (i) await wait(1500 * i + Math.random() * 2000);
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), tries > 1 ? 30000 : 90000);
+  try { const r = await fetch(API, { method: 'POST', body: JSON.stringify(body), signal: ac.signal }); return await r.json(); }
+  catch (e) {} finally { clearTimeout(tm); }
+ }
+ return { ok: false, err: 'net' };
 }
 
 const GOV = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الشرقية", "الدقهلية", "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"], CTRY = ["السعودية", "الإمارات", "الكويت", "قطر", "البحرين", "عُمان", "اليمن", "الأردن", "فلسطين", "لبنان", "سوريا", "العراق", "ليبيا", "تونس", "الجزائر", "المغرب", "موريتانيا", "السودان", "جنوب السودان", "الصومال", "جيبوتي", "جزر القمر", "تركيا", "إيران", "أفغانستان", "باكستان", "الهند", "بنغلاديش", "سريلانكا", "جزر المالديف", "نيبال", "الصين", "اليابان", "كوريا الجنوبية", "إندونيسيا", "ماليزيا", "سنغافورة", "بروناي", "تايلاند", "الفلبين", "فيتنام", "كازاخستان", "أوزبكستان", "قيرغيزستان", "طاجيكستان", "تركمانستان", "أذربيجان", "جورجيا", "أرمينيا", "نيجيريا", "السنغال", "مالي", "النيجر", "تشاد", "غينيا", "ساحل العاج", "غانا", "الكاميرون", "إثيوبيا", "إريتريا", "كينيا", "تنزانيا", "أوغندا", "رواندا", "موزمبيق", "مدغشقر", "جنوب أفريقيا", "موريشيوس", "غامبيا", "سيراليون", "بوركينا فاسو", "بنين", "توغو", "ليبيريا", "الكونغو الديمقراطية", "أنغولا", "زامبيا", "زيمبابوي", "ملاوي", "المملكة المتحدة", "أيرلندا", "فرنسا", "ألمانيا", "هولندا", "بلجيكا", "لوكسمبورغ", "سويسرا", "النمسا", "إيطاليا", "إسبانيا", "البرتغال", "اليونان", "قبرص", "مالطا", "السويد", "النرويج", "الدنمارك", "فنلندا", "أيسلندا", "بولندا", "التشيك", "سلوفاكيا", "المجر", "رومانيا", "بلغاريا", "صربيا", "كرواتيا", "البوسنة والهرسك", "ألبانيا", "كوسوفو", "مقدونيا الشمالية", "الجبل الأسود", "سلوفينيا", "أوكرانيا", "روسيا", "بيلاروسيا", "مولدوفا", "ليتوانيا", "لاتفيا", "إستونيا", "الولايات المتحدة", "كندا", "المكسيك", "البرازيل", "الأرجنتين", "تشيلي", "كولومبيا", "بيرو", "فنزويلا", "الإكوادور", "أوروغواي", "باراغواي", "بوليفيا", "ترينيداد وتوباغو", "غيانا", "سورينام", "أستراليا", "نيوزيلندا", "فيجي", "دولة أخرى"];
@@ -1081,11 +1111,13 @@ const pad = n => String(n).padStart(2, '0');
 const MON = {'يناير':1,'فبراير':2};
 function lessonDates() { return L.map(x => { const p = x[4].split(' '); return { t: x[1], d: '2027' + pad(MON[p[1]]) + pad(+p[0]) }; }); }
 function icsAll() {
- const ev = lessonDates().map((l, i) => ['BEGIN:VEVENT', 'UID:wr48-' + i + '@wahyacademy.github.io', 'DTSTAMP:20261220T000000Z', 'DTSTART;TZID=Africa/Cairo:' + l.d + 'T090000', 'DURATION:PT30M', 'SUMMARY:درس شعبان: ' + l.t, 'DESCRIPTION:برنامج وحي الرمضاني 1448هـ — ' + SITE, 'URL:' + SITE, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:درس اليوم متاح', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+ const ev = lessonDates().map((l, i) => ['BEGIN:VEVENT', 'UID:wr48-' + i + '@wahyacademy.github.io', 'DTSTAMP:20261220T000000Z', 'DTSTART:' + l.d + 'T070000Z', 'DURATION:PT30M', 'SUMMARY:درس شعبان: ' + l.t, 'DESCRIPTION:برنامج وحي الرمضاني 1448هـ — ' + SITE, 'URL:' + SITE, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:درس اليوم متاح', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wahy Academy//Ramadan 1448//AR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:دروس شعبان — أكاديمية وحي'].concat(ev, ['END:VCALENDAR']).join('\r\n');
 }
 const GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('درس شعبان — برنامج وحي الرمضاني 1448هـ') + '&dates=20270109T070000Z/20270109T073000Z&ctz=Africa/Cairo&recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=SA,MO,TU,WE;UNTIL=20270203T235959Z') + '&details=' + encodeURIComponent('درس شعبان متاح في صفحتك: ' + SITE);
-function fillCal() { $$('.calG').forEach(a => a.href = GCAL); }
+/* الأسبوع الأخير: الخميس 4 والسبت 6 والأحد 7 فبراير */
+const GCAL2 = GCAL.replace('20270109T070000Z/20270109T073000Z', '20270204T070000Z/20270204T073000Z').replace(encodeURIComponent('BYDAY=SA,MO,TU,WE;UNTIL=20270203T235959Z'), encodeURIComponent('BYDAY=TH,SA,SU;UNTIL=20270207T235959Z'));
+function fillCal() { $$('.calG').forEach(a => a.href = GCAL); $$('.calG2').forEach(a => a.href = GCAL2); }
 document.addEventListener('click', e => {
  if (!e.target.closest('.calI')) return;
  const blob = new Blob([icsAll()], { type: 'text/calendar;charset=utf-8' });
@@ -1105,7 +1137,7 @@ function renderSteps() {
  const p = ME.profile, tg = p.tg;
  const steps = [
   { k: 'tg', t: 'انضم إلى مجموعة دروس شعبان', d: 'فيها تنبيه كل درس والورد، وخبر فتح الاشتراك في رمضان. أرسل طلب الانضمام من رقمك المسجّل.', b: tg ? '<a class="btn tg" data-mark="tg" href="' + esc(tg) + '" target="_blank" rel="noopener">طلب الانضمام للمجموعة</a>' : '<div class="note">يصلك رابط المجموعة هنا قريبًا بإذن الله.</div>' },
-  { k: 'cal', t: 'أضف الدروس لتقويمك', d: 'يصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).', b: '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" data-mark="cal" target="_blank" rel="noopener" href="' + GCAL + '">تقويم جوجل</a><button type="button" class="btn line calI" data-mark="cal">آيفون / Outlook</button></div>' },
+  { k: 'cal', t: 'أضف الدروس لتقويمك', d: 'يصلك تنبيه صباح كل درس (9 ص بتوقيت القاهرة).', b: '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn blue calG" target="_blank" rel="noopener" href="' + GCAL + '">جوجل: الأسابيع الأربعة</a><a class="btn blue calG2" data-mark="cal" target="_blank" rel="noopener" href="' + GCAL2 + '">جوجل: الأسبوع الأخير</a><button type="button" class="btn line calI" data-mark="cal">آيفون / Outlook</button></div>' },
   { k: 'intent', t: 'ما نيّتك للاشتراك في دورات رمضان؟', d: 'نحجز لك مقعدًا مبدئيًا، فإذا فُتح الاشتراك أكملتَه بضغطة. ويمكنك تغييرها متى شئت.', b: '<div class="opts" id="stepIntent">' + INTENTS.map(x => '<button type="button" data-si="' + x + '"' + (p.intent === x ? ' class="on"' : '') + '>' + IL(x) + '</button>').join('') + '</div>' },
   { k: 'invite', t: 'ادعُ أهلك وأصحابك', d: 'الدالّ على الخير كفاعله. شارك رابطك، ولك ولمن دعوتَه خصم عند اشتراكه في رمضان.', b: '<div style="display:flex;gap:8px"><div class="code" style="flex:1">' + esc(p.code) + '</div><button class="btn blue" type="button" data-copy data-mark="invite">انسخ الرابط</button></div>' }
  ];
@@ -1191,6 +1223,20 @@ function renderLearn() {
 }
 const _rm4 = renderMine; renderMine = function () { _rm4(); renderLearn(); };
 
+/* المشاهدة الفعلية: تُحسب الأجزاء التي شُغّلت فعلًا (كل جزء 5 ثوانٍ)، والتقديم لا يُحسب */
+function meter5(key, base) {
+ const sk = 'w-' + key; let seen = null, lastC = null, lastT = 0, dirty = 0;
+ const save = () => store.set(sk, seen.map(x => x ? 1 : 0).join(''));
+ return p => {
+  const d = p.getDuration && p.getDuration(); if (!d) return 0;
+  const n = Math.max(1, Math.ceil(d / 5)), c = p.getCurrentTime(), t = Date.now(), st = p.getPlayerState();
+  if (!seen) { const old = store.get(sk); seen = Array.from({ length: n }, (_, i) => (old.length === n && old[i] === '1') || i < Math.floor(n * (base || 0) / 100)); }
+  if (lastC !== null) { const dc = c - lastC; if (dc > 0 && dc <= (t - lastT) / 1000 * 2.1 + 1.5) { for (let i = Math.floor(lastC / 5); i <= Math.min(n - 1, Math.floor(c / 5)); i++) seen[i] = true; if (++dirty % 5 === 0) save(); } }
+  lastC = c; lastT = t; if (st === 0 || st === 2) save();
+  const v = seen.filter(Boolean).length / n * 100;
+  return v >= 95 ? 100 : [75, 50, 25].find(x => v >= x) || 0;
+ };
+}
 function stopWatch() { if (WT) { clearInterval(WT); WT = null; } try { YTP && YTP.destroy && YTP.destroy(); } catch (e) {} YTP = null; }
 function loadYT() {
  if (ytReady) return ytReady;
@@ -1216,13 +1262,12 @@ async function startVideo(vid) {
  await loadYT();
  if (!CUR || CUR.lesson.video !== vid || !$('#ytp')) return;
  let sent = CUR.state.watch || 0;
+ const mt = meter5(CUR.lesson.id, sent);
  YTP = new YT.Player('ytp', { host: 'https://www.youtube-nocookie.com', videoId: vid, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, hl: 'ar' } });
  WT = setInterval(() => {
   try {
    if (!YTP || !YTP.getDuration) return;
-   const d = YTP.getDuration(), c = YTP.getCurrentTime(); if (!d) return;
-   const ended = YTP.getPlayerState && YTP.getPlayerState() === 0;
-   const p = ended ? 100 : [100, 75, 50, 25].find(x => c / d * 100 >= x - (x === 100 ? 2 : 0)) || 0;
+   const p = mt(YTP);
    if (p > sent) { sent = p; sendTrack({ ev: 'watch', p: p }); }
   } catch (e) {}
  }, 3000);
@@ -1251,6 +1296,7 @@ function paintDone() {
 }
 async function openLesson(id) {
  stopWatch(); CUR = null;
+ Object.keys(picks4).forEach(k => delete picks4[k]);
  const box = $('#lsnBox');
  box.innerHTML = '<a href="#lessons" class="small" style="font-weight:700;text-decoration:none">→ كل الدروس</a><div class="card" style="margin-top:12px">جارٍ فتح الدرس…</div>';
  const r = await api({ action: 'lesson', id: id });
@@ -1375,7 +1421,7 @@ function selTotal() {
  const all = SEL.plan !== 'full' && SEL.courses.length === 3;
  const o = all ? Q.opts.full : keys.reduce((a, k) => ({ total: a.total + Q.opts[k].total, base: a.base + Q.opts[k].base, label: Q.opts[k].label }), { total: 0, base: 0, label: '' });
  let fee = o.total; if (SEL.grant === 'half') fee = Math.round(fee / 2); if (SEL.grant === 'full') fee = 0;
- const c = SEL.grant ? 0 : (+String(SEL.contrib).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) || 0);
+ const c = SEL.grant ? 0 : Math.max(0, +digits(SEL.contrib) || 0);
  return { base: o.base, price: o.total, label: o.label, fee: fee, contrib: c, total: fee + c, all: all };
 }
 function paintSum() {
@@ -1429,10 +1475,10 @@ async function sendSub() {
  if (!t) return fail(SUBERR.courses);
  if (Q.preview) return fail('هذه معاينة للإدارة، ولا يُرسَل منها اشتراك.');
  if (!$('#agree').checked) return fail(SUBERR.agree);
- const data = { plan: SEL.plan === 'full' || t.all ? 'full' : 'courses', courses: SEL.courses, modes: SEL.modes, contrib: SEL.contrib, agree: true };
+ const data = { plan: SEL.plan === 'full' || t.all ? 'full' : 'courses', courses: SEL.courses, modes: SEL.modes, contrib: digits(SEL.contrib).trim(), agree: true };
  if (SEL.grant) { data.grant = { type: SEL.grant, why: $('#grantWhy').value }; if (data.grant.why.trim().length < 5) return fail(SUBERR.grantwhy); }
  else {
-  data.op = $('#op').value.trim(); if (data.op.length < 4) return fail(SUBERR.op);
+  data.op = digits($('#op').value).trim(); if (data.op.length < 4) return fail(SUBERR.op);
   const f = $('#rc').files[0]; if (!f) return fail(SUBERR.receipt);
   try { data.receipt = await fileData(f); } catch (e) { return fail(SUBERR[e.message] || SUBERR['receipt-type']); }
  }
@@ -1486,17 +1532,17 @@ async function renderRam() {
  const rb = $('#recBox'); if (!rb) return;
  if (!r.ok) { rb.textContent = 'تعذّر التحميل.'; return; }
  const ks = Object.keys(r.mine || {});
- rb.innerHTML = ks.map(k => '<div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--deep)">' + CK[k] + '</b>' + ((r.recs[k] || []).length ? '<div class="ls">' + r.recs[k].map(x => '<a href="#" class="li" data-rec="' + k + '|' + esc(x.n) + '|' + esc(x.video) + '"><span class="d ' + (x.watch >= 75 ? 'done' : 'now') + '">' + (x.watch >= 75 ? '✓' : '▶') + '</span><span style="flex:1"><span class="tt" style="display:block">المجلس ' + esc(x.n) + (x.title ? ': ' + esc(x.title) : '') + '</span><span class="mm">' + esc(x.date) + '</span></span></a>').join('') + '</div>' : '<div class="xs muted">تُضاف التسجيلات هنا بعد كل مجلس بإذن الله.</div>') + '</div>').join('') + '<div id="recPlayer"></div>';
+ rb.innerHTML = ks.map(k => '<div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--deep)">' + CK[k] + '</b>' + ((r.recs[k] || []).length ? '<div class="ls">' + r.recs[k].map(x => '<a href="#" class="li" data-rec="' + k + '|' + esc(x.n) + '|' + esc(x.video) + '|' + (+x.watch || 0) + '"><span class="d ' + (x.watch >= 75 ? 'done' : 'now') + '">' + (x.watch >= 75 ? '✓' : '▶') + '</span><span style="flex:1"><span class="tt" style="display:block">المجلس ' + esc(x.n) + (x.title ? ': ' + esc(x.title) : '') + '</span><span class="mm">' + esc(x.date) + '</span></span></a>').join('') + '</div>' : '<div class="xs muted">تُضاف التسجيلات هنا بعد كل مجلس بإذن الله.</div>') + '</div>').join('') + '<div id="recPlayer"></div>';
 }
-async function playRec(k, n, vid) {
+async function playRec(k, n, vid, base) {
  const box = $('#recPlayer'); if (!box || !vid) return;
  if (RW) { clearInterval(RW); RW = null; } try { RP && RP.destroy && RP.destroy(); } catch (e) {}
  box.innerHTML = '<div class="vid" style="margin-top:10px"><div id="rplay"></div></div>';
  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
  await loadYT();
- let sent = 0;
+ let sent = base || 0; const mt = meter5(k + '-' + n, sent);
  RP = new YT.Player('rplay', { host: 'https://www.youtube-nocookie.com', videoId: vid, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, hl: 'ar' } });
- RW = setInterval(() => { try { const d = RP.getDuration(), c = RP.getCurrentTime(); if (!d) return; const p = RP.getPlayerState() === 0 ? 100 : [100, 75, 50, 25].find(x => c / d * 100 >= x - (x === 100 ? 2 : 0)) || 0; if (p > sent) { sent = p; api({ action: 'rtrack', course: k, n: n, p: p }); } } catch (e) {} }, 3000);
+ RW = setInterval(() => { try { if (!RP || !RP.getDuration) return; const p = mt(RP); if (p > sent) { sent = p; api({ action: 'rtrack', course: k, n: n, p: p }); } } catch (e) {} }, 3000);
 }
 /* لوحة الإدارة */
 async function openAdmin() {
@@ -1527,14 +1573,14 @@ document.addEventListener('click', async e => {
  const gr = t.closest('[data-gr]'); if (gr) { SEL.grant = gr.dataset.gr; gr.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === gr)); $('#grantWhy').hidden = !SEL.grant; paintSum(); return; }
  if (t.closest('#subGo')) { sendSub(); return; }
  const ps = t.closest('[data-paysub]');
- if (ps) { const c = ps.closest('[data-sub]'), er = c.querySelector('[data-perr]'); er.hidden = true; const op = c.querySelector('[data-op]').value.trim(); const f = c.querySelector('[data-rc]').files[0];
+ if (ps) { const c = ps.closest('[data-sub]'), er = c.querySelector('[data-perr]'); er.hidden = true; const op = digits(c.querySelector('[data-op]').value).trim(); const f = c.querySelector('[data-rc]').files[0];
   if (op.length < 4) { er.textContent = SUBERR.op; er.hidden = false; return; } if (!f) { er.textContent = SUBERR.receipt; er.hidden = false; return; }
   let rc; try { rc = await fileData(f); } catch (x) { er.textContent = SUBERR[x.message] || SUBERR['receipt-type']; er.hidden = false; return; }
   ps.disabled = true; const r = await api({ action: 'pay', id: ps.dataset.paysub, op: op, receipt: rc }); ps.disabled = false;
   if (!r.ok) { er.textContent = SUBERR[r.err] || 'تعذّر الإرسال.'; er.hidden = false; return; } ME.subs = r.subs; renderSubCard(); return; }
  const ch = t.closest('[data-chmode]'); if (ch) { ch.disabled = true; const r = await api({ action: 'mode', id: ch.dataset.chmode, course: ch.dataset.k }); if (r.ok) { ME.subs = r.subs; renderSubCard(); } else ch.disabled = false; return; }
  const rf = t.closest('[data-refund]'); if (rf) { rf.disabled = true; const why = rf.closest('[data-sub]').querySelector('[data-why]').value; const r = await api({ action: 'refund', id: rf.dataset.refund, why: why }); if (r.ok) { ME.subs = r.subs; renderSubCard(); } else rf.disabled = false; return; }
- const rc = t.closest('[data-rec]'); if (rc) { e.preventDefault(); const [k, n, v] = rc.dataset.rec.split('|'); playRec(k, n, v); return; }
+ const rc = t.closest('[data-rec]'); if (rc) { e.preventDefault(); const [k, n, v, w] = rc.dataset.rec.split('|'); playRec(k, n, v, +w || 0); return; }
 });
 document.addEventListener('change', e => {
  const i = e.target;
@@ -1676,7 +1722,7 @@ function goPay() {
  if (!t) return fail(SUBERR.courses);
  if (Q.preview) return fail('هذه معاينة للإدارة، ولا يُرسَل منها اشتراك.');
  if (SEL.grant && $('#grantWhy').value.trim().length < 5) return fail(SUBERR.grantwhy);
- if (String(SEL.contrib).trim() && !/^[\d٠-٩]{1,7}$/.test(String(SEL.contrib).trim())) return fail(SUBERR.contrib);
+ if (String(SEL.contrib).trim() && !/^\d{1,7}$/.test(digits(SEL.contrib).trim())) return fail(SUBERR.contrib);
  const names = SEL.plan === 'full' || t.all ? 'البرنامج كاملًا (الدورات الثلاث)' : SEL.courses.map(k => CK[k]).join('، ');
  const s2 = $('#subS2');
  s2.innerHTML = '<div style="display:flex;flex-direction:column;gap:14px;margin-top:12px"><button type="button" class="skip" id="subBack" style="align-self:flex-start">→ رجوع لتعديل اختيارك</button>' +
@@ -1807,8 +1853,15 @@ async function onGoogle(resp) {
  if (r.registered) { renderMine(); location.hash = '#mine'; } else showRegister();
  route();
 }
-document.addEventListener('click', e => {
- if (e.target.closest('#logout')) { store.set('session', ''); ME = null; try { google.accounts.id.disableAutoSelect(); } catch (err) {} route(); }
+document.addEventListener('click', async e => {
+ if (!e.target.closest('#logout')) return;
+ e.preventDefault(); stopWatch();
+ const end = api({ action: 'logout' }); /* الخادم يُلغي الجلسة */
+ try { Object.keys(localStorage).filter(k => /^wr48-(session|ref|step-|w-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (x) {}
+ ME = null; DASH = null; document.body.style.opacity = '.4';
+ try { google.accounts.id.disableAutoSelect(); } catch (x) {}
+ await Promise.race([end, wait(3000)]);
+ history.replaceState(null, '', location.pathname + '#home'); location.reload(); /* يمسح كل ما عُرض في الصفحة */
 });
 (function boot() {
  const q = new URLSearchParams(location.search);
