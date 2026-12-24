@@ -208,7 +208,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="fld"><label for="place" id="placeL">المحافظة <span class="req">*</span></label><select id="place"></select></div>
 <div class="fld"><label for="job">الوظيفة <span class="req">*</span></label><input id="job" autocomplete="organization-title" maxlength="60" placeholder="مثل: طالب جامعي، مهندس، ربة منزل"></div>
 </div>
-<div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
+<div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>موقع دورة المدخل</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>هل درستَ مع أكاديمية وحي من قبل؟ <span class="req">*</span></legend><div class="seg" id="before"><button type="button" data-v="1">نعم</button><button type="button" data-v="0">لا</button></div></fieldset>
 <div class="fld"><label for="code">كود الدعوة (إن دعاك أحد)</label><input id="code" dir="ltr" placeholder="WR-XXXX" autocomplete="off" style="text-align:right"><span class="h" id="codeH">إن سجّلتَ من رابط دعوة يُكتب الكود تلقائيًا.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>ما نيّتك للاشتراك في دورات رمضان؟ <span class="req">*</span> <span class="h" style="font-weight:400">(يمكنك تغييرها لاحقًا)</span></legend><div class="opts" id="regIntent"><button type="button" data-in="البرنامج كاملًا (الأوفر)">الاشتراك في البرنامج كاملًا (الأوفر)</button><button type="button" data-in="المدرسة الرمضانية">الاشتراك في المدرسة الرمضانية</button><button type="button" data-in="معالم سور القرآن">الاشتراك في معالم سور القرآن</button><button type="button" data-in="شرح رسالة المعاونة للإمام الحدّاد">الاشتراك في شرح رسالة المعاونة للإمام الحدّاد</button><button type="button" data-in="لم أقرر بعد">لم أقرر بعد</button></div></fieldset>
@@ -1744,7 +1744,7 @@ function showRegister() {
    const nb = $$('#before button').find(b => b.dataset.v === '1'); if (nb && before === null) nb.click();
   }
   if (!$('#code').value && store.get('ref')) { $('#code').value = store.get('ref'); $('#codeH').textContent = 'كُتب تلقائيًا من رابط الدعوة. جزى الله من دعاك خيرًا.'; }
-  const pl = store.get('src'); const M = {fb:'فيسبوك',ig:'إنستجرام',yt:'يوتيوب',tt:'تيك توك',tg:'تيليجرام',wa:'واتساب'};
+  const pl = store.get('src'); const M = {fb:'فيسبوك',ig:'إنستجرام',yt:'يوتيوب',tt:'تيك توك',tg:'تيليجرام',wa:'واتساب',madkhal:'موقع دورة المدخل'};
   if (store.get('ref')) $('#src').value = 'صديق دعاني'; else if (M[pl]) $('#src').value = M[pl];
  } else gButton();
 }
@@ -1778,7 +1778,7 @@ document.addEventListener('click', async e => {
 });
 (function boot() {
  const q = new URLSearchParams(location.search);
- const src = (q.get('src') || '').toLowerCase(); if (/^(fb|ig|yt|tt|tg|wa)$/.test(src)) store.set('src', src);
+ const src = (q.get('src') || '').toLowerCase(); if (/^(fb|ig|yt|tt|tg|wa|madkhal)$/.test(src)) store.set('src', src);
  const ref = (q.get('ref') || '').toUpperCase(); if (/^WR-[A-Z0-9]{4}$/.test(ref)) store.set('ref', ref);
  if (q.has('src') || q.has('ref')) history.replaceState(null, '', location.pathname + location.hash);
 })();
