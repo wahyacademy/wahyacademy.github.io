@@ -208,7 +208,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 <div class="fld"><label for="place" id="placeL">المحافظة <span class="req">*</span></label><select id="place"></select></div>
 <div class="fld"><label for="job">الوظيفة <span class="req">*</span></label><input id="job" autocomplete="organization-title" maxlength="60" placeholder="مثل: طالب جامعي، مهندس، ربة منزل"></div>
 </div>
-<div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>موقع دورة المدخل</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
+<div class="fld"><label for="src">من أين عرفتَ البرنامج؟ <span class="req">*</span></label><select id="src"><option>فيسبوك</option><option>إنستجرام</option><option>يوتيوب</option><option>تيك توك</option><option>تيليجرام</option><option>واتساب</option><option>موقع دورة المدخل</option><option>رسالة على الإيميل</option><option>صديق دعاني</option><option>أخرى</option></select><span class="h">يُختار تلقائيًا إن جئتَ من رابط إحدى المنصات.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>هل درستَ مع أكاديمية وحي من قبل؟ <span class="req">*</span></legend><div class="seg" id="before"><button type="button" data-v="1">نعم</button><button type="button" data-v="0">لا</button></div></fieldset>
 <div class="fld"><label for="code">كود الدعوة (إن دعاك أحد)</label><input id="code" dir="ltr" placeholder="WR-XXXX" autocomplete="off" style="text-align:right"><span class="h" id="codeH">إن سجّلتَ من رابط دعوة يُكتب الكود تلقائيًا.</span></div>
 <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>ما نيّتك للاشتراك في دورات رمضان؟ <span class="req">*</span> <span class="h" style="font-weight:400">(يمكنك تغييرها لاحقًا)</span></legend><div class="opts" id="regIntent"><button type="button" data-in="البرنامج كاملًا (الأوفر)">الاشتراك في البرنامج كاملًا (الأوفر)</button><button type="button" data-in="المدرسة الرمضانية">الاشتراك في المدرسة الرمضانية</button><button type="button" data-in="معالم سور القرآن">الاشتراك في معالم سور القرآن</button><button type="button" data-in="شرح رسالة المعاونة للإمام الحدّاد">الاشتراك في شرح رسالة المعاونة للإمام الحدّاد</button><button type="button" data-in="لم أقرر بعد">لم أقرر بعد</button></div></fieldset>
@@ -790,12 +790,13 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </style>
 <button type="button" class="fab" id="fabBtn" aria-expanded="false" aria-label="تواصل معنا"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.4 1.2z"/></svg></span><span class="tx">تواصل معنا</span></button>
 <div class="fab-menu" id="fabMenu"><b class="small" style="color:var(--deep);padding:4px 8px">بماذا نخدمك؟</b><a href="#faq" id="fabPay"><b>سؤال عن الدفع أو الرسوم</b><span class="xs muted">إجابته في الأسئلة الشائعة</span></a><a href="https://t.me/wahy_academy" target="_blank" rel="noopener"><b>سؤال آخر</b><span class="xs muted">تواصل معنا على تيليجرام</span></a></div>
-<div class="more-sheet" id="moreSheet"><a href="#shawwal">شوال</a><a href="#invite">ادعُ غيرك</a><a href="#faq">أسئلة شائعة</a><a href="#wahy">من نحن</a></div>
+<div class="more-sheet" id="moreSheet"><a href="#shawwal">شوال</a><a href="#invite">ادعُ غيرك</a><a href="#faq">أسئلة شائعة</a></div>
 <nav class="bnav" id="bnav" aria-label="أقسام الموقع">
 <a href="#home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>البرنامج</span></a>
 <a href="#mine"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span>صفحتي</span></a>
 <a href="#lessons"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg><span>شعبان</span></a>
 <a href="#ramadan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/></svg><span>رمضان</span></a>
+<a href="#wahy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-5h4v5"/></svg><span>من نحن</span></a>
 
 <button type="button" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>المزيد</span></button>
 </nav>
@@ -993,7 +994,7 @@ function route() {
  ids.forEach(id => $('#v-' + id).classList.toggle('on', id === show));
  const tabOf = {register:''}; const t = h in tabOf ? tabOf[h] : h;
  $$('#tabs a, #bnav a, #moreSheet a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (t === 'lesson' ? 'lessons' : t)));
- $('#moreBtn').classList.toggle('on', ['invite','faq','wahy','shawwal'].includes(t));
+ $('#moreBtn').classList.toggle('on', ['invite','faq','shawwal'].includes(t));
  $('#moreSheet').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded','false');
  $('#bnav').style.display = h === 'register' ? 'none' : '';
  document.querySelector('.tabs').style.display = h === 'register' ? 'none' : '';
@@ -1744,7 +1745,7 @@ function showRegister() {
    const nb = $$('#before button').find(b => b.dataset.v === '1'); if (nb && before === null) nb.click();
   }
   if (!$('#code').value && store.get('ref')) { $('#code').value = store.get('ref'); $('#codeH').textContent = 'كُتب تلقائيًا من رابط الدعوة. جزى الله من دعاك خيرًا.'; }
-  const pl = store.get('src'); const M = {fb:'فيسبوك',ig:'إنستجرام',yt:'يوتيوب',tt:'تيك توك',tg:'تيليجرام',wa:'واتساب',madkhal:'موقع دورة المدخل'};
+  const pl = store.get('src'); const M = {fb:'فيسبوك',ig:'إنستجرام',yt:'يوتيوب',tt:'تيك توك',tg:'تيليجرام',wa:'واتساب',madkhal:'موقع دورة المدخل',email:'رسالة على الإيميل'};
   if (store.get('ref')) $('#src').value = 'صديق دعاني'; else if (M[pl]) $('#src').value = M[pl];
  } else gButton();
 }
@@ -1778,7 +1779,7 @@ document.addEventListener('click', async e => {
 });
 (function boot() {
  const q = new URLSearchParams(location.search);
- const src = (q.get('src') || '').toLowerCase(); if (/^(fb|ig|yt|tt|tg|wa|madkhal)$/.test(src)) store.set('src', src);
+ const src = (q.get('src') || '').toLowerCase(); if (/^(fb|ig|yt|tt|tg|wa|madkhal|email)$/.test(src)) store.set('src', src);
  const ref = (q.get('ref') || '').toUpperCase(); if (/^WR-[A-Z0-9]{4}$/.test(ref)) store.set('ref', ref);
  if (q.has('src') || q.has('ref')) history.replaceState(null, '', location.pathname + location.hash);
 })();
