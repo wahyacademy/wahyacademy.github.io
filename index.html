@@ -859,8 +859,13 @@ var FIN_OPEN=Date.parse("2027-01-01T20:00:00+02:00"), FIN_CLOSE=Date.parse("2027
 var FIN_FORMAT=["دورة قصيرة (٤–٨ محاضرات)","مجلس أسبوعي ممتد","قراءة كتاب مع متخصص","لا يهمني الشكل"];
 var FIN_DAYS=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","لا يهم"];
 function finFields(){var seen={},out=[];L.forEach(function(l){if(!seen[l.field]){seen[l.field]=1;out.push({f:l.field,lect:[l.lect]});}else{out.filter(function(o){return o.f===l.field;})[0].lect.push(l.lect);}});return out;}
+var FIN_PEND=false;try{FIN_PEND=sessionStorage.getItem("wahy_fin_pend")==="1";}catch(e){}
+function finDeep(){if(location.hash!=="#final")return;try{history.replaceState(null,"",location.pathname+location.search+"#lectures");}catch(e){location.hash="#lectures";}
+  try{window.dispatchEvent(new HashChangeEvent("hashchange"));}catch(e){}
+  if(!finOpen())return;if(isStu()){setTimeout(openFin,300);return;}FIN_PEND=true;try{sessionStorage.setItem("wahy_fin_pend","1");}catch(e){}openLogin();}
+function finPend(){if(!FIN_PEND||!isStu()||!finOpen())return;FIN_PEND=false;try{sessionStorage.removeItem("wahy_fin_pend");}catch(e){}setTimeout(openFin,400);}
 function finOpen(){return Date.now()>=FIN_OPEN&&Date.now()<FIN_CLOSE;}
-function fin(){var el=document.getElementById("fin");if(!el)return;if(!isStu()||!finOpen()){el.innerHTML="";return;}
+function fin(){var el=document.getElementById("fin");if(!el)return;finPend();if(!isStu()||!finOpen()){el.innerHTML="";return;}
   el.innerHTML=STU.finalDone?'<div class="fin done"><span class="ic">✅</span><div class="tx"><div class="t">وصل تقييمك النهائي للدورة، جزاك الله خيرًا</div><div class="s">سنبني الدورات والمجالس القادمة على اختياراتكم، ونعلن لكم النتيجة قريبًا.</div></div><button type="button" class="seen" data-finopen style="color:var(--brand);border-color:var(--line)">تعديل تقييمي</button></div>'
   :'<div class="fin"><span class="ic">📝</span><div class="tx"><div class="t">التقييم النهائي للدورة كلها (٣ دقائق)</div><div class="s">اختر المجالات التي تحب أن تكمل فيها ومع مَن، لنبني عليها الدورات والمجالس القادمة. متاح حتى الجمعة ٨ يناير.</div></div><button type="button" class="go" data-finopen>قيّم الدورة الآن</button></div>';}
 function openFin(){if(!isStu()){openLogin();return;}
@@ -906,7 +911,7 @@ function sendFin(e){e.preventDefault();var f=e.target,m=document.getElementById(
     else if(d&&(d.reason==="expired"||d.reason==="not_registered")){m.className="mmsg bad";m.textContent="انتهت جلستك، ادخل مرة أخرى بحساب جوجل.";setStu(null);meClear();meApply();}
     else{m.className="mmsg bad";m.textContent="تعذّر الإرسال الآن، حاول بعد قليل.";}
   }).catch(function(){b.disabled=false;m.className="mmsg bad";m.textContent="تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى.";});}
-function finInit(){document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-finopen]");if(!t)return;e.preventDefault();openFin();});
+function finInit(){window.addEventListener("hashchange",finDeep);finDeep();document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-finopen]");if(!t)return;e.preventDefault();openFin();});
   document.getElementById("fin-x").addEventListener("click",closeFin);
   document.getElementById("fin-modal").addEventListener("click",function(e){if(e.target.id==="fin-modal")closeFin();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeFin();});
