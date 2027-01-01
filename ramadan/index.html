@@ -492,6 +492,40 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 .ash b{color:var(--c);font-family:Amiri,serif;font-size:20px}.ash span{font-size:14px}.ash em{font-style:normal;font-size:12.5px;color:var(--muted)}
 @media(max-width:700px){.ash{grid-template-columns:1fr}}
 .contact{display:flex;flex-wrap:wrap;gap:10px}
+.ab .step{flex-direction:row}
+.ab .step.go{cursor:pointer;border-radius:12px;margin-inline:-6px;padding-inline:6px}
+.ab .step.go:hover{background:var(--bg)}
+.ab .step.go b::after{content:" ←";color:var(--blue);font-size:13px}
+.ab-jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin-bottom:4px}
+.ab-jump::-webkit-scrollbar{display:none}
+.ab-jump button{flex:none;border:1px solid var(--line);background:#fff;color:var(--deep);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.ab-jump button:hover{border-color:var(--blue);color:var(--blue)}
+.ab [id^="ab-"],.ab .trk{scroll-margin-top:70px}
+.more-why{margin-top:10px}
+.more-why summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--blue);padding:8px 4px;min-height:44px}
+.more-why summary::-webkit-details-marker{display:none}
+.more-why summary::after{content:"▾"}
+.more-why[open] summary{display:none}
+.more-why .why{margin-top:0}
+@media(max-width:700px){
+ .ab .sec{margin-bottom:18px}
+ .ab-hero{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px 18px;border-radius:16px}
+ .ab-hero img{height:58px}
+ .ab-hero h1{font-size:30px}
+ .ab-jump{position:sticky;top:0;z-index:6;background:var(--bg);margin-inline:-16px;padding:10px 16px;box-shadow:0 6px 10px -8px rgba(20,38,61,.25)}
+ .quote{font-size:18.5px;line-height:1.65}
+ .ab h2{font-size:21px}
+ .mv{gap:10px}
+ .why li{padding:10px 12px;font-size:14.5px;gap:10px}
+ .why li::before{width:26px;height:26px;font-size:13px}
+ .vals{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+ .vals::-webkit-scrollbar{display:none}
+ .vals div{flex:0 0 76%;scroll-snap-align:start}
+ .swipe-h{display:block!important}
+ .trk summary{font-size:16px;min-height:44px}
+ .trk{padding:12px 16px}
+}
+.swipe-h{display:none;font-size:12.5px;color:var(--muted);margin:-4px 0 8px}
 .contact a,.contact span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:14px;direction:ltr}
 </style>
 <section class="view" id="v-wahy"><div class="band ab" style="padding-top:22px"><div class="wrap" style="max-width:1000px">
@@ -500,6 +534,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <img src="logo.png" alt="شعار أكاديمية وحي">
 <div><h1>أكاديمية وحي</h1><div style="color:#e5eef7">تأسست عام 2017م</div></div>
 </div>
+<nav class="ab-jump" aria-label="أقسام من نحن"><button type="button" data-jump="ab-about">من نحن</button><button type="button" data-jump="ab-why">لماذا وحي؟</button><button type="button" data-jump="ab-vals">قيمنا</button><button type="button" data-jump="ab-journey">رحلة الطالب</button><button type="button" data-jump="ab-paths">المسارات</button><button type="button" data-jump="ab-contact">تواصل معنا</button></nav>
 
 <div class="card sec">
 <p class="quote">«أحبُّ الدين، لكنني لا أعرف عنه الكثير، فالعلوم الإسلامية صعبة، فكيف لمثلي أن يبدأ.. إنني أشعر بالتشتت»</p>
@@ -508,7 +543,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <p style="margin:0">مثل هذه الأفكار هي التي دفعتنا لتأسيس أكاديمية وحي سنة 2017م. <b style="color:var(--deep)">لهذا كانت وحي.</b></p>
 </div>
 
-<div class="sec">
+<div class="sec" id="ab-about">
 <h2>ما هي أكاديمية وحي؟</h2>
 <p style="margin:0 0 14px">أكاديمية وحي تقدّم نموذجًا فريدًا في تعليم العلوم الإسلامية في إطار من التآلف بين كافة العلوم، وذلك بتوظيف معطيات العصر، وتوفير أفضل البرامج والمحاضرين وأنسب المعلومات للفئة المستهدفة، في إطار تزكوي.</p>
 <div class="mv">
@@ -517,24 +552,27 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </div>
 </div>
 
-<div class="sec">
+<div class="sec" id="ab-why">
 <h2>لماذا عليك الانضمام إلى وحي؟</h2>
 <ol class="why">
 <li>في وحي تتعلم العلوم الإسلامية، فالعلم سبيل النجاة.</li>
 <li>في وحي تدرس العلوم بما يناسبك بطريقة تجمع بين الأصالة والمعاصرة.</li>
 <li>في وحي نخبة من المحاضرين من علماء الأزهر، متخصصين في مجالاتهم، تلقّوا العلم في أعرق معاهد الدنيا.</li>
 <li>في وحي نعتمد المنهج الأزهري الوسطي، المنضبط الموروث، والمعاصر في الوقت نفسه.</li>
+</ol>
+<details class="more-why"><summary>عرض باقي الأسباب (6)</summary><ol class="why" style="counter-reset:w 4;margin-top:10px">
 <li>في وحي علماء يهتمون للمعايشة والتربية، فهو علمٌ وتربية.. علمٌ وذوق.</li>
 <li>في وحي نظرة متكاملة للعلوم وربط بين العلوم والواقع.</li>
 <li>في وحي نحن مستقلون لا نتبع جماعة ولا هيئة.</li>
 <li>في وحي الدراسة متدرجة وفق سلّم تعليمي.. تعرف من خلاله من أين تبدأ وأين تنتهي.</li>
 <li>في وحي الدراسة مرنة توافق عملك وانشغالاتك.</li>
 <li>في وحي نموذج فريد من تعليم العلوم الإسلامية يخاطب العقل والقلب، ويمزج بين البرهان والوجدان.</li>
-</ol>
+</ol></details>
 </div>
 
-<div class="sec">
+<div class="sec" id="ab-vals">
 <h2>القيم التي أُسِّست عليها الأكاديمية</h2>
+<p class="swipe-h">اسحب لترى القيم الخمس ←</p>
 <div class="vals">
 <div><b>التكاملية</b><span class="small">من خلال النظر إلى العلوم الإسلامية كمظلة تشمل بداخلها العلوم الشرعية واللغوية والإنسانية والطبيعية، وتقديم ما يحتاجه المسلم ليحقق التوازن في مختلف جوانب حياته.</span></div>
 <div><b>تقدير العلماء</b><span class="small">من خلال التأكيد على تحصيل الأدب قبل تحصيل العلم، ورعاية الارتباط بين الجانبين.</span></div>
@@ -544,30 +582,30 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </div>
 </div>
 
-<div class="card sec">
+<div class="card sec" id="ab-journey">
 <h2>رحلة طالب العلم في وحي</h2>
-<p class="small muted" style="margin:-4px 0 14px">طريق واضح تعرف فيه من أين تبدأ وإلى أين تنتهي، ويصاحبك فيه القرآن الكريم من أوله إلى آخره.</p>
+<p class="small muted" style="margin:-4px 0 14px">طريق واضح تعرف فيه من أين تبدأ وإلى أين تنتهي، ويصاحبك فيه القرآن الكريم من أوله إلى آخره. اضغط على أي مرحلة لتقرأ تفاصيلها.</p>
 <div class="journey">
 <div class="jcol"><h3>العلوم الشرعية</h3>
-<div class="step"><i>1</i><div><b>مسار النور</b><span class="xs muted">دورات متدرجة في العلوم الشرعية</span></div></div>
-<div class="step"><i>2</i><div><b>الدراسة النظامية</b><span class="xs muted">ثلاث سنوات في مسار النور</span></div></div>
-<div class="step"><i>3</i><div><b>مجالس التكوين العلمي</b><span class="xs muted">سنتان من البناء التخصصي</span></div></div>
-<div class="step"><i>4</i><div><b>مسار التعليم الحر</b><span class="xs muted">مجالس ممتدة وتعمّق فيما تختار</span></div></div>
+<div class="step go" data-trk="trk0" role="button" tabindex="0"><i>1</i><div><b>مسار النور</b><span class="xs muted">دورات متدرجة في العلوم الشرعية</span></div></div>
+<div class="step go" data-trk="trk1" role="button" tabindex="0"><i>2</i><div><b>الدراسة النظامية</b><span class="xs muted">ثلاث سنوات في مسار النور</span></div></div>
+<div class="step go" data-trk="trk2" role="button" tabindex="0"><i>3</i><div><b>مجالس التكوين العلمي</b><span class="xs muted">سنتان من البناء التخصصي</span></div></div>
+<div class="step go" data-trk="trk3" role="button" tabindex="0"><i>4</i><div><b>مسار التعليم الحر</b><span class="xs muted">مجالس ممتدة وتعمّق فيما تختار</span></div></div>
 </div>
 <div class="jcol"><h3>القرآن الكريم</h3>
-<div class="step"><i>1</i><div><b>مسار الإجازة</b><span class="xs muted">الحفظ والمراجعة والإجازة بالسند والمقرأة</span></div></div>
-<div class="step"><i>2</i><div><b>برنامج القرآن مشروع حياة</b><span class="xs muted">حفظ القرآن كاملًا مع التدبر في ثلاث عشريات</span></div></div>
+<div class="step go" data-trk="trk4" role="button" tabindex="0"><i>1</i><div><b>مسار الإجازة</b><span class="xs muted">الحفظ والمراجعة والإجازة بالسند والمقرأة</span></div></div>
+<div class="step go" data-trk="trk5" role="button" tabindex="0"><i>2</i><div><b>برنامج القرآن مشروع حياة</b><span class="xs muted">حفظ القرآن كاملًا مع التدبر في ثلاث عشريات</span></div></div>
 <p class="small" style="margin:6px 0 0;color:var(--deep)">يمكنك السير في المسارين معًا، أو البدء بأيهما شئت.</p>
 </div>
 </div>
 <div style="margin-top:14px;background:var(--bg);border-radius:12px;padding:12px 14px" class="small"><b style="color:var(--deep)">كل البرامج عن بُعد:</b> بثٌّ مباشر عبر زووم، ومجموعات مدارسة ومتابعة على تيليجرام، وتسجيلات على موقع الأكاديمية.</div>
 </div>
 
-<div class="sec">
+<div class="sec" id="ab-paths">
 <h2>ماذا تقدّم الأكاديمية؟</h2>
 <p class="small muted" style="margin:-4px 0 12px">وضعت الأكاديمية ثلاثة مسارات تعليمية: مسار النور، ومسار الإجازة، ومسار التعليم الحر.</p>
 
-<details class="card trk"><summary>مسار النور</summary>
+<details class="card trk" id="trk0"><summary>مسار النور</summary>
 <p class="small">هو مسار تعليمي يركز على تعلّم العلوم الشرعية، ويستهدف غير المتخصصين في العلوم الإسلامية، أي المسلم الذي يريد أن يعرف دينه ولغته، ويتقرّب إلى ربه سبحانه وتعالى، مهتديًا بنور العلم الموروث عن علماء الأمة الكبار المشهود لهم بالخير والفضل، وفق المنهج الأزهري.</p>
 <p class="small">يتم تقسيم العلوم التي يدرسها الطالب في هذا المسار تبعًا لمكانتها في دائرة العلوم الإسلامية وأولوية البدء بها:</p>
 <ol class="small">
@@ -581,12 +619,12 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 <p class="small muted" style="margin-bottom:0">تستغرق المادة الواحدة في المستوى الواحد 8 محاضرات غالبًا، شاملة الاختبار، بواقع 16 ساعة دراسية للمادة الواحدة على الأقل، ويُتاح الاختيار من بين المقررات المعلنة بما يناسب مستوى الدارس، كما تتضمن كل مادة من مستويين دراسيين إلى ثلاثة مستويات فقط.</p>
 </details>
 
-<details class="card trk"><summary>الدراسة النظامية</summary>
+<details class="card trk" id="trk1"><summary>الدراسة النظامية</summary>
 <p class="small">برنامج تأسيسي متكامل في مسار النور، يتدرّج بالطالب في العلوم الشرعية وفق المنهج الأزهري، لغير المتخصصين ممن يريدون بدء رحلتهم في طلب العلم بجدية، دون اشتراط دراسة سابقة. مدته ثلاث سنوات، كل سنة ثمانية أشهر، بأربعة مساقات متوازية.</p>
 <div class="facts3"><div><b>3</b>سنوات</div><div><b>8</b>أشهر كل سنة</div><div><b>4</b>مساقات متوازية</div></div><div class="legend"><span class="lg"><i style="background:#0f588c"></i>علوم المقاصد والوسائل</span><span class="lg"><i style="background:#00796f"></i>علوم القرآن والسنة</span><span class="lg"><i style="background:#7a4f00"></i>الفقه واللغة</span><span class="lg"><i style="background:#46535e"></i>حفظ وتدبر القرآن</span></div><div class="plan-g"><div class="py"><div class="py-h"><b>السنة الأولى</b></div><div class="ps"><div class="ps-l">الفصل الأول</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">مبادئ العلوم</span><span class="chip" style="background:#e5eef7;color:#0f588c">عقيدة 1</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">مدخل إلى المذاهب الإسلامية</span><span class="chip" style="background:#e6f6f4;color:#00796f">تجويد 1</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه العبادات</span></div><div class="cc"><small style="color:#46535e">حفظ وتدبر القرآن</small><span class="chip" style="background:#eceff3;color:#46535e">جزء عمّ</span></div></div></div><div class="ps"><div class="ps-l">الفصل الثاني</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">عقيدة 2</span><span class="chip" style="background:#e5eef7;color:#0f588c">تزكية 1</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">السيرة 1: العهد المكي</span><span class="chip" style="background:#e6f6f4;color:#00796f">السيرة 2: العهد المدني</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه العبادات</span></div><div class="cc"><small style="color:#46535e">حفظ وتدبر القرآن</small><span class="chip" style="background:#eceff3;color:#46535e">جزء تبارك</span></div></div></div></div><div class="py"><div class="py-h"><b>السنة الثانية</b></div><div class="ps"><div class="ps-l">الفصل الأول</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">عقيدة 3</span><span class="chip" style="background:#e5eef7;color:#0f588c">تزكية 2</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">علوم السنة 1</span><span class="chip" style="background:#e6f6f4;color:#00796f">علوم السنة 2: المصطلح</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه الحج والعمرة</span><span class="chip" style="background:#f6ecdc;color:#7a4f00">نحو 1</span></div><div class="cc"><small style="color:#46535e">حفظ وتدبر القرآن</small><span class="chip" style="background:#eceff3;color:#46535e">جزء قد سمع</span></div></div></div><div class="ps"><div class="ps-l">الفصل الثاني</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">منطق 1</span><span class="chip" style="background:#e5eef7;color:#0f588c">منطق 2</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">حديث 1: الأربعون النووية</span><span class="chip" style="background:#e6f6f4;color:#00796f">حديث 2: الأربعون النووية</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">نحو 2</span><span class="chip" style="background:#f6ecdc;color:#7a4f00">نحو 3</span></div><div class="cc"><small style="color:#46535e">حفظ وتدبر القرآن</small><span class="chip" style="background:#eceff3;color:#46535e">جزء الذاريات</span></div></div></div></div><div class="py"><div class="py-h"><b>السنة الثالثة</b><span>العمود الرابع فيها: علوم المقاصد</span></div><div class="ps"><div class="ps-l">الفصل الأول</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">تزكية 3</span><span class="chip" style="background:#e5eef7;color:#0f588c">ضوابط الفكر 1</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">حديث 3: الأربعون النووية</span><span class="chip" style="background:#e6f6f4;color:#00796f">علوم القرآن 1</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">صرف 1</span><span class="chip" style="background:#f6ecdc;color:#7a4f00">صرف 2</span></div><div class="cc"><small style="color:#46535e">علوم المقاصد</small><span class="chip" style="background:#eceff3;color:#46535e">سيرة 3: الشمائل والخصائص</span><span class="chip" style="background:#eceff3;color:#46535e">أصول الفقه 1</span></div></div></div><div class="ps"><div class="ps-l">الفصل الثاني</div><div class="ps-c" style="--n:4"><div class="cc"><small style="color:#0f588c">علوم المقاصد والوسائل</small><span class="chip" style="background:#e5eef7;color:#0f588c">ضوابط الفكر 2</span><span class="chip" style="background:#e5eef7;color:#0f588c">ضوابط الفكر 3</span></div><div class="cc"><small style="color:#00796f">علوم القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">علوم القرآن 2</span><span class="chip" style="background:#e6f6f4;color:#00796f">علوم القرآن 3</span></div><div class="cc"><small style="color:#7a4f00">الفقه واللغة</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">بلاغة 1</span><span class="chip" style="background:#f6ecdc;color:#7a4f00">بلاغة 2</span></div><div class="cc"><small style="color:#46535e">علوم المقاصد</small><span class="chip" style="background:#eceff3;color:#46535e">أصول الفقه 2</span><span class="chip" style="background:#eceff3;color:#46535e">أصول الفقه 3</span></div></div></div></div></div>
 </details>
 
-<details class="card trk"><summary>مجالس التكوين العلمي</summary>
+<details class="card trk" id="trk2"><summary>مجالس التكوين العلمي</summary>
 <p class="small">المرحلة التالية للدراسة النظامية، برنامج متقدم مدته سنتان للبناء التخصصي، ينتقل فيه الطالب من فهم المتون إلى إحكام الاستدلال والمناقشة العلمية، والتعامل مع المطولات والشروح الكبرى. سنتان دراسيتان، بثلاثة مساقات متوازية.</p>
 <div class="facts3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>2</b>سنتان دراسيتان</div><div><b>3</b>مساقات متوازية</div></div><div class="legend"><span class="lg"><i style="background:#0f588c"></i>العقيدة والفكر</span><span class="lg"><i style="background:#00796f"></i>القرآن والسنة</span><span class="lg"><i style="background:#7a4f00"></i>الفقه</span></div><div class="plan-g"><div class="py"><div class="py-h"><b>السنة الأولى</b><span>التثبيت والتأصيل</span></div><div class="ps"><div class="ps-l">الفصل الأول</div><div class="ps-c" style="--n:3"><div class="cc"><small style="color:#0f588c">العقيدة والفكر</small><span class="chip" style="background:#e5eef7;color:#0f588c">البداية في أصول الدين: الإلهيات</span></div><div class="cc"><small style="color:#00796f">القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">مصطلح الحديث</span></div><div class="cc"><small style="color:#7a4f00">الفقه</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه المعاملات</span></div></div></div><div class="ps"><div class="ps-l">الفصل الثاني</div><div class="ps-c" style="--n:3"><div class="cc"><small style="color:#0f588c">العقيدة والفكر</small><span class="chip" style="background:#e5eef7;color:#0f588c">البداية في أصول الدين: النبوات</span></div><div class="cc"><small style="color:#00796f">القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">رياض الصالحين</span></div><div class="cc"><small style="color:#7a4f00">الفقه</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه المعاملات</span></div></div></div></div><div class="py"><div class="py-h"><b>السنة الثانية</b><span>التوسع والتمكين</span></div><div class="ps"><div class="ps-l">الفصل الأول</div><div class="ps-c" style="--n:3"><div class="cc"><small style="color:#0f588c">العقيدة والفكر</small><span class="chip" style="background:#e5eef7;color:#0f588c">موضوعات من قصة الفلسفة</span></div><div class="cc"><small style="color:#00796f">القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">مناهل العرفان للزرقاني</span></div><div class="cc"><small style="color:#7a4f00">الفقه</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه الأسرة</span></div></div></div><div class="ps"><div class="ps-l">الفصل الثاني</div><div class="ps-c" style="--n:3"><div class="cc"><small style="color:#0f588c">العقيدة والفكر</small><span class="chip" style="background:#e5eef7;color:#0f588c">التمهيد لتاريخ الفلسفة الإسلامية</span></div><div class="cc"><small style="color:#00796f">القرآن والسنة</small><span class="chip" style="background:#e6f6f4;color:#00796f">تفسير جزء عمّ للنسفي</span></div><div class="cc"><small style="color:#7a4f00">الفقه</small><span class="chip" style="background:#f6ecdc;color:#7a4f00">فقه الأسرة</span></div></div></div></div></div>
 <p class="small" style="margin:12px 0 4px"><b style="color:var(--deep)">شروط الالتحاق:</b></p>
@@ -597,7 +635,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </ul>
 </details>
 
-<details class="card trk"><summary>مسار الإجازة</summary>
+<details class="card trk" id="trk4"><summary>مسار الإجازة</summary>
 <p class="small">هو مسار تعليمي منتظم يبني داخل الطالب كيفية معايشة القرآن الكريم وتدبره، حتى يكون كلام الله سبحانه وتعالى له صاحبًا وأنيسًا، وذلك عن طريق الجمع بين تصحيح التلاوة والحفظ والتدبر. ويشمل العديد من البرامج لتلبية احتياجات الدارسين:</p>
 <ol class="small">
 <li><b>الحفظ مع التدبر:</b> في الحلقات الأساسية لمسار الإجازة، وفيها يتم السير في الحفظ وفق ترتيب القرآن لجميع الدارسين، حتى ختام القرآن والحصول على الإجازة.</li>
@@ -610,7 +648,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </ol>
 </details>
 
-<details class="card trk"><summary>برنامج القرآن مشروع حياة</summary>
+<details class="card trk" id="trk5"><summary>برنامج القرآن مشروع حياة</summary>
 <p class="small">برنامج لحفظ القرآن الكريم كاملًا، يجمع بين تصحيح التلاوة والحفظ والتفسير والتدبر، ليكون كلام الله تعالى للطالب صاحبًا وأنيسًا، ومشروع حياة.</p>
 <div class="mv" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
 <div style="background:var(--bg);border-radius:10px;padding:10px" class="small"><b style="color:var(--deep);display:block">تصحيح التلاوة</b>تصحيح مستمر مع دورات التجويد</div>
@@ -624,7 +662,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </div><p class="xs muted" style="margin:8px 0 0">كل عشرية في سنتين، بواقع خمسة أجزاء كل سنة.</p>
 </details>
 
-<details class="card trk"><summary>مسار التعليم الحر</summary>
+<details class="card trk" id="trk3"><summary>مسار التعليم الحر</summary>
 <ol class="small">
 <li>هو واحد من مسارات أكاديمية وحي التعليمية، يستهدف طلاب العلم بكافة مستوياتهم، ويعمل على تلبية كافة طموحاتهم العلمية.</li>
 <li>يخدم المسار الطلاب الذين نالوا حظًا وافرًا من العلم أو أنهوا مسار النور، فيقدّم لهم المسار ما يريدون التعمق فيه، فيختار الطلاب الكتاب أو العلم الذي يرغبون في مدارسته، وتساعدهم الأكاديمية في تلبية هذه الرغبة بتوفير الكتب أو المحاضرين وغيرها، حتى يصلوا لبغيتهم.</li>
@@ -646,7 +684,7 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:
 </ul></div>
 <div class="col" style="gap:14px">
 <div class="card"><h2 style="font-size:19px">طبيعة الدراسة</h2><p style="margin:0">عن بُعد (Online) عبر برنامج زووم.</p></div>
-<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">تابعنا وتواصل معنا</h2>
+<div class="card" id="ab-contact" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">تابعنا وتواصل معنا</h2>
 <a class="btn tg" href="https://t.me/wahyacademy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.4 1.2z"/></svg>قناة أكاديمية وحي على تيليجرام</a>
 <a class="btn" href="https://www.facebook.com/wahy.for.learning" target="_blank" rel="noopener" style="background:#1877F2;color:#fff"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>صفحة الأكاديمية على فيسبوك</a>
 <a class="btn line" href="https://t.me/wahy_academy" target="_blank" rel="noopener">تواصل معنا على تيليجرام</a>
@@ -1065,7 +1103,10 @@ $('#tgSame').addEventListener('change', () => { $('#tgBox').hidden = $('#tgSame'
 
 
 
-$('#moreBtn').addEventListener('click', () => { const o = $('#moreSheet').classList.toggle('open'); $('#moreBtn').setAttribute('aria-expanded', o); });
+document.querySelectorAll('.ab-jump [data-jump]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.jump); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); }));
+ const openTrk = el => { const d = document.getElementById(el.dataset.trk); if (!d) return; d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); };
+ document.querySelectorAll('.ab .step.go').forEach(st => { st.addEventListener('click', () => openTrk(st)); st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTrk(st); } }); });
+ $('#moreBtn').addEventListener('click', () => { const o = $('#moreSheet').classList.toggle('open'); $('#moreBtn').setAttribute('aria-expanded', o); });
 $('#fabBtn').addEventListener('click', e => { e.stopPropagation(); const o = $('#fabMenu').classList.toggle('open'); $('#fabBtn').setAttribute('aria-expanded', o); });
 document.addEventListener('click', e => { if (!e.target.closest('#fabMenu')) { $('#fabMenu').classList.remove('open'); $('#fabBtn').setAttribute('aria-expanded','false'); } });
 $$('#fabMenu a').forEach(a => a.addEventListener('click', () => $('#fabMenu').classList.remove('open')));
