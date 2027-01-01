@@ -147,6 +147,14 @@ html{background:var(--bg)}
 .reg-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:8px 0}
 .reg-in h3{margin:4px 0}
 .recs{display:flex;flex-direction:column;gap:8px}
+.fin{background:#fff;border:2px solid var(--gold);border-radius:16px;padding:16px 18px;margin:0 0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 6px 18px rgba(15,88,140,.08)}
+.fin .ic{font-size:30px}.fin .tx{flex:1;min-width:220px}.fin .t{font-weight:800;color:var(--brand);font-size:17px}.fin .s{font-size:14px;color:#4b5563;margin-top:3px;line-height:1.7}
+.fin .go{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.fin.done{border-color:#b7e1cd;background:#f1faf5}.fin.done .t{color:#166534}
+.fwho{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold-soft)}
+.fwho b{display:block;font-size:13.5px;margin-bottom:6px}
+.rchips input:checked+span{border-color:var(--brand);background:var(--brand);color:#fff}
+@media(max-width:640px){.fin .go{width:100%}}
 .rmd{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f588c,#235587);color:#fff;border-radius:16px;padding:18px 20px;margin:0 0 16px;border-bottom:4px solid var(--gold);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .rmd .mo{font-size:34px;line-height:1}
 .rmd .tx{flex:1;min-width:220px}
@@ -412,6 +420,13 @@ details[open] .chev{transform:rotate(180deg)}
   <form id="rate-f" novalidate></form>
   <p class="mmsg" id="rate-msg"></p>
 </div></div>
+<div class="modal" id="fin-modal" hidden><div class="mbox rbox" role="dialog" aria-modal="true" aria-labelledby="fin-t">
+  <button type="button" class="mx" id="fin-x" aria-label="إغلاق">×</button>
+  <h3 id="fin-t">التقييم النهائي للدورة</h3>
+  <p class="rsub">دورة المدخل للعلوم الإنسانية · المحاضرات التسع</p>
+  <form id="fin-f" novalidate></form>
+  <p class="mmsg" id="fin-msg"></p>
+</div></div>
 <div class="modal" id="rep-modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="rep-t">
   <button type="button" class="mx" id="rep-x" aria-label="إغلاق">×</button>
   <h3 id="rep-t">📩 رد المحاضر على سؤالك</h3>
@@ -446,6 +461,7 @@ details[open] .chev{transform:rotate(180deg)}
 
 <div class="wrap">
   <section id="v-lectures" hidden>
+    <div id="fin"></div>
     <div id="rmd"></div>
     <div class="quick" id="quick"></div>
     <div id="next"></div>
@@ -768,16 +784,16 @@ var ME_KEY="wahy_humanities_student", ME_CACHE="wahy_humanities_links", ME_SES="
 function lsGet(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function lsSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 function meGet(){return lsGet(ME_KEY);}
-function meSave(d){lsSet(ME_KEY,d.email||"");lsSet(ME_SES,d.session||"");lsSet(ME_CACHE,JSON.stringify({ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],rated:(STU&&STU.rated)||[],replies:(STU&&STU.replies)||[]}));}
+function meSave(d){lsSet(ME_KEY,d.email||"");lsSet(ME_SES,d.session||"");lsSet(ME_CACHE,JSON.stringify({ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],finalDone:!!(STU&&STU.finalDone),rated:(STU&&STU.rated)||[],replies:(STU&&STU.replies)||[]}));}
 function meClear(){lsSet(ME_KEY,"");lsSet(ME_SES,"");lsSet(ME_CACHE,"");}
 function meCached(){try{var d=JSON.parse(lsGet(ME_CACHE)||"null");return d&&d.ok?d:null;}catch(e){return null;}}
-function setStu(d){STU=d&&d.ok?{ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],rated:d.rated||(STU&&STU.rated)||[],replies:d.replies||(STU&&STU.replies)||[]}:{ok:false,tg:"",playlist:"",rec:{},books:{},tr:{},sugg:[],rated:[],replies:[]};}
+function setStu(d){STU=d&&d.ok?{ok:true,tg:d.tg||"",playlist:d.playlist||"",rec:d.rec||{},books:d.books||{},tr:d.tr||{},sugg:d.sugg||[],finalDone:!!(d.finalDone||(STU&&STU.finalDone)),rated:d.rated||(STU&&STU.rated)||[],replies:d.replies||(STU&&STU.replies)||[]}:{ok:false,tg:"",playlist:"",rec:{},books:{},tr:{},sugg:[],rated:[],replies:[]};}
 var RMD_KEY="wahy_rmd1448_seen", RMD_PUBLIC=Date.parse("2026-12-26T00:00:00+02:00"), RMD_END=Date.parse("2027-03-23T00:00:00+02:00");
 function rmd(){var el=document.getElementById("rmd");if(!el)return;var now=Date.now();
   if(now>=RMD_END||lsGet(RMD_KEY)||(!isStu()&&now<RMD_PUBLIC)){el.innerHTML="";return;}
   el.innerHTML='<div class="rmd"><span class="mo">🌙</span><div class="tx"><div class="k">جديد من أكاديمية وحي</div><div class="t">برنامج وحي الرمضاني ١٤٤٨هـ</div><div class="s">استعد، واغتنم، واستمر: برنامج من شعبان إلى منتصف شوال، يبدأ بدروس شعبان المجانية من السبت ٩ يناير.</div></div><div class="ac"><a class="go" href="ramadan/?src=madkhal" target="_blank" rel="noopener">اعرف البرنامج وسجّل ←</a><button type="button" class="seen" data-rmdseen>✓ شفته</button></div></div>';}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rmdseen]");if(b){lsSet(RMD_KEY,"1");rmd();}});
-function renderAll(){safe(rmd,"rmd");safe(suggest,"suggest");safe(quick,"quick");safe(list,"list");safe(next,"next");safe(recordings,"recordings");}
+function renderAll(){safe(fin,"fin");safe(rmd,"rmd");safe(suggest,"suggest");safe(quick,"quick");safe(list,"list");safe(next,"next");safe(recordings,"recordings");}
 function meApply(){var m=meGet();document.body.classList.toggle("student",!!m&&STU.ok);document.getElementById("me-mail").textContent=m;renderAll();}
 function rateBtn(l){if(!isStu())return lockBtn("التقييم للمشتركين");var dn=(STU.rated||[]).indexOf(l.id)>-1;return '<button type="button" class="btn rate'+(dn?' done':'')+'" data-rate="'+l.id+'">'+(dn?'✓ قيّمتها · تعديل':'★ قيّم المحاضرة واسأل المحاضر')+'</button>';}
 // ردود المحاضر على أسئلة الطالب (خاصة به وحده — تأتي من الخادم بعد التحقق من جلسته)
@@ -800,7 +816,7 @@ function replyInit(){document.addEventListener("click",function(e){var t=e.targe
 
 function apiPost(url,o){return fetch(url,{method:"POST",body:new URLSearchParams(o)}).then(function(r){return r.json();});}
 function rateSync(){var url=ok(CONFIG.verifyUrl),ses=lsGet(ME_SES);if(!url||!ses)return;
-  apiPost(url,{action:"list",session:ses}).then(function(d){if(d&&d.ok){STU.rated=d.rated||[];STU.replies=d.replies||[];var c=meCached();if(c){c.rated=STU.rated;c.replies=STU.replies;lsSet(ME_CACHE,JSON.stringify(c));}renderAll();}}).catch(function(){});}
+  apiPost(url,{action:"list",session:ses}).then(function(d){if(d&&d.ok){STU.rated=d.rated||[];STU.replies=d.replies||[];STU.finalDone=!!d.finalDone;var c=meCached();if(c){c.rated=STU.rated;c.replies=STU.replies;lsSet(ME_CACHE,JSON.stringify(c));}renderAll();}}).catch(function(){});}
 var RQ=[["overall","التقييم العام للمحاضرة"],["content","وضوح المحتوى وتنظيمه"],["delivery","أسلوب المحاضر في العرض"],["outcomes","إلى أي حد تحققت مخرجات المحاضرة المعلنة؟"],["tech","جودة الصوت والبث / التسجيل"]];
 var RO=[["org","تنظيم المحاضرة (الالتزام بالموعد وسهولة الدخول)"],["links","وصول رابط الحضور والتنبيهات في وقتها"],["sa","متابعة شئون الطلاب والرد على استفساراتك"]];
 var RT=[["benefit","أبرز ما استفدته من المحاضرة (اختياري)"],["improve","ما الذي كان يمكن تحسينه؟ (اختياري)"],["wish","موضوع تتمنى التوسع فيه لاحقًا (اختياري)"],["question","سؤال أو استفسار للمحاضر (اختياري)","يصلك رد المحاضر هنا على الموقع"]];
@@ -839,6 +855,64 @@ function sendRate(e){e.preventDefault();var f=e.target,m=document.getElementById
     else if(d&&(d.reason==="expired"||d.reason==="not_registered")){m.className="mmsg bad";m.textContent="انتهت جلستك، ادخل مرة أخرى بحساب جوجل.";setStu(null);meClear();meApply();}
     else{m.className="mmsg bad";m.textContent="تعذّر الإرسال الآن، حاول بعد قليل.";}
   }).catch(function(){b.disabled=false;m.className="mmsg bad";m.textContent="تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى.";});}
+var FIN_OPEN=Date.parse("2027-01-01T20:00:00+02:00"), FIN_CLOSE=Date.parse("2027-01-09T00:00:00+02:00");
+var FIN_FORMAT=["دورة قصيرة (٤–٨ محاضرات)","مجلس أسبوعي ممتد","قراءة كتاب مع متخصص","لا يهمني الشكل"];
+var FIN_DAYS=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","لا يهم"];
+function finFields(){var seen={},out=[];L.forEach(function(l){if(!seen[l.field]){seen[l.field]=1;out.push({f:l.field,lect:[l.lect]});}else{out.filter(function(o){return o.f===l.field;})[0].lect.push(l.lect);}});return out;}
+function finOpen(){return Date.now()>=FIN_OPEN&&Date.now()<FIN_CLOSE;}
+function fin(){var el=document.getElementById("fin");if(!el)return;if(!isStu()||!finOpen()){el.innerHTML="";return;}
+  el.innerHTML=STU.finalDone?'<div class="fin done"><span class="ic">✅</span><div class="tx"><div class="t">وصل تقييمك النهائي للدورة، جزاك الله خيرًا</div><div class="s">سنبني الدورات والمجالس القادمة على اختياراتكم، ونعلن لكم النتيجة قريبًا.</div></div><button type="button" class="seen" data-finopen style="color:var(--brand);border-color:var(--line)">تعديل تقييمي</button></div>'
+  :'<div class="fin"><span class="ic">📝</span><div class="tx"><div class="t">التقييم النهائي للدورة كلها (٣ دقائق)</div><div class="s">اختر المجالات التي تحب أن تكمل فيها ومع مَن، لنبني عليها الدورات والمجالس القادمة. متاح حتى الجمعة ٨ يناير.</div></div><button type="button" class="go" data-finopen>قيّم الدورة الآن</button></div>';}
+function openFin(){if(!isStu()){openLogin();return;}
+  var chips=function(name,arr,type){return '<div class="rchips">'+arr.map(function(a){return '<label><input type="'+(type||"radio")+'" name="'+name+'" value="'+esc(a)+'"><span>'+esc(a)+'</span></label>';}).join("")+'</div>';};
+  var sc=function(n,lg,lo,hi,a,b){return '<fieldset data-q="'+n+'"><legend>'+lg+'</legend>'+rPills(n,lo,hi)+'<div class="rends"><span>'+a+'</span><span>'+b+'</span></div></fieldset>';};
+  var h='<p class="rnote">الأسئلة المعلَّمة مطلوبة، والباقي اختياري. لا يستغرق التقييم أكثر من ٣ دقائق.</p><h4 class="rsec">أولًا: الدورة</h4>';
+  h+=sc("overall","التقييم العام للدورة كلها *",1,5,"ضعيف","ممتاز");
+  h+=sc("nps","ما مدى ترشيحك للدورة لزميل؟ *",0,10,"لن أرشحها","بالتأكيد");
+  h+='<fieldset data-q="top"><legend>أكثر المحاضرات التي استفدت منها (حتى ٣)</legend>'+chips("top",L.map(function(l){return ar(l.n)+" · "+l.field;}),"checkbox")+'</fieldset>';
+  h+='<h4 class="rsec">ثانيًا: ما بعد الدورة</h4>';
+  h+='<fieldset data-q="fields"><legend>في أي المجالات تحب أن تكمل؟ (اختر حتى ٣) *</legend>'+chips("fields",finFields().map(function(o){return o.f;}),"checkbox")+'<div id="fin-who"></div></fieldset>';
+  h+='<fieldset data-q="format"><legend>أي شكل يناسبك أكثر؟ *</legend>'+chips("format",FIN_FORMAT)+'</fieldset>';
+  h+='<fieldset data-q="day"><legend>اليوم الأنسب لك</legend>'+chips("day",FIN_DAYS)+'</fieldset>';
+  h+='<label class="rtxt" data-q="improve"><span>أمر واحد نحسّنه في الدورة القادمة</span><textarea name="improve" rows="2" maxlength="600"></textarea></label>';
+  h+='<label class="rtxt" data-q="suggest"><span>موضوع أو محاضر تقترحه من خارج الدورة (اختياري)</span><textarea name="suggest" rows="2" maxlength="600"></textarea></label>';
+  h+='<h4 class="rsec">ثالثًا: التنظيم</h4>'+sc("org","تنظيم الدورة ومتابعة شئون الطلاب *",1,5,"ضعيف","ممتاز");
+  h+='<button type="submit" class="btn pri rsend">إرسال التقييم النهائي</button>';
+  var f=document.getElementById("fin-f");f.innerHTML=h;var m=document.getElementById("fin-msg");m.className="mmsg";m.textContent="";
+  document.getElementById("fin-modal").hidden=false;f.parentNode.scrollTop=0;}
+function finWho(){var f=document.getElementById("fin-f"),box=document.getElementById("fin-who");if(!f||!box)return;
+  var sel=[].map.call(f.querySelectorAll('input[name="fields"]:checked'),function(x){return x.value;});
+  var keep={};[].forEach.call(box.querySelectorAll("input:checked"),function(x){keep[x.name]=x.value;});
+  box.innerHTML=sel.map(function(fl,i){var o=finFields().filter(function(x){return x.f===fl;})[0],opts=o.lect.filter(function(v,j,a){return a.indexOf(v)===j;}).concat(["أي متخصص في المجال"]);
+    return '<div class="fwho"><b>تحب أن تدرس «'+esc(fl)+'» مع:</b><div class="rchips">'+opts.map(function(a){return '<label><input type="radio" name="who_'+i+'" value="'+esc(a)+'"'+(keep["who_"+i]===a?" checked":"")+'><span>'+esc(a)+'</span></label>';}).join("")+'</div></div>';}).join("");}
+function closeFin(){document.getElementById("fin-modal").hidden=true;}
+function sendFin(e){e.preventDefault();var f=e.target,m=document.getElementById("fin-msg"),url=ok(CONFIG.verifyUrl),ses=lsGet(ME_SES);
+  var o={action:"final",session:ses},fd=new FormData(f),fields=[],top=[],who=[];
+  fd.forEach(function(v,k){if(k==="fields")fields.push(v);else if(k==="top")top.push(v);else if(/^who_/.test(k))who.push(v);else o[k]=v;});
+  o.fields=fields.join(" | ");o.top=top.join(" | ");
+  o.who=fields.map(function(fl,i){var x=f.querySelector('input[name="who_'+i+'"]:checked');return fl+": "+(x?x.value:"");}).join(" | ");
+  f.querySelectorAll(".rmiss").forEach(function(x){x.classList.remove("rmiss");});
+  var miss=["overall","nps","fields","format","org"].filter(function(k){return !String(o[k]||"").trim();});
+  if(miss.length){miss.forEach(function(k){var el=f.querySelector('[data-q="'+k+'"]');if(el)el.classList.add("rmiss");});
+    var first=f.querySelector('[data-q="'+miss[0]+'"]');if(first)first.scrollIntoView({behavior:"smooth",block:"center"});
+    m.className="mmsg bad";m.textContent="من فضلك أجب عن الأسئلة المعلَّمة بنجمة.";return;}
+  if(!url||!ses){openLogin();return;}
+  var b=f.querySelector(".rsend");b.disabled=true;m.className="mmsg";m.textContent="جارٍ الإرسال…";
+  apiPost(url,o).then(function(d){b.disabled=false;
+    if(d&&d.ok){STU.finalDone=true;var c=meCached();if(c){c.finalDone=true;lsSet(ME_CACHE,JSON.stringify(c));}m.className="mmsg good";m.textContent="جزاك الله خيرًا، وصل تقييمك النهائي ✓";fin();setTimeout(closeFin,1600);}
+    else if(d&&d.reason==="admin"){m.className="mmsg bad";m.textContent="حساب الإدارة للمشاهدة فقط، والتقييم للطلاب المشتركين.";}
+    else if(d&&d.reason==="not_yet"){m.className="mmsg bad";m.textContent="يُفتح التقييم النهائي بعد بدء المحاضرة الأخيرة.";}
+    else if(d&&d.reason==="closed"){m.className="mmsg bad";m.textContent="انتهت مدة التقييم النهائي، جزاك الله خيرًا.";}
+    else if(d&&(d.reason==="expired"||d.reason==="not_registered")){m.className="mmsg bad";m.textContent="انتهت جلستك، ادخل مرة أخرى بحساب جوجل.";setStu(null);meClear();meApply();}
+    else{m.className="mmsg bad";m.textContent="تعذّر الإرسال الآن، حاول بعد قليل.";}
+  }).catch(function(){b.disabled=false;m.className="mmsg bad";m.textContent="تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى.";});}
+function finInit(){document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-finopen]");if(!t)return;e.preventDefault();openFin();});
+  document.getElementById("fin-x").addEventListener("click",closeFin);
+  document.getElementById("fin-modal").addEventListener("click",function(e){if(e.target.id==="fin-modal")closeFin();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeFin();});
+  var ff=document.getElementById("fin-f");ff.addEventListener("submit",sendFin);
+  ff.addEventListener("change",function(e){var t=e.target;if(t.name==="fields"||t.name==="top"){var all=ff.querySelectorAll('input[name="'+t.name+'"]:checked');if(all.length>3){t.checked=false;}if(t.name==="fields")finWho();}
+    var q=t.closest&&t.closest("[data-q]");if(q)q.classList.remove("rmiss");});}
 function rateInit(){document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-rate]");if(!t)return;e.preventDefault();openRate(t.getAttribute("data-rate"));});
   document.getElementById("rate-x").addEventListener("click",closeRate);
   document.getElementById("rate-modal").addEventListener("click",function(e){if(e.target.id==="rate-modal")closeRate();});
@@ -929,7 +1003,7 @@ safe(function(){var f=document.getElementById("fab"),c=ok(CONFIG.contactUrl);if(
   var ch=document.getElementById("lk-channel");if(ok(CONFIG.channelUrl))ch.href=CONFIG.channelUrl;
   var rg=document.getElementById("cta-reg"),r=ok(CONFIG.registerUrl);if(r)rg.href=r;else rg.style.display="none";
 },"links");
-safe(meInit,"me");safe(rateInit,"rate");safe(replyInit,"reply"); safe(route,"route"); safe(rmd,"rmd"); safe(quick,"quick"); safe(list,"list"); safe(next,"next"); safe(people,"people"); safe(about,"about"); safe(faq,"faq"); safe(recordings,"recordings"); safe(route,"route2");
+safe(meInit,"me");safe(rateInit,"rate");safe(finInit,"fin-init");safe(replyInit,"reply"); safe(route,"route"); safe(fin,"fin"); safe(rmd,"rmd"); safe(quick,"quick"); safe(list,"list"); safe(next,"next"); safe(people,"people"); safe(about,"about"); safe(faq,"faq"); safe(recordings,"recordings"); safe(route,"route2");
 if(window.__errs&&window.__errs.length){var d=document.createElement("div");d.style.cssText="background:#fde8e6;color:#8a1f12;padding:8px 14px;font-size:13px;text-align:center";d.textContent="تنبيه تقني: "+window.__errs.join(" | ");document.body.insertBefore(d,document.body.firstChild);}
 setInterval(next, 30000);
 })();
